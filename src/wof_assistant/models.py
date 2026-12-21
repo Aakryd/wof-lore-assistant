@@ -1,0 +1,111 @@
+"""Core domain models for the Wings of Fire Lore Assistant.
+
+All models use frozen dataclasses and Enums so data flowing between the
+database, search engine, API, and UI has strict, self-documenting types.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+
+
+class SeriesGroup(str, Enum):
+    """Canonical Wings of Fire publication groups."""
+
+    ARC_1 = "arc_1"
+    ARC_2 = "arc_2"
+    ARC_3 = "arc_3"
+    ARC_4 = "arc_4"
+    LEGENDS = "legends"
+    WINGLETS = "winglets"
+    GUIDE = "guide"
+    GRAPHIC_NOVEL = "graphic_novel"
+
+
+class SpoilerMode(str, Enum):
+    """Controls how the assistant behaves when locked books match a query."""
+
+    # Answers safely, warns which locked books hold more info, and allows
+    # explicit one-time spoiler overrides without altering saved progress.
+    WARN_AND_CONFIRM = "warn_and_confirm"
+
+    # Hard shield: hides locked-book notices and rejects spoiler overrides.
+    STRICT = "strict"
+
+
+@dataclass(frozen=True)
+class Book:
+    """A single Wings of Fire publication in the canonical catalog."""
+
+    id: str
+    title: str
+    series_group: SeriesGroup
+    book_number: int | None
+    release_year: int
+    pov_character: str | None
+    reading_order: int
+    adapts_book_id: str | None = None
+
+    @property
+    def is_graphic_novel(self) -> bool:
+        return self.series_group is SeriesGroup.GRAPHIC_NOVEL
+
+
+@dataclass(frozen=True)
+class UserProfile:
+    """A reader's saved spoiler preferences and unlocked book set."""
+
+    id: str
+    display_name: str
+    spoiler_mode: SpoilerMode
+    unlocked_book_ids: frozenset[str]
+
+
+@dataclass(frozen=True)
+class LoreEntry:
+    """A single book-scoped lore passage stored in the knowledge base."""
+
+    id: str
+    book_id: str
+    chapter: str
+    title: str
+    content: str
+    entity_tags: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class LoreHit:
+    """A matched lore entry returned by the search engine."""
+
+    entry: LoreEntry
+    book: Book
+    score: float
+    is_spoiler: bool = False
+
+
+@dataclass(frozen=True)
+class SpoilerWarning:
+    """Metadata-only notice describing which locked books contain more info.
+
+    Notice this intentionally contains NO lore text—only the books that would
+    be spoiled if the user explicitly chooses to reveal spoilers.
+    """
+
+    locked_books: tuple[Book, ...]
+    locked_hit_count: int
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """Complete result of a spoiler-aware lore query."""
+
+    query: str
+    hits: tuple[LoreHit, ...]
+    spoiler_warning: SpoilerWarning | None
+    used_spoiler_override: bool = False
+    overridden_book_ids: tuple[str, ...] = ()
+
+
+class SpoilerPolicyError(PermissionError):
+    """Raised when a spoiler override is requested for a STRICT-mode user."""

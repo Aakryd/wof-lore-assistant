@@ -1,0 +1,186 @@
+[
+  {
+    "id": "b01_clay_bloodred_egg",
+    "book_id": "main_01",
+    "chapter": "Prologue & Ch. 1-24",
+    "title": "Clay, MudWing Bigwings, and Fireproof Scales",
+    "content": "Clay is the MudWing dragonet of destiny raised under the mountain by the Talons of Peace. He hatched from a rare bloodred egg, which makes his scales impervious to fire—a trait he discovers when Peril's burning scales fail to kill him in Queen Scarlet's arena. Clay later learns his mother Cattail sold his egg, and meets his loyal MudWing siblings: Reed (their bigwings), Sora, Marsh, Crane (who died in the war), Pheasant, and his youngest brother Umber.",
+    "entity_tags": ["Clay", "MudWings", "Bloodred Egg", "Fireproof", "Umber", "Sora", "Reed", "Dragonets of Destiny"]
+  },
+  {
+    "id": "b01_sunny_intro",
+    "book_id": "main_01",
+    "chapter": "Ch. 1-5",
+    "title": "Sunny's Early Mystery Under the Mountain",
+    "content": "Sunny is raised as the SandWing dragonet of destiny alongside Clay, Tsunami, Glory, and Starflight. Unlike ordinary SandWings, Sunny is unusually small, brightly golden with green eyes, and completely lacks a venomous barbed tail, making her guardians worry she looks 'wrong' for the prophecy.",
+    "entity_tags": ["Sunny", "SandWings", "Dragonets of Destiny"]
+  },
+  {
+    "id": "b01_peril_scarlet_arena",
+    "book_id": "main_01",
+    "chapter": "Ch. 11-23",
+    "title": "Peril and Queen Scarlet's SkyWing Arena",
+    "content": "Peril is a SkyWing hatched with 'firescales'—having absorbed all the fire from her twin in the egg—causing anything she touches to burn instantly. Queen Scarlet keeps Peril fiercely loyal as her undefeated arena champion, forcing prisoners of war to fight to the death until Clay and the dragonets escape with Peril's help.",
+    "entity_tags": ["Peril", "Queen Scarlet", "SkyWings", "Firescales", "Arena"]
+  },
+  {
+    "id": "b01_glory_early",
+    "book_id": "main_01",
+    "chapter": "Ch. 1-23",
+    "title": "Glory Replaces the SkyWing Egg",
+    "content": "Because the original SkyWing prophecy egg was destroyed, Webs stole a RainWing egg instead, bringing Glory into the mountain cave. Most tribes dismiss RainWings as lazy and harmless, but during the escape from the SkyWing palace, Glory shocks everyone by spraying deadly black venom from her fangs across Queen Scarlet's face.",
+    "entity_tags": ["Glory", "RainWings", "Venom", "Queen Scarlet", "Webs"]
+  },
+  {
+    "id": "b02_tsunami_seawings",
+    "book_id": "main_02",
+    "chapter": "Ch. 1-25",
+    "title": "Tsunami, Queen Coral, and SeaWing Aquatic",
+    "content": "Tsunami discovers she is the lost heir of the SeaWings, daughter of Queen Coral, and older sister to Anemone and Auklet. SeaWings breathe underwater, have webbed talons, and communicate beneath the waves using Aquatic—a language of flashing bioluminescent stripes. Tsunami uncovers that her sister Anemone is a rare animus dragon and that Whirlpool and Blister were plotting around the Summer Palace.",
+    "entity_tags": ["Tsunami", "SeaWings", "Queen Coral", "Anemone", "Aquatic", "Animus", "Blister"]
+  },
+  {
+    "id": "b03_glory_rainwing_queen",
+    "book_id": "main_03",
+    "chapter": "Ch. 1-27",
+    "title": "The Rainforest Kingdom and Glory's Royal Challenge",
+    "content": "Visiting the Rainforest Kingdom, Glory finds that RainWings have been mysteriously vanishing through secret tunnels while their rotating queens ignore the crisis. Glory discovers RainWings can shift scale colors for complete camouflage, possess corrosive venom, and are far more capable than outsiders believe. After winning a non-lethal royal challenge against Queen Magnificent's champions with help from Kinkajou and Jambu, Glory becomes Queen of the RainWings.",
+    "entity_tags": ["Glory", "RainWings", "Rainforest Kingdom", "Kinkajou", "Camouflage", "Venom", "Queen Glory"]
+  },
+  {
+    "id": "b04_starflight_nightwings",
+    "book_id": "main_04",
+    "chapter": "Ch. 1-29",
+    "title": "The NightWing Island and the False Prophecy",
+    "content": "Starflight is taken to the NightWings' hidden volcanic island, where he discovers the tribe is starving in ash and smoke and that modern NightWings have lost their legendary mind-reading and prophetic powers. Morrowseer admits the Dragonet Prophecy was fabricated to help the NightWings claim the rainforest. When the volcano erupts, Starflight helps evacuate the NightWings through the tunnel into the Rainforest Kingdom, where they pledge allegiance to Queen Glory, though Starflight is blinded by the eruption.",
+    "entity_tags": ["Starflight", "NightWings", "Morrowseer", "Volcano", "Dragonet Prophecy", "Queen Glory"]
+  },
+  {
+    "id": "b05_sunny_parentage_thorn",
+    "book_id": "main_05",
+    "chapter": "Ch. 10-28",
+    "title": "Sunny's True Parentage and the End of the SandWing War",
+    "content": "In the Kingdom of Sand, Sunny learns why she looks unlike other SandWings: she is a SandWing-NightWing hybrid. Her mother is Thorn, leader of the Outclaws in the Scorpion Den, and her father is Stonemover, a haunted NightWing animus who carved the secret tunnels and turned his own scales to stone to stop losing his soul. Using the Eye of Onyx, the War of SandWing Succession ends with Blister's death and Thorn crowned Queen of the SandWings.",
+    "entity_tags": ["Sunny", "Queen Thorn", "Stonemover", "Hybrid", "Eye of Onyx", "SandWings", "NightWings", "War of SandWing Succession"]
+  },
+  {
+    "id": "b06_moonwatcher_jade_mountain",
+    "book_id": "main_06",
+    "chapter": "Ch. 1-24",
+    "title": "Moonwatcher's Powers, Jade Mountain Academy, and an Ancient Voice",
+    "content": "After the war, the dragonets of destiny open Jade Mountain Academy to unite all seven Pyrrhian tribes. Moonwatcher, a shy NightWing hatched under two full moons in the rainforest, possesses genuine mind-reading and foresight—powers the tribe thought lost. At school she hears an ancient, charming NightWing voice calling himself Darkstalker speaking telepathically from deep beneath Jade Mountain. Meanwhile, Sora—traumatized by her sister Crane's death—sets a dragonflame cactus trap meant for Icicle, causing an explosion that leads Sora and Umber to flee the academy.",
+    "entity_tags": ["Moonwatcher", "Jade Mountain Academy", "Darkstalker", "Mind-Reading", "Prophecy", "Sora", "Umber", "Qibli", "Winter", "Turtle", "Kinkajou"]
+  },
+  {
+    "id": "b07_winter_icewings",
+    "book_id": "main_07",
+    "chapter": "Ch. 1-27",
+    "title": "Winter, IceWing Rankings, and Hailstorm's Secret",
+    "content": "Prince Winter leaves Jade Mountain with Moon, Qibli, and Kinkajou to search for his missing brother Hailstorm. IceWing society is rigidly governed by the Circle rankings and the Great Ice Cliff. Winter discovers Queen Scarlet forced Hailstorm to wear an enchanted skyfire/transformation necklace created by Chameleon that turned Hailstorm into a SkyWing named Pyrite, erasing his memories until the necklace is removed.",
+    "entity_tags": ["Winter", "IceWings", "Hailstorm", "Pyrite", "Chameleon", "Queen Scarlet", "Moonwatcher", "Qibli"]
+  },
+  {
+    "id": "b08_peril_ruby_darkstalker_scroll",
+    "book_id": "main_08",
+    "chapter": "Ch. 1-27",
+    "title": "Peril, Chameleon, Queen Ruby's True Identity, and Darkstalker's Scroll",
+    "content": "Peril journeys with Turtle to stop Queen Scarlet. She learns her father is Chameleon—a RainWing unable to shift colors who uses scraps of Darkstalker's enchanted scroll to transform into different tribes. Queen Ruby is revealed to actually be Scarlet's daughter Tourmaline, transformed by an enchanted earring so she would forget her past; when the earring is removed, Tourmaline kills Scarlet in a royal challenge and chooses to remain Ruby. At the book's climax, Peril burns Darkstalker's scroll—inadvertently returning all of Darkstalker's trapped animus magic to him and freeing him from beneath Jade Mountain.",
+    "entity_tags": ["Peril", "Turtle", "Chameleon", "Queen Ruby", "Tourmaline", "Queen Scarlet", "Darkstalker", "Darkstalker's Scroll"]
+  },
+  {
+    "id": "legends_darkstalker_history",
+    "book_id": "legends_darkstalker",
+    "chapter": "Full Novel",
+    "title": "Darkstalker, Clearsight, and Fathom (2,000 Years Ago)",
+    "content": "Two thousand years before the Dragonet Prophecy, Darkstalker hatches under three full moons as the hybrid son of IceWing Prince Arctic and NightWing Foeslayer, born with both thrice-moonborn powers and animus magic. Alongside his seer girlfriend Clearsight and SeaWing animus Fathom, Darkstalker creates a magical scroll to store his spells so his soul won't erode—yet his obsession with power and revenge against Arctic drives him to horrific acts. To stop him from conquering Pyrrhia, Clearsight and Fathom trick Darkstalker into wearing an enchanted bracelet that puts him into an immortal sleep beneath Agate Mountain (later Jade Mountain).",
+    "entity_tags": ["Darkstalker", "Clearsight", "Fathom", "Prince Arctic", "Foeslayer", "Whiteout", "Animus", "NightWings", "IceWings", "SeaWings"]
+  },
+  {
+    "id": "winglets_assassin_deathbringer",
+    "book_id": "winglets_02_assassin",
+    "chapter": "Short Story",
+    "title": "Deathbringer's Training as a NightWing Assassin",
+    "content": "Long before meeting Glory, young Deathbringer is trained by his mother Quickstrike as a NightWing assassin tasked with keeping the SandWing war going so the NightWings can enact their plan. Sent to eliminate IceWing general Tempest and later MudWing targets, Deathbringer begins questioning NightWing orders after meeting a bold young SkyWing soldier named Six-Claws and realizing how senseless the assassinations are.",
+    "entity_tags": ["Deathbringer", "Quickstrike", "NightWings", "Assassin", "Tempest"]
+  },
+  {
+    "id": "b09_turtle_talons_of_power",
+    "book_id": "main_09",
+    "chapter": "Ch. 1-26",
+    "title": "Turtle's Secret Animus Magic and Darkstalker's Return",
+    "content": "Turtle hides the fact that he is a secret SeaWing animus—having enchanted his sister Anemone into becoming an animus years ago to take the pressure off himself. When Darkstalker emerges from Jade Mountain, he uses charisma and subtle enchantments to win over students and reunite the NightWings. Turtle uses an enchanted hiding stick to spy on Darkstalker until Darkstalker strips Turtle of his animus magic and imprisons him—though Anemone escapes with the truth.",
+    "entity_tags": ["Turtle", "Darkstalker", "Anemone", "Animus", "SeaWings", "Jade Mountain Academy"]
+  },
+  {
+    "id": "b10_qibli_darkstalker_peacemaker",
+    "book_id": "main_10",
+    "chapter": "Ch. 1-29",
+    "title": "Qibli's Plan and Darkstalker's Transformation into Peacemaker",
+    "content": "Qibli resists Darkstalker's offer to grant him animus magic, recognizing how unchecked power corrupts. Using enchanted earrings crafted with Turtle's bowl to protect Pyrrhia from Darkstalker's spells, the Jade Winglet confronts Darkstalker alongside his revived mother Foeslayer (Hope). Rather than killing him, Kinkajou uses a scrap of Darkstalker's own scroll to enchant a strawberry; when Darkstalker eats it, he is transformed into Peacemaker—a harmless, happy young NightWing-RainWing dragonet with no memory of his former life.",
+    "entity_tags": ["Qibli", "Darkstalker", "Peacemaker", "Kinkajou", "Foeslayer", "Hope", "Moonwatcher", "Jade Winglet"]
+  },
+  {
+    "id": "b11_pantala_silkwings_hivewings",
+    "book_id": "main_11",
+    "chapter": "Ch. 1-25",
+    "title": "Pantala: The Lost Continent, SilkWings, and HiveWings",
+    "content": "Far across the ocean from Pyrrhia lies a second dragon continent called Pantala, home to three tribes unknown to Pyrrhian dragons: SilkWings (four-winged dragons who spin silk after Metamorphosis), HiveWings (black-and-yellow dragons descended from Clearsight who live in massive Hives ruled by Queen Wasp), and the supposedly extinct LeafWings. Blue, a gentle SilkWing, flees Cicada Hive with Cricket and Swordtail when his sister Luna emerges as a rare flamesilk and is seized by Queen Wasp.",
+    "entity_tags": ["Pantala", "Blue", "Luna", "Cricket", "Swordtail", "SilkWings", "HiveWings", "LeafWings", "Flamesilk", "Queen Wasp", "Clearsight"]
+  },
+  {
+    "id": "b12_cricket_wasp_hivemind",
+    "book_id": "main_12",
+    "chapter": "Ch. 1-26",
+    "title": "Cricket and the Secret Behind Queen Wasp's Mind Control",
+    "content": "Cricket is an unusually curious HiveWing who is mysteriously immune to Queen Wasp's ability to possess every HiveWing's mind at once. Exploring the Hives and the Book of Clearsight, Cricket discovers that Wasp's control does not come from dragon biology or Clearsight's power—it comes from injecting HiveWing eggs with the essence of a mysterious plant called the Breath of Evil.",
+    "entity_tags": ["Cricket", "Queen Wasp", "HiveWings", "Book of Clearsight", "Breath of Evil", "Pantala"]
+  },
+  {
+    "id": "b13_sundew_poison_jungle",
+    "book_id": "main_13",
+    "chapter": "Ch. 1-26",
+    "title": "Sundew, the LeafWings, and the Othermind",
+    "content": "Hidden deep inside the deadly Poison Jungle, the surviving LeafWings are split between the peaceful SapWings and the militant PoisonWings led by Queen Sequoia and Belladonna. Sundew, a fierce LeafWing with strong leafspeak, helps uncover a terrifying truth: Queen Wasp is not truly in charge of the Breath of Evil—the plant itself is a sentient hive-mind called the Othermind that infects dragons and forces LeafWings and SilkWings to flee across the sea toward Pyrrhia.",
+    "entity_tags": ["Sundew", "LeafWings", "Leafspeak", "Poison Jungle", "Othermind", "Breath of Evil", "Queen Sequoia", "Willow"]
+  },
+  {
+    "id": "legends_dragonslayer_wren_sky",
+    "book_id": "legends_dragonslayer",
+    "chapter": "Full Novel",
+    "title": "Scavengers Revealed: Wren, Sky, and Human Perspective",
+    "content": "Running parallel to Arc 1, Legends: Dragonslayer tells the story of Pyrrhia from the perspective of humans (whom dragons call 'scavengers'): Leaf, Ivy, and Wren. Left as a sacrifice by her village, Wren rescues an abandoned, fireless SkyWing hatchling she names Sky—Peril's long-lost twin brother—and teaches herself to speak Dragon while Sky learns Human, proving humans and dragons can understand each other.",
+    "entity_tags": ["Wren", "Sky", "Leaf", "Ivy", "Scavengers", "Humans", "Peril", "Dragonslayer"]
+  },
+  {
+    "id": "b14_snowfall_wren_sky",
+    "book_id": "main_14",
+    "chapter": "Ch. 1-27",
+    "title": "Queen Snowfall, the Gift of Vision, and Human-Dragon Diplomacy",
+    "content": "Newly crowned IceWing Queen Snowfall faces Pantalan refugees arriving on Pyrrhian shores while grappling with paranoia reinforced by the IceWing Crown. Wearing Opal's enchanted Ring of Vision forces Snowfall to experience life through other dragons' eyes—and eventually through Wren's eyes. When Wren speaks fluent Dragon in front of the queens, Pyrrhia learns scavengers are intelligent people, leading Snowfall to destroy the IceWing ranking wall and welcome the refugees.",
+    "entity_tags": ["Queen Snowfall", "IceWings", "Wren", "Sky", "Pantala", "Ring of Vision", "Humans", "Scavengers"]
+  },
+  {
+    "id": "b15_luna_flames_of_hope",
+    "book_id": "main_15",
+    "chapter": "Ch. 1-29",
+    "title": "Luna, Cottonmouth, and the Defeat of the Othermind",
+    "content": "A ten-dragon stealth team from Pyrrhia and Pantala infiltrates the Abyss beneath Pantala to destroy the source of the Breath of Evil. Luna discovers the Othermind is actually controlled by the ancient mind of Cottonmouth—a cruel human who survived the Scorching alongside a trapped dragonet named Freedom (Lizard). With Dusky's empathy and Luna's flamesilk, Freedom chooses to sever the vine linking Cottonmouth to the world, freeing every HiveWing and ending the Othermind forever.",
+    "entity_tags": ["Luna", "Cottonmouth", "Freedom", "Lizard", "Dusky", "Othermind", "Breath of Evil", "The Scorching", "Flamesilk"]
+  },
+  {
+    "id": "guide_dragon_world_overview",
+    "book_id": "guide_dragon_world",
+    "chapter": "Official Companion",
+    "title": "A Guide to the Dragon World: In-Universe Archives",
+    "content": "Compiled as an in-universe collection of letters, tribe histories, royal decrees, songs, and maps curated after Arc 3, A Guide to the Dragon World expands on the culture, geography, and daily lives of all ten dragon tribes across Pyrrhia and Pantala—including MudWing sibling bonds, RainWing history, SkyWing traditions, and Pantalan archives.",
+    "entity_tags": ["Guide to the Dragon World", "Pyrrhia", "Pantala", "Ten Tribes", "Tribe Lore"]
+  },
+  {
+    "id": "b16_umber_hybrid_prince",
+    "book_id": "main_16",
+    "chapter": "Official Premise",
+    "title": "Umber, Sora, Prince Mulberry, and the Court of Refuge",
+    "content": "Following the tragedy Sora caused at Jade Mountain Academy, Clay's youngest brother Umber flees south with Sora in search of a safe hiding place away from Pyrrhian dragons. After a kind hybrid dragon named Prince Mulberry rescues Umber from a kraken attack, Umber and Sora discover a hidden community of dragons with dark pasts living on a forgotten island known as the Court of Refuge—where protection comes at a hidden price.",
+    "entity_tags": ["Umber", "Sora", "Prince Mulberry", "Hybrid Prince", "Court of Refuge", "Forgotten Island", "MudWings", "Arc 4"]
+  }
+]

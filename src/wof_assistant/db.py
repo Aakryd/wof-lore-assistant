@@ -1,0 +1,94 @@
+"""SQLite + FTS5 database connection and schema management.
+
+SQLite gives us a full relational database (foreign keys, transactions, joins)
+AND a built-in BM25 full-text search engine (FTS5) inside a single local file.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS books (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    series_group TEXT NOT NULL,
+    book_number INTEGER,
+    release_year INTEGER NOT NULL,
+    pov_character TEXT,
+    reading_order INTEGER NOT NULL,
+    adapts_book_id TEXT REFERENCES books(id)
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    spoiler_mode TEXT NOT NULL DEFAULT 'warn_and_confirm',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS user_unlocked_books (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, book_id)
+);
+
+CREATE TABLE IF NOT EXISTS lore_entries (
+    id TEXT UNIQUE NOT NULL,
+    book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+    chapter TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    entity_tags_json TEXT NOT NULL,
+    entity_tags_text TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_lore_entries_book_id
+    ON lore_entries(book_id);
+
+-- External-content FTS5 virtual table: indexes title, content, and entity tags
+-- without duplicating the underlying text storage.
+CREATE VIRTUAL TABLE IF NOT EXISTS lore_entries_fts USING fts5(
+    title,
+    content,
+    entity_tags_text,
+    content='lore_entries',
+    content_rowid='rowid',
+    tokenize='porter unicode61'
+);
+
+-- Keep FTS5 automatically in sync whenever lore_entries changes.
+CREATE TRIGGER IF NOT EXISTS lore_entries_ai AFTER INSERT ON lore_entries BEGIN
+    INSERT INTO lore_entries_fts(rowid, title, content, entity_tags_text)
+    VALUES (new.rowid, new.title, new.content, new.entity_tags_text);
+END;
+
+CREATE TRIGGER IF NOT EXISTS lore_entries_ad AFTER DELETE ON lore_entries BEGIN
+    INSERT INTO lore_entries_fts(lore_entries_fts, rowid, title, content, entity_tags_text)
+    VALUES ('delete', old.rowid, old.title, old.content, old.entity_tags_text);
+END;
+
+CREATE TRIGGER IF NOT EXISTS lore_entries_au AFTER UPDATE ON lore_entries BEGIN
+    INSERT INTO lore_entries_fts(lore_entries_fts, rowid, title, content, entity_tags_text)
+    VALUES ('delete', old.rowid, old.title, old.content, old.entity_tags_text);
+    INSERT INTO lore_entries_fts(rowid, title, content, entity_tags_text)
+    VALUES (new.rowid, new.title, new.content, new.entity_tags_text);
+END;
+"""
+
+
+def get_connection(db_path: Path | str) -> sqlite3.Connection:
+    """Open a SQLite connection with foreign keys and dict-like Row access enabled."""
+    if str(db_path) != ":memory:":
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_db(conn: sqlite3.Connection) -> None:
+    """Create all tables, indexes, FTS5 virtual tables, and sync triggers."""
+    conn.executescript(SCHEMA_SQL)
+    conn.commit()

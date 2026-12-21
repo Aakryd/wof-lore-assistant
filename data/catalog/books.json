@@ -1,0 +1,318 @@
+[
+  {
+    "id": "main_01",
+    "title": "The Dragonet Prophecy",
+    "series_group": "arc_1",
+    "book_number": 1,
+    "release_year": 2012,
+    "pov_character": "Clay",
+    "reading_order": 1
+  },
+  {
+    "id": "main_02",
+    "title": "The Lost Heir",
+    "series_group": "arc_1",
+    "book_number": 2,
+    "release_year": 2013,
+    "pov_character": "Tsunami",
+    "reading_order": 2
+  },
+  {
+    "id": "main_03",
+    "title": "The Hidden Kingdom",
+    "series_group": "arc_1",
+    "book_number": 3,
+    "release_year": 2013,
+    "pov_character": "Glory",
+    "reading_order": 3
+  },
+  {
+    "id": "main_04",
+    "title": "The Dark Secret",
+    "series_group": "arc_1",
+    "book_number": 4,
+    "release_year": 2013,
+    "pov_character": "Starflight",
+    "reading_order": 4
+  },
+  {
+    "id": "main_05",
+    "title": "The Brightest Night",
+    "series_group": "arc_1",
+    "book_number": 5,
+    "release_year": 2014,
+    "pov_character": "Sunny",
+    "reading_order": 5
+  },
+  {
+    "id": "winglets_01_prisoners",
+    "title": "Winglets #1: Prisoners",
+    "series_group": "winglets",
+    "book_number": 1,
+    "release_year": 2015,
+    "pov_character": "Fierceteeth",
+    "reading_order": 6
+  },
+  {
+    "id": "winglets_02_assassin",
+    "title": "Winglets #2: Assassin",
+    "series_group": "winglets",
+    "book_number": 2,
+    "release_year": 2015,
+    "pov_character": "Deathbringer",
+    "reading_order": 7
+  },
+  {
+    "id": "winglets_03_deserter",
+    "title": "Winglets #3: Deserter",
+    "series_group": "winglets",
+    "book_number": 3,
+    "release_year": 2016,
+    "pov_character": "Six-Claws",
+    "reading_order": 8
+  },
+  {
+    "id": "main_06",
+    "title": "Moon Rising",
+    "series_group": "arc_2",
+    "book_number": 6,
+    "release_year": 2014,
+    "pov_character": "Moonwatcher",
+    "reading_order": 9
+  },
+  {
+    "id": "main_07",
+    "title": "Winter Turning",
+    "series_group": "arc_2",
+    "book_number": 7,
+    "release_year": 2015,
+    "pov_character": "Winter",
+    "reading_order": 10
+  },
+  {
+    "id": "main_08",
+    "title": "Escaping Peril",
+    "series_group": "arc_2",
+    "book_number": 8,
+    "release_year": 2015,
+    "pov_character": "Peril",
+    "reading_order": 11
+  },
+  {
+    "id": "legends_darkstalker",
+    "title": "Legends: Darkstalker",
+    "series_group": "legends",
+    "book_number": 1,
+    "release_year": 2016,
+    "pov_character": "Darkstalker, Clearsight, Fathom",
+    "reading_order": 12
+  },
+  {
+    "id": "winglets_04_runaway",
+    "title": "Winglets #4: Runaway",
+    "series_group": "winglets",
+    "book_number": 4,
+    "release_year": 2016,
+    "pov_character": "Arctic, Foeslayer, Snowflake",
+    "reading_order": 13
+  },
+  {
+    "id": "main_09",
+    "title": "Talons of Power",
+    "series_group": "arc_2",
+    "book_number": 9,
+    "release_year": 2016,
+    "pov_character": "Turtle",
+    "reading_order": 14
+  },
+  {
+    "id": "main_10",
+    "title": "Darkness of Dragons",
+    "series_group": "arc_2",
+    "book_number": 10,
+    "release_year": 2017,
+    "pov_character": "Qibli",
+    "reading_order": 15
+  },
+  {
+    "id": "main_11",
+    "title": "The Lost Continent",
+    "series_group": "arc_3",
+    "book_number": 11,
+    "release_year": 2018,
+    "pov_character": "Blue",
+    "reading_order": 16
+  },
+  {
+    "id": "main_12",
+    "title": "The Hive Queen",
+    "series_group": "arc_3",
+    "book_number": 12,
+    "release_year": 2018,
+    "pov_character": "Cricket",
+    "reading_order": 17
+  },
+  {
+    "id": "main_13",
+    "title": "The Poison Jungle",
+    "series_group": "arc_3",
+    "book_number": 13,
+    "release_year": 2019,
+    "pov_character": "Sundew",
+    "reading_order": 18
+  },
+  {
+    "id": "legends_dragonslayer",
+    "title": "Legends: Dragonslayer",
+    "series_group": "legends",
+    "book_number": 2,
+    "release_year": 2020,
+    "pov_character": "Ivy, Leaf, Wren",
+    "reading_order": 19
+  },
+  {
+    "id": "main_14",
+    "title": "The Dangerous Gift",
+    "series_group": "arc_3",
+    "book_number": 14,
+    "release_year": 2021,
+    "pov_character": "Snowfall",
+    "reading_order": 20
+  },
+  {
+    "id": "main_15",
+    "title": "The Flames of Hope",
+    "series_group": "arc_3",
+    "book_number": 15,
+    "release_year": 2022,
+    "pov_character": "Luna",
+    "reading_order": 21
+  },
+  {
+    "id": "guide_dragon_world",
+    "title": "A Guide to the Dragon World",
+    "series_group": "guide",
+    "book_number": null,
+    "release_year": 2023,
+    "pov_character": "Various (In-Universe Documents)",
+    "reading_order": 22
+  },
+  {
+    "id": "main_16",
+    "title": "The Hybrid Prince",
+    "series_group": "arc_4",
+    "book_number": 16,
+    "release_year": 2026,
+    "pov_character": "Umber",
+    "reading_order": 23
+  },
+  {
+    "id": "winglets_05_hero",
+    "title": "Winglets #5: Hero",
+    "series_group": "winglets",
+    "book_number": 5,
+    "release_year": 2026,
+    "pov_character": null,
+    "reading_order": 24
+  },
+  {
+    "id": "gn_01",
+    "title": "The Dragonet Prophecy (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 1,
+    "release_year": 2018,
+    "pov_character": "Clay",
+    "reading_order": 101,
+    "adapts_book_id": "main_01"
+  },
+  {
+    "id": "gn_02",
+    "title": "The Lost Heir (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 2,
+    "release_year": 2019,
+    "pov_character": "Tsunami",
+    "reading_order": 102,
+    "adapts_book_id": "main_02"
+  },
+  {
+    "id": "gn_03",
+    "title": "The Hidden Kingdom (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 3,
+    "release_year": 2019,
+    "pov_character": "Glory",
+    "reading_order": 103,
+    "adapts_book_id": "main_03"
+  },
+  {
+    "id": "gn_04",
+    "title": "The Dark Secret (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 4,
+    "release_year": 2020,
+    "pov_character": "Starflight",
+    "reading_order": 104,
+    "adapts_book_id": "main_04"
+  },
+  {
+    "id": "gn_05",
+    "title": "The Brightest Night (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 5,
+    "release_year": 2021,
+    "pov_character": "Sunny",
+    "reading_order": 105,
+    "adapts_book_id": "main_05"
+  },
+  {
+    "id": "gn_06",
+    "title": "Moon Rising (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 6,
+    "release_year": 2022,
+    "pov_character": "Moonwatcher",
+    "reading_order": 106,
+    "adapts_book_id": "main_06"
+  },
+  {
+    "id": "gn_07",
+    "title": "Winter Turning (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 7,
+    "release_year": 2023,
+    "pov_character": "Winter",
+    "reading_order": 107,
+    "adapts_book_id": "main_07"
+  },
+  {
+    "id": "gn_08",
+    "title": "Escaping Peril (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 8,
+    "release_year": 2024,
+    "pov_character": "Peril",
+    "reading_order": 108,
+    "adapts_book_id": "main_08"
+  },
+  {
+    "id": "gn_09",
+    "title": "Talons of Power (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": 9,
+    "release_year": 2025,
+    "pov_character": "Turtle",
+    "reading_order": 109,
+    "adapts_book_id": "main_09"
+  },
+  {
+    "id": "gn_legends_darkstalker",
+    "title": "Legends: Darkstalker (Graphic Novel)",
+    "series_group": "graphic_novel",
+    "book_number": null,
+    "release_year": 2025,
+    "pov_character": "Darkstalker, Clearsight, Fathom",
+    "reading_order": 110,
+    "adapts_book_id": "legends_darkstalker"
+  }
+]
