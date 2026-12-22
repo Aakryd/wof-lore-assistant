@@ -73,26 +73,37 @@ flowchart LR
 
 ---
 
-### December 22, 2026 — Phase 1 Hands-On Testing/Refinements & Phase 2 Hybrid RAG
+### December 22, 2026 — Phase 1 Bench Testing, Phase 2 Hybrid RAG & Iterative Hardening
+*(In strict chronological order of execution)*
 
-#### 1. Phase 1 Hands-On Bench Testing & Debugging
+#### 1. Phase 1 Hands-On Bench Testing & SQLite Debugging
 - Tested the Phase 1 CLI and database directly from PowerShell: resolved Windows script execution policy (`RemoteSigned` / direct `.venv\Scripts\...` invocation) and inspected live `data/wof_lore.db` tables, indexes, and FTS5 triggers via SQLite's `sqlite_master` catalog (`python -m sqlite3` lacks `.tables`).
-- Logged hands-on Phase 1 observations: pure keyword search missing paraphrases/typos, need for richer presets and customizable profiles, starter corpus gaps (e.g., Book 9 sibling fight details), and generic words in queries like `"Darkstalker's Mother"` matching unrelated unlocked books on `"mother"`.
+- Recorded hands-on Phase 1 observations: pure keyword search missing paraphrases/typos, need for richer presets and customizable profiles, starter corpus gaps, and generic words in queries like `"Darkstalker's Mother"` matching unrelated unlocked books on `"mother"`.
 
-#### 2. Phase 1 Engine Refinements (Catalog Presets, Profile CRUD/Table UX & Entity Anchoring)
-- **8 Reading Presets & Custom Profile CRUD:** Added `main_arcs()` and 8 named presets in [catalog.py](../src/wof_assistant/catalog.py) (including `main_arcs_all` for Books 1–16 without *Legends*, *Winglets*, or *Guide*) plus automatic book-scope summaries (`summarize_unlocked_books()`).
-- **Protected Presets & Progression-Sorted Profile Table:** Added forward-migrated `is_preset` and `description` columns to `users` ([db.py](../src/wof_assistant/db.py), [repository.py](../src/wof_assistant/repository.py)). Built-in `[preset]` profiles raise `PresetProfileError` if deletion is ever attempted; `[custom]` profiles support `/new`, `/edit`, and uppercase-`Y` confirmed `/delete`, rendered in an aligned progression-ordered table (`1 book → 34 books`) showing name, book count, and brief description.
-- **Entity-Anchored BM25 Search & Spoiler Peeking:** Expanded pronoun/auxiliary `_STOP_WORDS` (`his`, `her`, `caused`, etc.) and added `extract_entity_anchors()` in [search.py](../src/wof_assistant/search.py) so queries naming canonical entities (`"Turtle"`, `"Darkstalker's Mother"`) never pull unrelated books into results or trigger false-positive locked-book spoiler warnings on generic words (`"fight"`, `"sister"`, `"mother"`).
-- **Book 9 Starter Corpus Update:** Enriched `b09_turtle_talons_of_power` in [starter_lore.json](../data/lore/starter_lore.json) with Turtle and Anemone's beach animus duel.
+#### 2. Phase 2 Core Build — Float32 Vector Store, Hybrid RRF & Spoiler-Safe RAG
+- Installed `google-genai 3.12.0` and built pluggable `EmbeddingProvider` and `LLMClient` protocols ([providers.py](../src/wof_assistant/providers.py)) supporting Gemini, local Ollama, and deterministic offline hash embeddings.
+- Added SQLite `lore_embeddings` (`float32` L2-normalized vector blobs) with **incremental SHA-256 content-hash syncing** and SQL `book_id` pre-filtering prior to exact dot-product cosine similarity ([vectors.py](../src/wof_assistant/vectors.py)).
+- Built **Hybrid Search** ([hybrid_search.py](../src/wof_assistant/hybrid_search.py)) combining Phase 1's BM25 rankings with semantic cosine similarity via **Reciprocal Rank Fusion ($k=60$)**, and built the **Spoiler-Safe RAG Orchestrator** ([rag.py](../src/wof_assistant/rag.py)) with strict context-only prompts, inline `[Book Title, Chapter]` citations, a **zero-LLM-call short-circuit** on fully locked topics, one-time `[SPOILER]` overrides, and a `/mode` CLI toggle (**27/27 passing tests**).
 
-#### 3. Phase 2 Build, Live Gemini Verification & Resilience Hardening (`0f4fbea`, `789b253`)
-- **Pluggable AI Providers:** Installed `google-genai 3.12.0` and built `EmbeddingProvider` and `LLMClient` protocols ([providers.py](../src/wof_assistant/providers.py)) supporting Gemini, local Ollama, and deterministic offline hash embeddings.
-- **SQLite Float32 Vector Store:** Added `lore_embeddings` storing L2-normalized `float32` vector blobs with **incremental SHA-256 content-hash syncing** (re-embedding only new/modified entries) and SQL `book_id` pre-filtering prior to exact dot-product cosine similarity ([vectors.py](../src/wof_assistant/vectors.py)).
-- **Hybrid Search (RRF) & Grounded RAG:** Built [hybrid_search.py](../src/wof_assistant/hybrid_search.py) combining Phase 1's entity-anchored BM25 rankings with Phase 2's semantic cosine similarity via **Reciprocal Rank Fusion ($k=60$)** (`min_spoiler_similarity = 0.68`), and built [rag.py](../src/wof_assistant/rag.py) with strict context-only prompts, inline `[Book Title, Chapter]` citations, a **zero-LLM-call short-circuit** on fully locked topics, one-time `[SPOILER]` overrides, and a `/mode` CLI toggle between live AI RAG and raw retrieval inspection.
-- **Live Gemini Fixes (`404` Model Upgrade & `503` Graceful Degradation):**
-  - Caught Google's retirement of `gemini-2.5-flash` for new API keys (`404 NOT_FOUND`) during live testing and updated defaults to **`gemini-3.5-flash-lite`** (confirming `gemini-embedding-001` cached all 23 vectors in SQLite).
-  - Caught transient `503 UNAVAILABLE` high-demand spikes during live testing → wrapped upstream API failures in `LLMServiceError` and added **fault-tolerant graceful degradation** in `ask_lore_assistant()` so temporary cloud outages display the spoiler-safe retrieved canon passages + citations directly instead of crashing.
-- **Docs, Git Cadence & Tests:** Refreshed [roadmap_and_architecture.md](roadmap_and_architecture.md) to match the unified SQLite architecture, persisted the **Two-Checkpoint Git Cadence** in [AGENTS.md](../AGENTS.md), and grew the automated test suite from **17 → 36 passing tests**.
+#### 3. Live Gemini API Verification & Model Default Update
+- Tested Phase 2 live against Google AI Studio: confirmed `gemini-embedding-001` embedded and cached all 23 lore vectors in SQLite, caught Google's retirement of `gemini-2.5-flash` for new API keys (`404 NOT_FOUND`), and updated defaults across code and `.env.example` to **`gemini-3.5-flash-lite`**.
+
+#### 4. Reading-Progress Presets & Custom Profile Creation/Editing
+- Added `main_arcs()` and **8 named presets** in [catalog.py](../src/wof_assistant/catalog.py) (including `main_arcs_all` for readers who finished Books 1–16 without *Legends*, *Winglets*, or *Guide*), `delete_user()` in [repository.py](../src/wof_assistant/repository.py), and interactive `/new`, `/edit`, and `/profile` wizards in [cli.py](../src/wof_assistant/cli.py) (**29/29 passing tests**).
+
+#### 5. Architecture Roadmap Refresh & Phase 2 Checkpoint 1 Push (`0f4fbea`)
+- Rewrote [roadmap_and_architecture.md](roadmap_and_architecture.md) to reflect the unified SQLite (Relational + FTS5 + `float32` Vector) architecture, persisted the **Two-Checkpoint Git Cadence** in [AGENTS.md](../AGENTS.md), and pushed commit `0f4fbea` to GitHub.
+
+#### 6. Custom Profile Deletion, Protected Presets & Aligned Profile Table UX
+- Added interactive profile deletion (`/delete` and `D` menu option) with deliberate uppercase-`Y` confirmation (**31/31 tests**).
+- Enforced **undeletable preset profiles** across the DB and repository layers via a forward-migrated `is_preset` column and `PresetProfileError` (**32/32 tests**).
+- Added a forward-migrated `description` column on `users`, automatic book-scope summaries (`summarize_unlocked_books()`), and an aligned, progression-sorted CLI profile table (`1 book → 34 books`) showing profile name, book count, and brief description (**33/33 tests**).
+
+#### 7. Live RAG Bench Debugging — `503` Graceful Degradation, Entity Anchoring & Book 9 Lore (`789b253`)
+- Live testing `"What caused Turtle to have a fight with his sister?"` uncovered an unhandled upstream `503 UNAVAILABLE` spike, false-positive locked-book warnings triggered by pronouns/common words, and a missing Book 9 summary detail:
+  - **Fault-Tolerant `503` Fallback:** Wrapped upstream Gemini/Ollama outages in `LLMServiceError` ([providers.py](../src/wof_assistant/providers.py)) and added automatic graceful degradation in `ask_lore_assistant()` ([rag.py](../src/wof_assistant/rag.py)) so temporary cloud spikes keep the session alive and return spoiler-safe retrieved canon passages + citations directly.
+  - **Entity-Anchored Search & Spoiler Peeking:** Expanded pronoun/auxiliary `_STOP_WORDS` (`his`, `her`, `caused`, etc.), raised `min_spoiler_similarity` to `0.68`, and added `extract_entity_anchors()` across [search.py](../src/wof_assistant/search.py) & [hybrid_search.py](../src/wof_assistant/hybrid_search.py) so generic words (`"fight"`, `"sister"`, `"mother"`) never pull unrelated books into citations or trigger false spoiler alerts.
+  - **Book 9 Starter Corpus Enrichment:** Expanded `b09_turtle_talons_of_power` in [starter_lore.json](../data/lore/starter_lore.json) with Turtle and Anemone's beach animus duel (**36/36 passing tests**, pushed `789b253`).
 
 ```mermaid
 flowchart LR
