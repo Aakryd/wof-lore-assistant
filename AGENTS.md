@@ -12,4 +12,4 @@ description: Project-specific agent guardrails for the Wings of Fire Lore Assist
 ## Git & GitHub Cadence
 - **Checkpoint 1 — After Phase Build & Automated Tests:** Once a main phase is implemented and `pytest` passes, create a clean commit and push to `origin/main`.
 - **Checkpoint 2 — On Phase Completion (Before Starting Next Phase):** After the user finishes hands-on testing/debugging and confirms moving to the next phase, commit and push any additional fixes, refinements, or user-authored `MISTAKES.md` updates (when changes exist and are desirable to publish) before starting the new phase.
-- Always inspect `git status` before staging so secrets (`.env`), generated databases (`data/*.db`), local path exports (`__snapshots/`), and informal local scratch files (e.g., `DEBUGGING.txt`, unless explicitly requested) are never accidentally pushed to the public repository.
+- Always inspect `git status` before staging so secrets (`.env`), generated databases (`data/*.db`), and informal local scratch files (e.g., `DEBUGGING.txt`, unless explicitly requested) are never accidentally pushed to the public repository.

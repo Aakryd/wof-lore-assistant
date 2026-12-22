@@ -25,9 +25,6 @@ data/*.db-wal
 data/chroma/
 data/qdrant/
 
-# Local snapshot exports (clean GitHub docs live in docs/)
-__snapshots/
-
 # IDE & OS files
 .vscode/
 .idea/
