@@ -1,73 +1,113 @@
-"""Interactive Phase 1 CLI to test the deterministic Spoiler Shield & Opt-In Reveal.
+"""Interactive CLI for Phase 1 (Deterministic Search) and Phase 2 (Hybrid RAG).
 
 Run from the project root:
     .\\.venv\\Scripts\\python.exe -m wof_assistant.cli
+
+Commands inside the CLI:
+    /switch   Change active reader profile
+    /new      Create a custom saved reader profile (preset + individual book toggles)
+    /edit     Edit the active profile's unlocked books or spoiler mode
+    /profile  View which books are unlocked vs locked for the active profile
+    /mode     Toggle between AI RAG mode and raw retrieval inspection mode
+    /quit     Exit
 """
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
 from wof_assistant.catalog import BookCatalog
 from wof_assistant.config import load_settings
 from wof_assistant.db import get_connection
+from wof_assistant.hybrid_search import hybrid_search_lore
 from wof_assistant.ingest import bootstrap_database
-from wof_assistant.models import SearchResult, SpoilerMode, UserProfile
-from wof_assistant.repository import create_user, list_users
-from wof_assistant.search import search_lore
+from wof_assistant.models import (
+    ConfigurationError,
+    RAGResponse,
+    SearchResult,
+    SeriesGroup,
+    SpoilerMode,
+    UserProfile,
+)
+from wof_assistant.providers import (
+    EmbeddingProvider,
+    LLMClient,
+    LocalHashEmbeddingProvider,
+    create_embedding_provider,
+    create_llm_client,
+)
+from wof_assistant.rag import ask_lore_assistant
+from wof_assistant.repository import (
+    create_user,
+    get_user,
+    list_users,
+    update_user_progress,
+)
+from wof_assistant.vectors import sync_embeddings
+
+_SLUG_RE = re.compile(r"[^a-z0-9]+")
 
 
 def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[UserProfile]:
-    """Seed helpful demo reader profiles if the database has no users yet."""
-    existing = list_users(conn)
-    if existing:
-        return existing
+    """Ensure starter demo reader profiles exist without overwriting custom user profiles."""
+    existing_ids = {u.id for u in list_users(conn)}
 
-    create_user(
-        conn,
-        catalog,
-        user_id="reader_book1",
-        display_name="Book 1 Reader (Warn & Confirm)",
-        unlocked_book_ids=["main_01"],
-        spoiler_mode=SpoilerMode.WARN_AND_CONFIRM,
-    )
-    create_user(
-        conn,
-        catalog,
-        user_id="reader_gn_arc1",
-        display_name="Graphic Novels 1-5 Reader (Warn & Confirm)",
-        unlocked_book_ids=["gn_01", "gn_02", "gn_03", "gn_04", "gn_05"],
-        spoiler_mode=SpoilerMode.WARN_AND_CONFIRM,
-    )
-    create_user(
-        conn,
-        catalog,
-        user_id="reader_arc1_strict",
-        display_name="Arc 1 Reader (STRICT - No Spoiler Offers)",
-        unlocked_book_ids=catalog.up_to_main_book(5),
-        spoiler_mode=SpoilerMode.STRICT,
-    )
-    create_user(
-        conn,
-        catalog,
-        user_id="reader_arc2_darkstalker",
-        display_name="Arc 1-2 + Darkstalker Reader",
-        unlocked_book_ids=catalog.up_to_main_book(10) | {"legends_darkstalker"},
-        spoiler_mode=SpoilerMode.WARN_AND_CONFIRM,
-    )
-    create_user(
-        conn,
-        catalog,
-        user_id="reader_all",
-        display_name="All Books Reader (Up to Book 16)",
-        unlocked_book_ids=[b.id for b in catalog.all_books],
-        spoiler_mode=SpoilerMode.WARN_AND_CONFIRM,
-    )
+    defaults: list[tuple[str, str, frozenset[str], SpoilerMode]] = [
+        (
+            "reader_book1",
+            "Book 1 Reader (Warn & Confirm)",
+            catalog.preset_book_ids("book_1"),
+            SpoilerMode.WARN_AND_CONFIRM,
+        ),
+        (
+            "reader_gn_arc1",
+            "Graphic Novels 1-5 Reader (Warn & Confirm)",
+            catalog.preset_book_ids("graphic_novels_arc1"),
+            SpoilerMode.WARN_AND_CONFIRM,
+        ),
+        (
+            "reader_arc1_strict",
+            "Arc 1 Reader (STRICT - No Spoiler Offers)",
+            catalog.preset_book_ids("arc_1"),
+            SpoilerMode.STRICT,
+        ),
+        (
+            "reader_arc2_darkstalker",
+            "Arc 1-2 + Darkstalker Reader",
+            catalog.preset_book_ids("arc_1_2") | {"legends_darkstalker"},
+            SpoilerMode.WARN_AND_CONFIRM,
+        ),
+        (
+            "reader_main_arcs_only",
+            "Main Arcs 1-4 Only (No Legends/Winglets/Guide)",
+            catalog.preset_book_ids("main_arcs_all"),
+            SpoilerMode.WARN_AND_CONFIRM,
+        ),
+        (
+            "reader_all",
+            "All Books Reader (Up to Book 16 + Side Books)",
+            catalog.preset_book_ids("all_books"),
+            SpoilerMode.WARN_AND_CONFIRM,
+        ),
+    ]
+
+    for user_id, display_name, book_ids, mode in defaults:
+        if user_id not in existing_ids:
+            create_user(
+                conn,
+                catalog,
+                user_id=user_id,
+                display_name=display_name,
+                unlocked_book_ids=book_ids,
+                spoiler_mode=mode,
+            )
+
     return list_users(conn)
 
 
 def format_search_result(result: SearchResult) -> str:
-    """Format a SearchResult cleanly for terminal display."""
+    """Format raw retrieval hits cleanly for inspection/debugging."""
     lines: list[str] = []
     if result.used_spoiler_override:
         lines.append("=== [SPOILER OVERRIDE ACTIVE FOR THIS QUERY ONLY] ===")
@@ -78,7 +118,7 @@ def format_search_result(result: SearchResult) -> str:
         for idx, hit in enumerate(result.hits, start=1):
             tag = " [SPOILER]" if hit.is_spoiler else ""
             lines.append(
-                f"{idx}. {hit.entry.title}{tag}\n"
+                f"{idx}. {hit.entry.title}{tag} (score={hit.score:.4f})\n"
                 f"   Source: {hit.book.title} ({hit.entry.chapter})\n"
                 f"   {hit.entry.content}"
             )
@@ -93,59 +133,317 @@ def format_search_result(result: SearchResult) -> str:
     return "\n".join(lines)
 
 
+def format_rag_response(response: RAGResponse) -> str:
+    """Format a grounded RAG answer with citations and Spoiler Shield notices."""
+    lines: list[str] = []
+    if response.used_spoiler_override:
+        lines.append("=== [CONTAINS SPOILERS — ONE-TIME REVEAL FOR THIS QUESTION] ===")
+
+    lines.append(response.answer)
+
+    if response.citations:
+        lines.append("\nSources:")
+        for c in response.citations:
+            badge = " [SPOILER]" if c.is_spoiler else ""
+            lines.append(f"  - {c.book_title} ({c.chapter}): {c.title}{badge}")
+
+    if response.spoiler_warning is not None:
+        book_titles = ", ".join(b.title for b in response.spoiler_warning.locked_books)
+        lines.append(
+            f"\n[SPOILER SHIELD] Additional lore ({response.spoiler_warning.locked_hit_count} "
+            f"entry/entries) exists in locked book(s): {book_titles}"
+        )
+
+    return "\n".join(lines)
+
+
+def format_profile_summary(profile: UserProfile, catalog: BookCatalog) -> str:
+    """Format a readable breakdown of unlocked vs locked books for a profile."""
+    effective = catalog.resolve_effective_unlocked_ids(profile.unlocked_book_ids)
+    lines = [
+        f"Profile: {profile.display_name} (id={profile.id})",
+        f"Spoiler Mode: {profile.spoiler_mode.value}",
+        f"Unlocked: {len(effective)}/{len(catalog.all_books)} catalog entries (including GN <-> Prose mapping)",
+    ]
+    for group in SeriesGroup:
+        books = catalog.by_group(group)
+        if not books:
+            continue
+        lines.append(f"\n  [{group.value}]")
+        for b in books:
+            mark = "x" if b.id in effective else " "
+            lines.append(f"    [{mark}] {b.id:<24} {b.title}")
+    return "\n".join(lines)
+
+
 def main() -> None:
     settings = load_settings()
     conn = get_connection(settings.db_path)
     try:
         catalog, book_count, lore_count = bootstrap_database(conn)
-        users = ensure_demo_users(conn, catalog)
-        print(
-            f"Wings of Fire Lore Assistant (Phase 1 — Deterministic Spoiler Engine)\n"
-            f"Loaded {book_count} catalog books and {lore_count} lore entries into {settings.db_path}\n"
-        )
+        ensure_demo_users(conn, catalog)
 
-        active_user = _pick_user(users)
+        llm_client: LLMClient | None = None
+        embedder: EmbeddingProvider
+        mode = "rag"
+
+        try:
+            llm_client = create_llm_client(settings)
+            embedder = create_embedding_provider(settings)
+            embedded, skipped = sync_embeddings(conn, embedder)
+            print(
+                f"Wings of Fire Lore Assistant (Phase 2 — Hybrid RAG)\n"
+                f"LLM: {llm_client.model_name} | Embedder: {embedder.model_name}\n"
+                f"Loaded {book_count} books, {lore_count} lore entries "
+                f"(embeddings synced: {embedded} new, {skipped} cached)\n"
+            )
+        except ConfigurationError as exc:
+            mode = "inspect"
+            embedder = LocalHashEmbeddingProvider()
+            sync_embeddings(conn, embedder)
+            print(
+                f"Wings of Fire Lore Assistant (Retrieval Inspection Mode)\n"
+                f"Note: {exc}\n"
+                f"Running local hybrid retrieval with {embedder.model_name} "
+                f"({book_count} books, {lore_count} lore entries).\n"
+            )
+
+        active_user = _pick_or_create_user(conn, catalog)
         while True:
-            print(f"\nActive Profile: {active_user.display_name} [{active_user.spoiler_mode.value}]")
-            query = input("Ask a lore question (or type '/switch' or '/quit'): ").strip()
+            print(
+                f"\nActive Profile: {active_user.display_name} "
+                f"[{active_user.spoiler_mode.value}] | Mode: {mode}"
+            )
+            query = input(
+                "Ask a lore question (or '/switch', '/new', '/edit', '/profile', '/mode', '/quit'): "
+            ).strip()
             if not query:
                 continue
-            if query.lower() in {"/quit", "/exit", "quit", "exit"}:
+            lower = query.lower()
+            if lower in {"/quit", "/exit", "quit", "exit"}:
                 break
-            if query.lower() == "/switch":
-                active_user = _pick_user(users)
+            if lower == "/switch":
+                active_user = _pick_or_create_user(conn, catalog)
+                continue
+            if lower == "/new":
+                active_user = _create_custom_profile_wizard(conn, catalog)
+                continue
+            if lower == "/edit":
+                active_user = _edit_profile_wizard(conn, catalog, active_user)
+                continue
+            if lower == "/profile":
+                print("\n" + format_profile_summary(active_user, catalog))
+                continue
+            if lower == "/mode":
+                if llm_client is None:
+                    print("AI RAG mode requires a configured provider in `.env`.")
+                else:
+                    mode = "inspect" if mode == "rag" else "rag"
+                    print(f"Switched to {mode!r} mode.")
                 continue
 
-            result = search_lore(conn, catalog, query, active_user.id)
-            print("\n" + format_search_result(result))
-
-            if result.spoiler_warning is not None:
-                answer = input(
-                    "\nReveal spoilers from those locked book(s) for THIS question only? [y/N]: "
-                ).strip().lower()
-                if answer in {"y", "yes"}:
-                    locked_ids = [b.id for b in result.spoiler_warning.locked_books]
-                    revealed = search_lore(
-                        conn,
-                        catalog,
-                        query,
-                        active_user.id,
-                        override_book_ids=locked_ids,
-                    )
-                    print("\n" + format_search_result(revealed))
+            if mode == "rag" and llm_client is not None:
+                response = ask_lore_assistant(
+                    conn,
+                    catalog,
+                    query,
+                    active_user.id,
+                    llm_client=llm_client,
+                    embedder=embedder,
+                )
+                print("\n" + format_rag_response(response))
+                if response.spoiler_warning is not None:
+                    answer = input(
+                        "\nReveal spoilers from those locked book(s) for THIS question only? [y/N]: "
+                    ).strip().lower()
+                    if answer in {"y", "yes"}:
+                        locked_ids = [b.id for b in response.spoiler_warning.locked_books]
+                        revealed = ask_lore_assistant(
+                            conn,
+                            catalog,
+                            query,
+                            active_user.id,
+                            llm_client=llm_client,
+                            embedder=embedder,
+                            override_book_ids=locked_ids,
+                        )
+                        print("\n" + format_rag_response(revealed))
+            else:
+                result = hybrid_search_lore(conn, catalog, query, active_user.id, embedder)
+                print("\n" + format_search_result(result))
+                if result.spoiler_warning is not None:
+                    answer = input(
+                        "\nReveal spoilers from those locked book(s) for THIS question only? [y/N]: "
+                    ).strip().lower()
+                    if answer in {"y", "yes"}:
+                        locked_ids = [b.id for b in result.spoiler_warning.locked_books]
+                        revealed_hits = hybrid_search_lore(
+                            conn,
+                            catalog,
+                            query,
+                            active_user.id,
+                            embedder,
+                            override_book_ids=locked_ids,
+                        )
+                        print("\n" + format_search_result(revealed_hits))
     finally:
         conn.close()
 
 
-def _pick_user(users: list[UserProfile]) -> UserProfile:
+def _pick_or_create_user(conn: sqlite3.Connection, catalog: BookCatalog) -> UserProfile:
+    users = list_users(conn)
     print("Choose a reader profile:")
     for i, user in enumerate(users, start=1):
         print(f"  {i}. {user.display_name} ({len(user.unlocked_book_ids)} saved book IDs)")
+    print("  N. Create a new custom profile")
     while True:
-        raw = input("Enter number [1]: ").strip() or "1"
+        raw = input("Enter number or 'N' [1]: ").strip() or "1"
+        if raw.lower() == "n":
+            return _create_custom_profile_wizard(conn, catalog)
         if raw.isdigit() and 1 <= int(raw) <= len(users):
             return users[int(raw) - 1]
         print("Invalid selection, try again.")
+
+
+def _create_custom_profile_wizard(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+) -> UserProfile:
+    print("\n--- Create Custom Reader Profile ---")
+    display_name = ""
+    while not display_name:
+        display_name = input("Profile display name (e.g. 'Dakota - Main Arcs'): ").strip()
+
+    slug = _SLUG_RE.sub("_", display_name.lower()).strip("_") or "custom"
+    existing_ids = {u.id for u in list_users(conn)}
+    user_id = f"custom_{slug}"
+    suffix = 2
+    while user_id in existing_ids:
+        user_id = f"custom_{slug}_{suffix}"
+        suffix += 1
+
+    selected_books = set(_pick_preset_books(catalog))
+    selected_books = _interactive_book_toggles(catalog, selected_books)
+    spoiler_mode = _pick_spoiler_mode(default=SpoilerMode.WARN_AND_CONFIRM)
+
+    profile = create_user(
+        conn,
+        catalog,
+        user_id=user_id,
+        display_name=display_name,
+        unlocked_book_ids=selected_books,
+        spoiler_mode=spoiler_mode,
+    )
+    print(f"\nSaved custom profile '{profile.display_name}' ({len(profile.unlocked_book_ids)} books).")
+    return profile
+
+
+def _edit_profile_wizard(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    profile: UserProfile,
+) -> UserProfile:
+    print(f"\n--- Edit Profile: {profile.display_name} ---")
+    replace = input("Reset from a preset first? [y/N]: ").strip().lower()
+    if replace in {"y", "yes"}:
+        selected_books = set(_pick_preset_books(catalog))
+    else:
+        selected_books = set(profile.unlocked_book_ids)
+
+    selected_books = _interactive_book_toggles(catalog, selected_books)
+    spoiler_mode = _pick_spoiler_mode(default=profile.spoiler_mode)
+    updated = update_user_progress(
+        conn,
+        catalog,
+        profile.id,
+        unlocked_book_ids=selected_books,
+        spoiler_mode=spoiler_mode,
+    )
+    print(f"\nUpdated profile '{updated.display_name}' ({len(updated.unlocked_book_ids)} books).")
+    return get_user(conn, updated.id)
+
+
+def _pick_preset_books(catalog: BookCatalog) -> frozenset[str]:
+    presets = catalog.list_presets()
+    print("\nChoose a starting preset:")
+    for i, (_, label) in enumerate(presets, start=1):
+        print(f"  {i}. {label}")
+    while True:
+        raw = input("Preset number [6 - Main Arcs 1-4 Only]: ").strip() or "6"
+        if raw.isdigit() and 1 <= int(raw) <= len(presets):
+            key = presets[int(raw) - 1][0]
+            return catalog.preset_book_ids(key)
+        print("Invalid preset number, try again.")
+
+
+def _interactive_book_toggles(
+    catalog: BookCatalog,
+    selected: set[str],
+) -> set[str]:
+    print(
+        "\nCustomize individual books or groups (optional):\n"
+        "  - Type '+<book_id>' or '+<group>' to add (e.g. '+legends_darkstalker', '+winglets', '+guide')\n"
+        "  - Type '-<book_id>' or '-<group>' to remove (e.g. '-main_16', '-legends')\n"
+        "  - Type 'list' to view all book IDs and current [x]/[ ] status\n"
+        "  - Press Enter or type 'done' when finished"
+    )
+    group_map = {g.value: g for g in SeriesGroup}
+
+    while True:
+        cmd = input(f"Customize ({len(selected)} selected) [done]: ").strip()
+        if not cmd or cmd.lower() == "done":
+            return selected
+        if cmd.lower() == "list":
+            for group in SeriesGroup:
+                books = catalog.by_group(group)
+                if not books:
+                    continue
+                print(f"  [{group.value}]")
+                for b in books:
+                    mark = "x" if b.id in selected else " "
+                    print(f"    [{mark}] {b.id:<24} {b.title}")
+            continue
+
+        if cmd[0] not in {"+", "-"} or len(cmd) < 2:
+            print("Use '+<id>', '-<id>', 'list', or 'done'.")
+            continue
+
+        op = cmd[0]
+        target = cmd[1:].strip()
+
+        if target in group_map:
+            group_ids = {b.id for b in catalog.by_group(group_map[target])}
+            if op == "+":
+                selected.update(group_ids)
+                print(f"Added {len(group_ids)} book(s) from group '{target}'.")
+            else:
+                selected.difference_update(group_ids)
+                print(f"Removed {len(group_ids)} book(s) from group '{target}'.")
+        elif target in catalog:
+            if op == "+":
+                selected.add(target)
+                print(f"Added: {catalog.get(target).title}")
+            else:
+                selected.discard(target)
+                print(f"Removed: {catalog.get(target).title}")
+        else:
+            print(f"Unknown book ID or group {target!r}. Type 'list' to see valid IDs.")
+
+
+def _pick_spoiler_mode(default: SpoilerMode) -> SpoilerMode:
+    default_num = "1" if default is SpoilerMode.WARN_AND_CONFIRM else "2"
+    print(
+        "\nSpoiler Shield mode:\n"
+        "  1. warn_and_confirm (warns which locked books have info, allows one-time reveal)\n"
+        "  2. strict (hard shield, hides locked-book notices and disables overrides)"
+    )
+    while True:
+        raw = input(f"Mode [{default_num}]: ").strip() or default_num
+        if raw == "1":
+            return SpoilerMode.WARN_AND_CONFIRM
+        if raw == "2":
+            return SpoilerMode.STRICT
+        print("Enter 1 or 2.")
 
 
 if __name__ == "__main__":

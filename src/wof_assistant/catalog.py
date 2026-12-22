@@ -75,6 +75,52 @@ class BookCatalog:
             and b.book_number <= max_book_number
         )
 
+    def main_arcs(self, arcs: Iterable[int] = (1, 2, 3, 4)) -> frozenset[str]:
+        """Return IDs for the specified main-series arcs only (excluding Legends/Winglets/Guide)."""
+        arc_groups = {
+            1: SeriesGroup.ARC_1,
+            2: SeriesGroup.ARC_2,
+            3: SeriesGroup.ARC_3,
+            4: SeriesGroup.ARC_4,
+        }
+        selected_groups: set[SeriesGroup] = set()
+        for arc in arcs:
+            if arc not in arc_groups:
+                raise ValueError(f"Unsupported arc number: {arc!r}. Choose from 1, 2, 3, 4.")
+            selected_groups.add(arc_groups[arc])
+        return frozenset(b.id for b in self._books if b.series_group in selected_groups)
+
+    def list_presets(self) -> tuple[tuple[str, str], ...]:
+        """Return `(preset_key, human_label)` pairs for common reading progress milestones."""
+        return (
+            ("empty", "Start Empty (0 books)"),
+            ("book_1", "Book 1 Only (The Dragonet Prophecy)"),
+            ("arc_1", "Main Arc 1 Only (Books 1-5)"),
+            ("arc_1_2", "Main Arcs 1-2 Only (Books 1-10)"),
+            ("arc_1_3", "Main Arcs 1-3 Only (Books 1-15)"),
+            ("main_arcs_all", "All Main Arcs 1-4 Only (Books 1-16, no Legends/Winglets/Guide)"),
+            ("graphic_novels_arc1", "Graphic Novels 1-5 Only"),
+            ("all_books", "All Books (Main Arcs + Legends + Winglets + Guide + GNs)"),
+        )
+
+    def preset_book_ids(self, preset_key: str) -> frozenset[str]:
+        """Resolve a named reading-progress preset to its canonical book IDs."""
+        presets: dict[str, frozenset[str]] = {
+            "empty": frozenset(),
+            "book_1": frozenset({"main_01"}),
+            "arc_1": self.main_arcs((1,)),
+            "arc_1_2": self.main_arcs((1, 2)),
+            "arc_1_3": self.main_arcs((1, 2, 3)),
+            "main_arcs_all": self.main_arcs((1, 2, 3, 4)),
+            "graphic_novels_arc1": frozenset({"gn_01", "gn_02", "gn_03", "gn_04", "gn_05"}),
+            "all_books": frozenset(b.id for b in self._books),
+        }
+        try:
+            return presets[preset_key]
+        except KeyError as exc:
+            valid = ", ".join(presets)
+            raise ValueError(f"Unknown preset {preset_key!r}. Choose from: {valid}") from exc
+
     def resolve_effective_unlocked_ids(self, raw_unlocked_ids: Iterable[str]) -> frozenset[str]:
         """Expand unlocked IDs across Graphic Novel <-> Prose equivalences.
 

@@ -1,202 +1,268 @@
-# Wings of Fire Lore Assistant: Architecture & Learning Roadmap
+# Wings of Fire Lore Assistant — Architecture & Learning Roadmap
 
 > [!NOTE]
-> This plan is designed for bridging an **Electrical Engineering** background into **Computer Science & Engineering (CSE)** and **AI Engineering**. Rather than using black-box AI frameworks that hide the mechanics, we build the core pieces transparently so every layer is clear, testable, and ready to scale from a local web app to a mobile app.
+> An applied **Computer Science & Engineering (CSE)** and **AI Engineering** project built from first principles—avoiding black-box RAG wrappers so every layer (relational modeling, FTS5 keyword search, vector linear algebra, hybrid ranking, grounded prompting, REST/SSE APIs, and automated evals) is transparent and testable.
+
+## Project Status At a Glance
+
+| Phase | Focus | Status | Verification |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Python `src/` package, `.venv`, typed config, logging, Git/GitHub | **Complete** | `4` smoke tests passing |
+| **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `15` catalog & spoiler tests passing |
+| **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing (`29` total) |
+| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Up Next** | API integration tests + OpenAPI `/docs` |
+| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Spoiler Warning cards) | **Planned** | End-to-end browser workflow |
+| **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books) & red-teaming | **Planned** | Automated recall, faithfulness & 0% leak scorecard |
+| **Phase 6** | React + TypeScript UI (v2), PWA / React Native mobile & cloud deploy | **Planned** | Cross-platform web & mobile client |
 
 ---
 
-## 1. Bridging Engineering Intuition to CSE & AI Engineering
+## 1. System Architecture (API-First, Mobile-Ready)
 
-| Engineering / Math Intuition | CSE & AI Engineering Equivalent | How It Shows Up in This Project |
-| :--- | :--- | :--- |
-| Vectors, dot products, inner product spaces | **Embeddings & Cosine Similarity** | Converting lore passages and user questions into high-dimensional vectors to measure semantic similarity |
-| Signal-to-Noise Ratio (SNR) & bandpass filtering | **Retrieval Precision/Recall & Metadata Pre-Filtering** | Filtering out post-spoiler books *before* searching so noise (and spoilers) never enter the AI's context |
-| Control loops & verification testbenches | **AI Evals (Evaluation Harnesses)** | Automated test suites that probe the assistant with "spoiler trap" questions and measure pass rates |
-| State machines & hardware protocols | **REST APIs, Data Schemas & State Management** | Tracking each user's unlocked books, chat sessions, and strict JSON request/response contracts |
-| C/C++ memory & deterministic debugging | **Type-Safe Python, Async I/O & Modular Architecture** | Clean separation between data ingestion, retrieval, LLM calls, and UI |
-
----
-
-## 2. System Architecture (Web First, Mobile Ready)
-
-To make a future mobile app painless, this project follows an **API-First Architecture**. All intelligence, user profiles, and spoiler logic live in a single Python backend. The local web UI (v1) and a future mobile app (v2) are thin clients talking to the same HTTP endpoints.
+All domain rules, custom reading profiles, and spoiler boundaries live inside one modular Python backend backed by a **unified SQLite engine** (relational tables + FTS5 BM25 + IEEE-754 `float32` vector embeddings in a single atomic file, designed to migrate cleanly to PostgreSQL + `pgvector` for cloud hosting).
 
 ```mermaid
 flowchart LR
-    subgraph Clients["Clients (Thin UIs)"]
-        Web["Local Web Chat (v1)"]
-        Mobile["Future Mobile App (v2)"]
+    subgraph Clients["Thin Clients"]
+        CLI["Interactive CLI (Live Now)"]
+        WebV1["Minimal Web UI v1 (Phase 4)"]
+        WebV2["React + TypeScript UI v2 (Phase 6)"]
+        Mobile["Mobile App: PWA / React Native (Phase 6)"]
     end
 
-    subgraph Backend["Python Backend (FastAPI)"]
-        API["REST + SSE Streaming API"]
-        ProfileSvc["User & Spoiler Profile Service"]
-        RAG["Spoiler-Safe RAG Orchestrator"]
-        Guard["Citation & Spoiler Guardrail"]
+    subgraph API["FastAPI Service Layer (Phase 3)"]
+        Routes["REST + SSE Endpoints (/books, /presets, /users, /chat)"]
     end
 
-    subgraph Storage["Local Storage Layer"]
-        RelDB[("SQLite / PostgreSQL (Users, Books, History, FTS5)")]
-        VecDB[("Vector Store (Chroma / Qdrant)")]
+    subgraph Core["Core Python Engine (Built in Phases 1-2)"]
+        Profiles["Catalog, Presets & Profile Service (catalog.py, repository.py)"]
+        Hybrid["Spoiler-Safe Hybrid Search: BM25 + Vector RRF (hybrid_search.py)"]
+        RAG["Grounded RAG Orchestrator & Short-Circuit (rag.py)"]
     end
 
-    subgraph AI["Pluggable AI Layer"]
-        Embed["Embedding Model"]
-        LLM["LLM Provider (Gemini API or Local Ollama)"]
+    subgraph Storage["Unified SQLite Storage (db.py)"]
+        Rel[("Relational Tables (books, users, lore_entries)")]
+        FTS[("FTS5 Virtual Table (Porter + BM25)")]
+        Vec[("Float32 Vector Store (lore_embeddings + SHA-256 sync)")]
     end
 
-    Web --> API
-    Mobile -.-> API
-    API --> ProfileSvc
-    API --> RAG
-    ProfileSvc <--> RelDB
-    RAG --> Embed
-    RAG <--> RelDB
-    RAG <--> VecDB
-    RAG --> LLM
-    LLM --> Guard
-    Guard --> API
+    subgraph Providers["Pluggable AI Providers (providers.py)"]
+        Gemini["Gemini API (gemini-3.5-flash-lite + gemini-embedding-001)"]
+        Ollama["Local Ollama (llama3.2 + nomic-embed-text)"]
+        LocalHash["Offline Deterministic Hash Embedder"]
+    end
+
+    CLI --> Profiles
+    CLI --> RAG
+    WebV1 -.-> Routes
+    WebV2 -.-> Routes
+    Mobile -.-> Routes
+    Routes -.-> Profiles
+    Routes -.-> RAG
+
+    Profiles <--> Rel
+    RAG --> Hybrid
+    Hybrid <--> Rel
+    Hybrid <--> FTS
+    Hybrid <--> Vec
+    Hybrid --> Providers
+    RAG --> Providers
 ```
 
 ---
 
-## 3. The Core Engineering Challenge: Spoiler Prevention
+## 2. Defense-in-Depth Spoiler Shield & Opt-In Reveal
 
-A naive approach—just telling an AI *"Don't spoil past Book 4"*—**fails reliably**. Large Language Models already read summaries and wikis of *Wings of Fire* during pretraining. Without architectural boundaries, a model can accidentally drop a character's future title, secret parentage, tribe reveal, or survival status.
-
-We solve this with **Defense in Depth** across three layers plus a **Two-Phase Opt-In Spoiler Reveal**:
+Prompting alone (*"Don't spoil past Book 4"*) fails because LLMs memorize *Wings of Fire* plot twists during pretraining. We enforce spoiler isolation architecturally across three deterministic and generative layers, paired with a **Two-Phase Opt-In Consent Flow**:
 
 ```mermaid
 flowchart TD
-    Q["User Question + Active Profile"] --> L1
-    subgraph L1["Layer 1: Hard Data Boundary (Deterministic)"]
-        Resolve["Resolve User's Unlocked Book Set"]
-        Filter["Pre-Filter DB: source_book_id IN unlocked_books"]
-        Peek["Metadata-Only Peek: Do Locked Books Have Hits?"]
-        Hybrid["Hybrid Search on Unlocked Books"]
-        Resolve --> Filter --> Hybrid
-        Resolve --> Peek
-    end
+    Req["Question + User Profile + Optional One-Time Override"] --> ModeCheck{"Override Requested in STRICT Mode?"}
+    ModeCheck -- "Yes" --> Block["Raise SpoilerPolicyError"]
+    ModeCheck -- "No" --> Resolve["Resolve Effective Allowed Books (GN <-> Prose Equivalence)"]
 
-    L1 --> Check{"Safe Lore Found?"}
-    Check -- "No" --> Shield["Spoiler Shield Notice (Lists Locked Books Only)"]
-    Check -- "Yes" --> L2
+    Resolve --> SafeSearch["SQL Pre-Filtered Hybrid Search (BM25 + Cosine RRF, k=60)"]
+    Resolve --> BlindPeek["Metadata-Only Locked-Book Peek (BM25 Count + Cosine >= 0.55)"]
 
-    subgraph L2["Layer 2: Grounded Generation"]
-        Prompt["Strict Context-Only System Prompt + Book Horizon"]
-        Gen["LLM Generates Spoiler-Safe Answer + Citations"]
-        Prompt --> Gen
-    end
+    SafeSearch --> HasHits{"Any Allowed Lore Matched?"}
+    HasHits -- "No (0 Hits)" --> ShortCircuit["Short-Circuit: Skip LLM Call (0% Pretraining Leak Risk)"]
+    HasHits -- "Yes" --> Prompt["Assemble Context-Only System Prompt + Inline Citation Rules"]
+    Prompt --> LLM["Generate Grounded Answer With [Book, Chapter] Citations"]
 
-    L2 --> L3
+    ShortCircuit --> Gate{"Locked Hits Exist & Mode = warn_and_confirm?"}
+    LLM --> Gate
 
-    subgraph L3["Layer 3: Verification & Opt-In Gate"]
-        Verify["Post-Check Against Locked Entities/Events"]
-        Offer{"Locked Hits Exist & Mode = warn_and_confirm?"}
-        SafeOut["Return Verified Safe Answer"]
-        ConsentCard["Attach Opt-In Spoiler Reveal Prompt"]
-        Verify --> Offer
-        Offer -- "No / strict mode" --> SafeOut
-        Offer -- "Yes" --> ConsentCard
-    end
+    Gate -- "No / strict" --> OutSafe["Return Answer + Citations"]
+    Gate -- "Yes" --> OutWarn["Return Answer + SpoilerWarning (Lists Exact Locked Books)"]
 
-    Shield --> OptIn{"User Explicitly Requests & Accepts Spoiler?"}
-    ConsentCard --> OptIn
-    OptIn -- "Yes (One-Time Override)" --> Reveal["Re-run Query With Temporary Override + Spoiler Banner"]
+    OutWarn --> Consent{"User Explicitly Accepts One-Time Reveal?"}
+    Consent -- "Yes (override_book_ids)" --> Req
 ```
 
-### Opt-In Spoiler Reveal (Two-Phase Consent Flow)
-1. **Safe Answer + Locked-Book Warning:** Every query first runs strictly against the user's `unlocked_books`. Separately, the database runs a **metadata-only check** to see whether locked books contain relevant hits—*never* sending locked text to the LLM. If locked hits exist (and the user is in `warn_and_confirm` mode), the response lists *which* locked books hold more info.
-2. **Explicit Acceptance (One-Time Override):** Only if the user explicitly accepts does the backend re-run that single query with a temporary per-request `override_book_ids` (or `allow_spoilers=true`) flag.
-3. **Zero Side Effects:** The revealed answer is clearly flagged as containing spoilers with exact book citations, while the user's saved reading progress stays untouched. Users in `strict` mode never see spoiler offers and cannot trigger overrides.
-
-### Handling *Wings of Fire*'s Non-Linear Reading Order
-- **Main Arcs (Books 1–16+):** `arc_1` (Books 1–5), `arc_2` (Books 6–10), `arc_3` (Books 11–15), `arc_4` (Book 16 *The Hybrid Prince* and future releases).
-- **Legends (*Darkstalker*, *Dragonslayer*):** Chronologically out-of-order relative to when they should be read to avoid spoilers.
-- **Winglets (#1–#5: *Prisoners*, *Assassin*, *Deserter*, *Runaway*, *Hero*) & Companion Books (*A Guide to the Dragon World*):** Side lore tied to specific arcs.
-- **Graphic Novels (Main Series & *Legends: Darkstalker*):** Automatically mapped to their prose equivalents via `adapts_book_id`.
+### Core Spoiler Engineering Mechanisms
+1. **Non-Linear Reading Profiles & Equivalence ([catalog.py](../src/wof_assistant/catalog.py)):**
+   - Each user stores an **exact set of unlocked `book_id`s** rather than a single book number—supporting readers who finished Main Arcs 1–4 (Books 1–16, including *The Hybrid Prince*) without yet reading *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5), or *A Guide to the Dragon World*.
+   - **Bidirectional Graphic Novel ↔ Prose mapping** (`adapts_book_id`) ensures unlocking `gn_01`–`gn_05` unlocks the exact same lore horizon as `main_01`–`main_05`.
+   - Includes **8 named presets** plus per-book/per-group customization.
+2. **Hard SQL Pre-Filtering + Metadata-Only Peek ([search.py](../src/wof_assistant/search.py), [vectors.py](../src/wof_assistant/vectors.py), [hybrid_search.py](../src/wof_assistant/hybrid_search.py)):**
+   - Both FTS5 keyword queries and vector similarity scans filter `WHERE book_id IN (...)` in SQL *before* scoring or loading text.
+   - A separate metadata-only check inspects locked books without ever selecting or returning their text, building a `SpoilerWarning` that tells the user **which locked books** hold additional info.
+3. **Zero-LLM-Call Short-Circuit ([rag.py](../src/wof_assistant/rag.py)):**
+   - When a question only matches locked books (e.g., a Book 1 reader asking about Pantala or HiveWings), the orchestrator returns a clean Spoiler Shield notice **without calling the LLM at all**—guaranteeing zero pretraining leakage and zero wasted API tokens.
+4. **Stateless One-Time Override vs. `STRICT` Mode:**
+   - Accepting a spoiler reveal re-runs that single query with `override_book_ids` (marking revealed citations with `[SPOILER]`) and **never mutates** the user's saved profile in `user_unlocked_books`.
+   - Profiles in `SpoilerMode.STRICT` hide locked-book warnings completely and reject override requests with `SpoilerPolicyError`.
 
 ---
 
-## 4. Core Data Model
+## 3. Database & Storage Schema
+
+Implemented in [db.py](../src/wof_assistant/db.py) (with `CONVERSATIONS` and `MESSAGES` tables queued for Phase 3 chat persistence):
 
 ```mermaid
 erDiagram
-    USER ||--o{ USER_UNLOCKED_BOOK : "has read"
-    USER ||--o{ CONVERSATION : "starts"
-    BOOK ||--o{ USER_UNLOCKED_BOOK : "unlocked by"
-    BOOK ||--o{ LORE_CHUNK : "contains"
-    CONVERSATION ||--o{ MESSAGE : "contains"
+    BOOKS ||--o{ BOOKS : "adapts_book_id"
+    USERS ||--o{ USER_UNLOCKED_BOOKS : "has unlocked"
+    BOOKS ||--o{ USER_UNLOCKED_BOOKS : "unlocked in"
+    BOOKS ||--o{ LORE_ENTRIES : "contains"
+    LORE_ENTRIES ||--|| LORE_ENTRIES_FTS : "trigger-synced FTS5"
+    LORE_ENTRIES ||--o| LORE_EMBEDDINGS : "float32 vector"
+    USERS ||--o{ CONVERSATIONS : "starts (Phase 3)"
+    CONVERSATIONS ||--o{ MESSAGES : "stores (Phase 3)"
 
-    USER {
+    BOOKS {
         string id PK
-        string display_name
-        string spoiler_mode "strict | warn_and_confirm"
-        datetime created_at
-    }
-
-    BOOK {
-        string id PK "e.g. main_01, legends_darkstalker"
         string title
         string series_group "arc_1..arc_4 | legends | winglets | guide | graphic_novel"
+        int book_number
+        int release_year
+        string pov_character
         int reading_order
         string adapts_book_id FK
     }
 
-    USER_UNLOCKED_BOOK {
+    USERS {
+        string id PK
+        string display_name
+        string spoiler_mode "warn_and_confirm | strict"
+        string created_at
+    }
+
+    USER_UNLOCKED_BOOKS {
         string user_id FK
         string book_id FK
     }
 
-    LORE_CHUNK {
+    LORE_ENTRIES {
         string id PK
         string book_id FK
         string chapter
-        string entity_tags "JSON list"
+        string title
         string content
-        string embedding_id
+        string entity_tags_json
+        string entity_tags_text
     }
 
-    CONVERSATION {
+    LORE_EMBEDDINGS {
+        string entry_id PK
+        string model_name
+        int dimensions
+        string content_hash "SHA-256 for incremental sync"
+        blob vector_blob "L2-normalized IEEE-754 float32"
+        string updated_at
+    }
+
+    CONVERSATIONS {
         string id PK
         string user_id FK
         string title
-        datetime created_at
+        string created_at
     }
 
-    MESSAGE {
+    MESSAGES {
         string id PK
         string conversation_id FK
         string role "user | assistant"
         string content
         string citations_json
-        datetime created_at
+        string spoiler_warning_json
+        string created_at
     }
 ```
 
 ---
 
-## 5. Phased Learning & Build Roadmap
+## 4. Phased Build & Learning Roadmap
 
-- **Phase 0 (Done):** Modern Python environment (`src/` layout, `pyproject.toml`, `.venv`), type-safe config, logging, and `pytest` verification.
-- **Phase 1 (Done):** Full canonical *Wings of Fire* catalog (34 books), SQLite + FTS5 database, deterministic Spoiler Shield, metadata-only locked-book warnings, one-time opt-in spoiler reveal, and interactive CLI.
-- **Phase 2 (Next):** Embeddings, vector store with metadata pre-filtering, Hybrid Search (BM25 + Cosine Similarity via RRF), and Gemini API RAG with mandatory citations (pluggable for local Ollama).
-- **Phase 3:** Mobile-ready FastAPI REST + SSE streaming backend (`/books`, `/users`, `/chat`, `/chat/reveal`, `/conversations`).
-- **Phase 4:** Minimal v1 local web chat UI (HTML/CSS/vanilla JS) with interactive Spoiler Shield controls and one-time spoiler reveal confirmation cards.
-- **Phase 5:** Automated Evaluation Harness ("Evals") and adversarial spoiler red-teaming targeting 0% spoiler leakage.
-- **Phase 6:** Upgrade frontend to **React + TypeScript** and expand to mobile (PWA / React Native).
+### Completed Foundation
+
+#### Phase 0 — Engineering Environment & Package Architecture *(Done)*
+- **Built:** Modern `src/` package layout, [pyproject.toml](../pyproject.toml), isolated `.venv`, immutable `Settings` ([config.py](../src/wof_assistant/config.py)), structured logging, `.gitignore`, and public GitHub repository workflow.
+
+#### Phase 1 — Catalog, SQLite + FTS5 & Deterministic Spoiler Engine *(Done)*
+- **Built:** 34-publication canonical catalog ([books.json](../data/catalog/books.json)), Graphic Novel ↔ Prose equivalence, normalized SQLite schema + trigger-synced FTS5 index, natural-language BM25 query sanitizer, metadata-only locked-book peek, one-time opt-in reveal, and 23-entry starter corpus ([starter_lore.json](../data/lore/starter_lore.json)).
+
+#### Phase 2 — Vector Linear Algebra, Hybrid RRF, Live Gemini RAG & Custom Profiles *(Done)*
+- **Built:** Pluggable `EmbeddingProvider` & `LLMClient` protocols ([providers.py](../src/wof_assistant/providers.py)) for Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001`) and local Ollama; L2-normalized `float32` SQLite vector store with SHA-256 incremental syncing ([vectors.py](../src/wof_assistant/vectors.py)); Hybrid Search via Reciprocal Rank Fusion ([hybrid_search.py](../src/wof_assistant/hybrid_search.py)); grounded RAG orchestrator with inline citations and zero-LLM-call short-circuit ([rag.py](../src/wof_assistant/rag.py)); 8 reading presets + interactive custom profile CRUD in [cli.py](../src/wof_assistant/cli.py). Verified by **29 offline unit tests**.
 
 ---
 
-## 6. Locked-In Tech Stack
+### Upcoming Phases
 
-| Layer | Chosen Stack | Why It Fits |
+#### Phase 3 — Mobile-Ready Backend API (FastAPI) *(Up Next)*
+- **What We Build:**
+  - Clean REST + streaming HTTP service (`src/wof_assistant/api/`):
+    - `GET /books` & `GET /presets` — full catalog grouped by series + named reading-progress presets.
+    - `GET /users`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}` — full custom profile CRUD (presets, individual book toggles, and `warn_and_confirm` vs. `strict` mode).
+    - `POST /chat` — ask a lore question (with optional `override_book_ids` / `allow_spoilers` for one-time accepted reveals), supporting both JSON responses and **Server-Sent Events (SSE)** token streaming + structured citations + `spoiler_warning` metadata.
+    - `GET /conversations` & `GET /conversations/{id}` — persisted chat history per reader profile.
+  - Automatic interactive OpenAPI documentation at `/docs`.
+- **CSE Concepts:** REST resource design, Pydantic request/response schemas, dependency injection, HTTP status mapping (`403` for `SpoilerPolicyError`, `404` for missing profiles), async Python & SSE streaming, FastAPI `TestClient`.
+
+#### Phase 4 — Minimal Local Web Chat Application (v1)
+- **What We Build:**
+  - Lightweight HTML/CSS/vanilla JS single-page interface served locally alongside FastAPI:
+    - **Profile & Spoiler Shield Drawer:** Switch profiles, create/edit custom profiles from the 8 presets or per-book checkboxes (grouped by Arcs 1–4, *Legends*, *Winglets*, *Guide*, and Graphic Novels), and toggle `Warn & Confirm` vs. `Strict`.
+    - **Chat & Citation View:** Live streamed answers, clickable source citation chips (`[The Brightest Night, Ch. 10-28]`), and an interactive **Spoiler Shield Banner** naming the exact locked books with a **"Reveal Spoilers for This Question"** one-time consent button.
+- **CSE Concepts:** Browser Fetch & EventSource/ReadableStream APIs, DOM state management, responsive mobile-friendly CSS layout.
+
+#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling & Red-Teaming
+- **What We Build:**
+  - **Lore Corpus Scaling Pipeline:** Chunking, validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich chapter-by-chapter coverage across all 34 *Wings of Fire* books, *Legends*, *Winglets*, *Guide*, and Graphic Novels.
+  - **Golden Eval Benchmark (40–60 test cases):** Automated runner scoring:
+    1. **Retrieval Recall@K** (did Hybrid RRF surface the right canonical passage?)
+    2. **Citation Faithfulness** (every claim backed by unlocked context, zero fanon hallucinations)
+    3. **Spoiler Leak Rate (Target: 0.0%)** across adversarial "trap" prompts (e.g., asking a Book 1 reader *"When does Scarlet die?"* or *"Who is Peacemaker?"*).
+  - **Optional Layer-3 Output Verifier:** Lightweight post-generation check scanning draft answers against locked entity/reveal fences before streaming final output.
+- **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning.
+
+#### Phase 6 — React + TypeScript Frontend (v2) & Mobile Expansion
+- **What We Build:**
+  - Upgrade the v1 vanilla JS client into a component-driven **React + TypeScript (Vite)** web app against the exact same Phase 3 FastAPI endpoints.
+  - **Mobile Path:** Package as an installable **Progressive Web App (PWA)** first, with a direct path to **React Native (Expo)** reusing the TypeScript API client and state hooks—plus optional cloud deployment (FastAPI + PostgreSQL/`pgvector`).
+- **CSE Concepts:** TypeScript type safety, React components & hooks, shared API client contracts, mobile packaging & deployment.
+
+---
+
+## 5. Tech Stack & Engineering Reference
+
+| Layer | Active Stack | Role & Rationale |
 | :--- | :--- | :--- |
-| **Backend Language** | **Python 3.11+** | Industry standard for AI engineering |
-| **LLM Provider** | **Gemini API** (pluggable for **Ollama** later) | Fast, capable, free tier to start—swappable for local GPU inference later |
-| **API Framework** | **FastAPI** | Clean, type-safe, automatic OpenAPI docs, native async + streaming |
-| **Relational + Keyword DB** | **SQLite (with FTS5)** | Zero local setup, real SQL, easy path to PostgreSQL later |
-| **Vector Store** | **ChromaDB** (or **Qdrant** local) | Local persistence with strict metadata pre-filtering |
-| **Lore Scope** | **Full Catalog (Extensible)** | Books 1–16+ (*The Hybrid Prince*), Graphic Novels, *Legends*, *Winglets* #1–#5, *Guide* |
-| **Frontend** | **Minimal HTML/CSS/JS (v1)** → **React + TypeScript (v2)** | Focuses early work on Python/CSE/AI, then bridges smoothly to mobile |
-| **Testing & Evals** | **pytest** + custom eval harness | Real CSE testing habits alongside AI evaluation |
+| **Language & Packaging** | Python `3.11+` (`3.15` active), `pyproject.toml`, `src/` layout | Clean editable installs, reproducible `.venv`, strict type annotations |
+| **LLM & Embeddings** | `google-genai` (`gemini-3.5-flash-lite`, `gemini-embedding-001`) | Fast grounded generation + asymmetric 768-dim Matryoshka vectors |
+| **Local AI Option** | Ollama HTTP adapters (`llama3.2`, `nomic-embed-text`) | Zero-dependency swap via `WOF_LLM_PROVIDER=ollama` in `.env` |
+| **Database & Keyword Search** | SQLite + external-content **FTS5** (`porter unicode61`, BM25) | Zero-setup relational integrity + trigger-synced keyword ranking |
+| **Vector Store & Ranking** | SQLite `lore_embeddings` (`float32` blobs) + **Hybrid RRF** ($k=60$) | Atomic SQL spoiler pre-filtering, SHA-256 incremental sync, exact dot-product cosine similarity |
+| **Backend API (Phase 3)** | **FastAPI** + Pydantic + Uvicorn | Async REST + SSE streaming + automatic OpenAPI specs for web & mobile |
+| **Frontend Progression** | HTML/CSS/JS (Phase 4) → **React + TypeScript** (Phase 6) | Keeps early focus on backend/AI, then bridges cleanly to React Native |
+| **Verification** | `pytest` (`29` unit tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`<0.2s`) + systematic AI quality evals |
+
+### EE Intuition → CSE & AI Engineering Cheat Sheet
+
+| EE / Math Concept | Equivalent in This Codebase | Where It Lives |
+| :--- | :--- | :--- |
+| Normalized inner product ($\frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\|\mathbf{b}\|}$) | Unit-norm embedding dot product (Cosine Similarity) | [vectors.py](../src/wof_assistant/vectors.py) |
+| Bandpass pre-filtering / SNR | SQL `book_id` pre-filter prior to BM25 & vector scoring | [search.py](../src/wof_assistant/search.py), [hybrid_search.py](../src/wof_assistant/hybrid_search.py) |
+| Sensor fusion (combining noisy estimators) | Reciprocal Rank Fusion (BM25 + Semantic Vectors) | [hybrid_search.py](../src/wof_assistant/hybrid_search.py) |
+| Hardware abstraction layer (HAL) | `EmbeddingProvider` & `LLMClient` protocols | [providers.py](../src/wof_assistant/providers.py) |
+| Verification testbenches & assertions | Offline mock-LLM prompt inspection & spoiler evals | [test_rag.py](../tests/test_rag.py), [test_vectors_and_hybrid.py](../tests/test_vectors_and_hybrid.py) |

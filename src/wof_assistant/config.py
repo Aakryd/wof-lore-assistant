@@ -42,8 +42,11 @@ class Settings:
     llm_provider: LLMProvider
     gemini_api_key: str | None
     gemini_model: str
+    gemini_embedding_model: str
     ollama_base_url: str
     ollama_model: str
+    ollama_embedding_model: str
+    embedding_dimensions: int
     data_dir: Path
     db_path: Path
     log_level: str
@@ -85,9 +88,16 @@ def load_settings(env_file: Path | None = None, *, load_env_file: bool = True) -
         project_root=root,
         llm_provider=provider,
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-        gemini_model=os.getenv("WOF_GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=os.getenv("WOF_GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        gemini_embedding_model=os.getenv(
+            "WOF_GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"
+        ),
         ollama_base_url=os.getenv("WOF_OLLAMA_BASE_URL", "http://localhost:11434"),
         ollama_model=os.getenv("WOF_OLLAMA_MODEL", "llama3.2"),
+        ollama_embedding_model=os.getenv(
+            "WOF_OLLAMA_EMBEDDING_MODEL", "nomic-embed-text"
+        ),
+        embedding_dimensions=int(os.getenv("WOF_EMBEDDING_DIMENSIONS", "768")),
         data_dir=data_dir,
         db_path=db_path,
         log_level=os.getenv("WOF_LOG_LEVEL", "INFO").upper(),

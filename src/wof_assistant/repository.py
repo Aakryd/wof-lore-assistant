@@ -134,6 +134,13 @@ def update_user_progress(
     return get_user(conn, user_id)
 
 
+def delete_user(conn: sqlite3.Connection, user_id: str) -> bool:
+    """Delete a user profile (cascades to `user_unlocked_books`). Returns True if deleted."""
+    with conn:
+        cursor = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    return cursor.rowcount > 0
+
+
 def upsert_lore_entries(
     conn: sqlite3.Connection,
     catalog: BookCatalog,

@@ -21,3 +21,14 @@ Root cause → Fix / Regression test.**
 * **Takeaway / Fix:** Only share source code, `data/`, `tests/`, and config files.
   Keep `.venv/`, `.pytest_cache/`, and `__pycache__/` local.
 
+## 2026-12-22 — Gemini model version mismatch when linking API keys
+* **Layer:** Configuration / LLM Provider Integration (`config.py`, `.env`, Gemini adapter)
+* **What happened:** Hit an error related to the configured Gemini model version when linking the API keys to the project for Phase 2.
+* **Root cause:** The default/configured model identifier in `.env` or `config.py` did not match an available/supported model version for the connected API key/SDK.
+* **Fix & Test:**
+  * Updated the Gemini model name in configuration (keep model IDs in `.env` / `config.py` rather than hardcoding them across files).
+  * *(Fill in the exact fix you used—e.g., changed `GEMINI_MODEL` from `gemini-2.5-flash` to `gemini-3.5-flash-lite`, or updated the SDK.)*
+  * **Regression check:** Added/ran an offline `MockProvider` test so `pytest` stays green without live calls, plus a quick smoke check verifying the configured model ID is valid before running Phase 2 queries.
+
+
+---

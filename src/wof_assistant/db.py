@@ -47,6 +47,18 @@ CREATE TABLE IF NOT EXISTS lore_entries (
 CREATE INDEX IF NOT EXISTS idx_lore_entries_book_id
     ON lore_entries(book_id);
 
+CREATE TABLE IF NOT EXISTS lore_embeddings (
+    entry_id TEXT PRIMARY KEY REFERENCES lore_entries(id) ON DELETE CASCADE,
+    model_name TEXT NOT NULL,
+    dimensions INTEGER NOT NULL,
+    content_hash TEXT NOT NULL,
+    vector_blob BLOB NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_lore_embeddings_model
+    ON lore_embeddings(model_name);
+
 -- External-content FTS5 virtual table: indexes title, content, and entity tags
 -- without duplicating the underlying text storage.
 CREATE VIRTUAL TABLE IF NOT EXISTS lore_entries_fts USING fts5(

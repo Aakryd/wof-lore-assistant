@@ -10,7 +10,7 @@ from wof_assistant.catalog import BookCatalog
 from wof_assistant.db import get_connection
 from wof_assistant.ingest import bootstrap_database
 from wof_assistant.models import SpoilerMode, SpoilerPolicyError
-from wof_assistant.repository import create_user, get_user, update_user_progress
+from wof_assistant.repository import create_user, delete_user, get_user, update_user_progress
 from wof_assistant.search import build_fts_query, search_lore
 
 
@@ -189,6 +189,30 @@ def test_updating_user_progress_unlocks_lore_permanently(
     assert len(result.hits) == 1
     assert result.hits[0].entry.book_id == "main_05"
     assert result.hits[0].is_spoiler is False
+
+
+def test_main_arcs_only_reader_still_shields_legends_and_winglets(
+    seeded_db: tuple[sqlite3.Connection, BookCatalog],
+) -> None:
+    conn, catalog = seeded_db
+    create_user(
+        conn,
+        catalog,
+        "u_main_only",
+        "Main Arcs 1-4 Only",
+        unlocked_book_ids=catalog.preset_book_ids("main_arcs_all"),
+    )
+
+    # Deathbringer's assassin training lives in Winglets #2: Assassin
+    result = search_lore(conn, catalog, "Quickstrike Deathbringer assassin", "u_main_only")
+    assert result.hits == ()
+    assert result.spoiler_warning is not None
+    assert [b.id for b in result.spoiler_warning.locked_books] == ["winglets_02_assassin"]
+
+    # Deleting custom profile cascades cleanly
+    assert delete_user(conn, "u_main_only") is True
+    with pytest.raises(KeyError):
+        get_user(conn, "u_main_only")
 
 
 def test_fts_query_sanitizer_handles_punctuation_and_empty_input() -> None:

@@ -107,5 +107,36 @@ class SearchResult:
     overridden_book_ids: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class Citation:
+    """A structured source reference backing an assistant response."""
+
+    entry_id: str
+    book_id: str
+    book_title: str
+    chapter: str
+    title: str
+    is_spoiler: bool = False
+
+
+@dataclass(frozen=True)
+class RAGResponse:
+    """Complete answer returned by the Spoiler-Safe RAG orchestrator."""
+
+    question: str
+    answer: str
+    citations: tuple[Citation, ...]
+    spoiler_warning: SpoilerWarning | None
+    used_spoiler_override: bool = False
+    overridden_book_ids: tuple[str, ...] = ()
+    retrieved_hits: tuple[LoreHit, ...] = ()
+    retrieval_mode: str = "hybrid"
+    llm_called: bool = False
+
+
 class SpoilerPolicyError(PermissionError):
     """Raised when a spoiler override is requested for a STRICT-mode user."""
+
+
+class ConfigurationError(RuntimeError):
+    """Raised when required provider settings (such as GEMINI_API_KEY) are missing."""

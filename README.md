@@ -27,15 +27,16 @@ wof-lore-assistant/
    ```powershell
    .\.venv\Scripts\Activate.ps1
    ```
-2. **Copy the environment template (only needed once we reach Phase 2 for Gemini):**
+2. **Configure Gemini (optional — needed for AI RAG answers; retrieval inspection works offline without a key):**
    ```powershell
    Copy-Item .env.example .env
+   # Edit .env and paste your GEMINI_API_KEY from https://aistudio.google.com/
    ```
 3. **Run the test suite:**
    ```powershell
    pytest
    ```
-4. **Try the Phase 1 interactive Spoiler Shield CLI:**
+4. **Launch the interactive CLI (Hybrid RAG + Spoiler Shield + Opt-In Reveal):**
    ```powershell
    python -m wof_assistant.cli
    ```
@@ -44,7 +45,7 @@ wof-lore-assistant/
 
 - [x] **Phase 0:** Modern Python environment, project layout, config, and `pytest` verification
 - [x] **Phase 1:** Full *Wings of Fire* book catalog (Books 1–16+, Legends, Winglets, Guide, Graphic Novels), SQLite + FTS5 database, deterministic Spoiler Shield, and one-time opt-in spoiler reveal
-- [ ] **Phase 2:** Embeddings, vector store, hybrid search, and Gemini RAG pipeline with citations
+- [x] **Phase 2:** Pluggable Gemini/Ollama providers, SQLite float32 vector store with exact cosine similarity, Hybrid Search (BM25 + Vector RRF), and Spoiler-Safe RAG with inline citations
 - [ ] **Phase 3:** Mobile-ready FastAPI backend with SSE streaming chat & user reading profiles
 - [ ] **Phase 4:** Minimal local web chat UI with interactive Spoiler Shield controls
 - [ ] **Phase 5:** Automated evaluation harness (lore accuracy & 0% spoiler-leak tests)
