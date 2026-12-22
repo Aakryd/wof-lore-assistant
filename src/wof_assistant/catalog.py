@@ -121,6 +121,53 @@ class BookCatalog:
             valid = ", ".join(presets)
             raise ValueError(f"Unknown preset {preset_key!r}. Choose from: {valid}") from exc
 
+    def summarize_unlocked_books(self, unlocked_ids: Iterable[str]) -> str:
+        """Generate a concise human-readable summary for a custom profile's book set."""
+        selected = frozenset(unlocked_ids)
+        if not selected:
+            return "No books unlocked yet"
+        if selected == frozenset(b.id for b in self._books):
+            return "Complete catalog unlocked (all 34 entries)"
+
+        parts: list[str] = []
+        arc_labels = [
+            (1, SeriesGroup.ARC_1, "Arc 1"),
+            (2, SeriesGroup.ARC_2, "Arc 2"),
+            (3, SeriesGroup.ARC_3, "Arc 3"),
+            (4, SeriesGroup.ARC_4, "Arc 4"),
+        ]
+        full_arcs: list[int] = []
+        partial_main = 0
+        for num, grp, _ in arc_labels:
+            grp_ids = {b.id for b in self.by_group(grp)}
+            hit_count = len(selected & grp_ids)
+            if grp_ids and hit_count == len(grp_ids):
+                full_arcs.append(num)
+            else:
+                partial_main += hit_count
+
+        if full_arcs == [1, 2, 3, 4]:
+            parts.append("Main Arcs 1-4")
+        elif full_arcs:
+            parts.append("Arc " + ", ".join(str(n) for n in full_arcs))
+        if partial_main:
+            parts.append(f"{partial_main} main book(s)")
+
+        extra_groups = [
+            (SeriesGroup.LEGENDS, "Legend", "Legends"),
+            (SeriesGroup.WINGLETS, "Winglet", "Winglets"),
+            (SeriesGroup.GUIDE, "Guide", "Guide"),
+            (SeriesGroup.GRAPHIC_NOVEL, "GN", "GNs"),
+        ]
+        for grp, singular, plural in extra_groups:
+            cnt = len(selected & {b.id for b in self.by_group(grp)})
+            if cnt == 1:
+                parts.append(f"1 {singular}")
+            elif cnt > 1:
+                parts.append(f"{cnt} {plural}")
+
+        return " + ".join(parts) if parts else f"{len(selected)} book(s) unlocked"
+
     def resolve_effective_unlocked_ids(self, raw_unlocked_ids: Iterable[str]) -> frozenset[str]:
         """Expand unlocked IDs across Graphic Novel <-> Prose equivalences.
 

@@ -215,6 +215,59 @@ def test_main_arcs_only_reader_still_shields_legends_and_winglets(
         get_user(conn, "u_main_only")
 
 
+def test_turtle_fight_query_on_main_arcs_emits_no_false_positive_side_book_warnings(
+    seeded_db: tuple[sqlite3.Connection, BookCatalog],
+) -> None:
+    conn, catalog = seeded_db
+    create_user(
+        conn,
+        catalog,
+        "u_main_only",
+        "Main Arcs 1-4 Only",
+        unlocked_book_ids=catalog.preset_book_ids("main_arcs_all"),
+    )
+
+    result = search_lore(
+        conn,
+        catalog,
+        "What caused Turtle to have a fight with his sister?",
+        "u_main_only",
+    )
+
+    assert len(result.hits) >= 1
+    assert result.hits[0].entry.id == "b09_turtle_talons_of_power"
+    assert "Anemone" in result.hits[0].entry.content
+    assert "b01_peril_scarlet_arena" not in [h.entry.id for h in result.hits]
+    assert all(
+        "turtle"
+        in f"{h.entry.title} {' '.join(h.entry.entity_tags)} {h.entry.content}".lower()
+        for h in result.hits
+    )
+    # Pronouns ("his") and generic words ("sister", "fight") must NOT trigger
+    # false-positive warnings on Winglets: Assassin or Legends!
+    assert result.spoiler_warning is None
+
+
+def test_darkstalker_mother_query_on_arc1_does_not_return_unrelated_mothers(
+    seeded_db: tuple[sqlite3.Connection, BookCatalog],
+) -> None:
+    conn, catalog = seeded_db
+    create_user(
+        conn,
+        catalog,
+        "u_gn_arc1",
+        "Graphic Novels 1-5",
+        unlocked_book_ids=catalog.preset_book_ids("graphic_novels_arc1"),
+    )
+
+    result = search_lore(conn, catalog, "Darkstalker's Mother", "u_gn_arc1")
+    assert result.hits == ()
+    assert result.spoiler_warning is not None
+    locked_ids = [b.id for b in result.spoiler_warning.locked_books]
+    assert "legends_darkstalker" in locked_ids
+    assert "main_10" in locked_ids
+
+
 def test_fts_query_sanitizer_handles_punctuation_and_empty_input() -> None:
     assert build_fts_query("Who is Queen Scarlet's champion?!") == '"queen" OR "scarlet" OR "champion"'
     assert build_fts_query("??? ... !!!") == ""

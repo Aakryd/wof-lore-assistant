@@ -60,6 +60,8 @@ class UserProfile:
     display_name: str
     spoiler_mode: SpoilerMode
     unlocked_book_ids: frozenset[str]
+    is_preset: bool = False
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -132,11 +134,24 @@ class RAGResponse:
     retrieved_hits: tuple[LoreHit, ...] = ()
     retrieval_mode: str = "hybrid"
     llm_called: bool = False
+    degraded_error: str | None = None
 
 
 class SpoilerPolicyError(PermissionError):
     """Raised when a spoiler override is requested for a STRICT-mode user."""
 
 
+class PresetProfileError(PermissionError):
+    """Raised when attempting to delete a protected built-in preset profile."""
+
+
 class ConfigurationError(RuntimeError):
     """Raised when required provider settings (such as GEMINI_API_KEY) are missing."""
+
+
+class LLMServiceError(RuntimeError):
+    """Raised when an upstream LLM or embedding API fails (e.g. 503 high demand or 429 quota)."""
+
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code

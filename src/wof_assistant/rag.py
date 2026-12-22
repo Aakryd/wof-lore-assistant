@@ -20,6 +20,7 @@ from wof_assistant.catalog import BookCatalog
 from wof_assistant.hybrid_search import hybrid_search_lore
 from wof_assistant.models import (
     Citation,
+    LLMServiceError,
     LoreHit,
     RAGResponse,
     SearchResult,
@@ -90,24 +91,40 @@ def ask_lore_assistant(
     override_book_ids: Iterable[str] | None = None,
     limit: int = 5,
     temperature: float = 0.2,
+    fallback_on_llm_error: bool = True,
 ) -> RAGResponse:
     """Answer a Wings of Fire question using Spoiler-Safe RAG.
 
     Uses Hybrid Search (BM25 + Vector RRF) when `embedder` is provided, or
-    falls back cleanly to Keyword BM25 search when `embedder` is None.
+    falls back cleanly to Keyword BM25 search when `embedder` is None (or if
+    the embedding API experiences a transient outage).
     """
     if embedder is not None:
-        search_result: SearchResult = hybrid_search_lore(
-            conn,
-            catalog,
-            question,
-            user_id,
-            embedder,
-            allow_spoilers=allow_spoilers,
-            override_book_ids=override_book_ids,
-            limit=limit,
-        )
-        retrieval_mode = "hybrid"
+        try:
+            search_result: SearchResult = hybrid_search_lore(
+                conn,
+                catalog,
+                question,
+                user_id,
+                embedder,
+                allow_spoilers=allow_spoilers,
+                override_book_ids=override_book_ids,
+                limit=limit,
+            )
+            retrieval_mode = "hybrid"
+        except LLMServiceError:
+            if not fallback_on_llm_error:
+                raise
+            search_result = search_lore(
+                conn,
+                catalog,
+                question,
+                user_id,
+                allow_spoilers=allow_spoilers,
+                override_book_ids=override_book_ids,
+                limit=limit,
+            )
+            retrieval_mode = "keyword_fallback"
     else:
         search_result = search_lore(
             conn,
@@ -146,17 +163,6 @@ def ask_lore_assistant(
             llm_called=False,
         )
 
-    system_prompt, user_prompt = build_rag_prompts(
-        question,
-        search_result.hits,
-        used_spoiler_override=search_result.used_spoiler_override,
-    )
-    answer = llm_client.generate(
-        system_prompt,
-        user_prompt,
-        temperature=temperature,
-    )
-
     citations = tuple(
         Citation(
             entry_id=hit.entry.id,
@@ -168,6 +174,42 @@ def ask_lore_assistant(
         )
         for hit in search_result.hits
     )
+
+    system_prompt, user_prompt = build_rag_prompts(
+        question,
+        search_result.hits,
+        used_spoiler_override=search_result.used_spoiler_override,
+    )
+    try:
+        answer = llm_client.generate(
+            system_prompt,
+            user_prompt,
+            temperature=temperature,
+        )
+    except LLMServiceError as exc:
+        if not fallback_on_llm_error:
+            raise
+        passages = "\n\n".join(
+            f"- [{hit.book.title}, {hit.entry.chapter}] {hit.entry.title}: {hit.entry.content}"
+            for hit in search_result.hits
+        )
+        fallback_answer = (
+            f"[Notice: {exc}]\n"
+            "Showing the matching spoiler-safe lore passages directly while the AI model recovers:\n\n"
+            f"{passages}"
+        )
+        return RAGResponse(
+            question=question,
+            answer=fallback_answer,
+            citations=citations,
+            spoiler_warning=search_result.spoiler_warning,
+            used_spoiler_override=search_result.used_spoiler_override,
+            overridden_book_ids=search_result.overridden_book_ids,
+            retrieved_hits=search_result.hits,
+            retrieval_mode=retrieval_mode,
+            llm_called=False,
+            degraded_error=str(exc),
+        )
 
     return RAGResponse(
         question=question,

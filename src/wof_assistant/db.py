@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS books (
 CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     display_name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
     spoiler_mode TEXT NOT NULL DEFAULT 'warn_and_confirm',
+    is_preset INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -103,4 +105,10 @@ def get_connection(db_path: Path | str) -> sqlite3.Connection:
 def init_db(conn: sqlite3.Connection) -> None:
     """Create all tables, indexes, FTS5 virtual tables, and sync triggers."""
     conn.executescript(SCHEMA_SQL)
+    # Lightweight forward migrations for existing local databases.
+    user_cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "is_preset" not in user_cols:
+        conn.execute("ALTER TABLE users ADD COLUMN is_preset INTEGER NOT NULL DEFAULT 0;")
+    if "description" not in user_cols:
+        conn.execute("ALTER TABLE users ADD COLUMN description TEXT NOT NULL DEFAULT '';")
     conn.commit()

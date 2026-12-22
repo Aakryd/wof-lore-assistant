@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from wof_assistant.config import LLMProvider, Settings
-from wof_assistant.models import ConfigurationError
+from wof_assistant.models import ConfigurationError, LLMServiceError
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
@@ -93,18 +93,27 @@ class GeminiEmbeddingProvider:
         return self._embed([text], task_type="RETRIEVAL_QUERY")[0]
 
     def _embed(self, texts: list[str], *, task_type: str) -> list[list[float]]:
-        from google.genai import types
+        from google.genai import errors, types
 
-        response = self._client.models.embed_content(
-            model=self._model,
-            contents=texts,
-            config=types.EmbedContentConfig(
-                task_type=task_type,
-                output_dimensionality=self._dimensions,
-            ),
-        )
+        try:
+            response = self._client.models.embed_content(
+                model=self._model,
+                contents=texts,
+                config=types.EmbedContentConfig(
+                    task_type=task_type,
+                    output_dimensionality=self._dimensions,
+                ),
+            )
+        except errors.APIError as exc:
+            code = getattr(exc, "code", None)
+            msg = getattr(exc, "message", None) or str(exc)
+            raise LLMServiceError(
+                f"Gemini embedding service error (HTTP {code}): {msg}",
+                status_code=code if isinstance(code, int) else None,
+            ) from exc
+
         if not response.embeddings:
-            raise RuntimeError("Gemini embed_content returned no embeddings.")
+            raise LLMServiceError("Gemini embed_content returned no embeddings.")
         return [list(emb.values) for emb in response.embeddings]
 
 
@@ -128,16 +137,25 @@ class GeminiLLMClient:
         *,
         temperature: float = 0.2,
     ) -> str:
-        from google.genai import types
+        from google.genai import errors, types
 
-        response = self._client.models.generate_content(
-            model=self._model,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                temperature=temperature,
-            ),
-        )
+        try:
+            response = self._client.models.generate_content(
+                model=self._model,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=temperature,
+                ),
+            )
+        except errors.APIError as exc:
+            code = getattr(exc, "code", None)
+            msg = getattr(exc, "message", None) or str(exc)
+            raise LLMServiceError(
+                f"Gemini model temporarily unavailable (HTTP {code}): {msg}",
+                status_code=code if isinstance(code, int) else None,
+            ) from exc
+
         return (response.text or "").strip()
 
 
@@ -319,6 +337,6 @@ def _post_json(url: str, payload: dict[str, object], timeout: float = 60.0) -> d
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.URLError as exc:
-        raise RuntimeError(
+        raise LLMServiceError(
             f"Could not reach local Ollama server at {url}. Is Ollama running?"
         ) from exc

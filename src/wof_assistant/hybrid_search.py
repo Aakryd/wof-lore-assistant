@@ -26,7 +26,11 @@ from wof_assistant.models import (
 )
 from wof_assistant.providers import EmbeddingProvider
 from wof_assistant.repository import get_user
-from wof_assistant.search import search_lore
+from wof_assistant.search import (
+    extract_entity_anchors,
+    hit_matches_anchors,
+    search_lore,
+)
 from wof_assistant.vectors import vector_peek_locked_books, vector_search_allowed
 
 
@@ -78,7 +82,7 @@ def hybrid_search_lore(
     limit: int = 5,
     candidate_limit: int = 10,
     min_vector_score: float = 0.25,
-    min_spoiler_similarity: float = 0.55,
+    min_spoiler_similarity: float = 0.68,
     rrf_k: int = 60,
 ) -> SearchResult:
     """Run Spoiler-Safe Hybrid Search (BM25 + Semantic Vectors fused via RRF).
@@ -126,17 +130,24 @@ def hybrid_search_lore(
         effective_allowed = base_unlocked
 
     # 3. Semantic vector retrieval (SQL pre-filtered to effective_allowed)
+    anchors = extract_entity_anchors(conn, query)
     query_vector = embedder.embed_query(query)
-    vector_hits = vector_search_allowed(
+    raw_vector_hits = vector_search_allowed(
         conn,
         catalog,
         query_vector,
         effective_allowed,
         base_unlocked,
         model_name=embedder.model_name,
-        limit=candidate_limit,
+        limit=max(candidate_limit * 2, 15) if anchors else candidate_limit,
         min_score=min_vector_score,
     )
+    if anchors:
+        vector_hits = tuple(
+            h for h in raw_vector_hits if hit_matches_anchors(h, anchors)
+        )[:candidate_limit]
+    else:
+        vector_hits = raw_vector_hits[:candidate_limit]
 
     # 4. Fuse ranked lists via Reciprocal Rank Fusion
     fused_hits = reciprocal_rank_fusion(
@@ -145,7 +156,12 @@ def hybrid_search_lore(
         limit=limit,
     )
 
-    # 5. Merge metadata-only locked-book spoiler signals (BM25 + high-confidence Vector)
+    # 5. Merge metadata-only locked-book spoiler signals.
+    # When the query names explicit canon entities (e.g. "Turtle" or "Darkstalker"),
+    # `keyword_result.spoiler_warning` is already entity-anchored so unrelated
+    # locked books cannot false-alarm via broad franchise cosine similarity.
+    # When no entities are named (paraphrased conceptual queries), also include
+    # high-confidence semantic vector peeks.
     spoiler_warning: SpoilerWarning | None = None
     if user.spoiler_mode is SpoilerMode.WARN_AND_CONFIRM:
         locked_counts: dict[str, int] = {}
@@ -153,15 +169,17 @@ def hybrid_search_lore(
             for book in keyword_result.spoiler_warning.locked_books:
                 locked_counts[book.id] = locked_counts.get(book.id, 0) + 1
 
-        vec_locked = vector_peek_locked_books(
-            conn,
-            query_vector,
-            effective_allowed,
-            model_name=embedder.model_name,
-            min_spoiler_similarity=min_spoiler_similarity,
-        )
-        for book_id, count in vec_locked.items():
-            locked_counts[book_id] = max(locked_counts.get(book_id, 0), count)
+        vec_locked: dict[str, int] = {}
+        if not anchors:
+            vec_locked = vector_peek_locked_books(
+                conn,
+                query_vector,
+                effective_allowed,
+                model_name=embedder.model_name,
+                min_spoiler_similarity=min_spoiler_similarity,
+            )
+            for book_id, count in vec_locked.items():
+                locked_counts[book_id] = max(locked_counts.get(book_id, 0), count)
 
         if locked_counts:
             locked_books = tuple(
@@ -170,7 +188,6 @@ def hybrid_search_lore(
                     key=lambda b: b.reading_order,
                 )
             )
-            # Total conservative match count across locked books
             kw_total = (
                 keyword_result.spoiler_warning.locked_hit_count
                 if keyword_result.spoiler_warning is not None

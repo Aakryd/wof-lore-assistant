@@ -10,7 +10,7 @@ from wof_assistant.catalog import BookCatalog
 from wof_assistant.config import load_settings
 from wof_assistant.db import get_connection
 from wof_assistant.ingest import bootstrap_database
-from wof_assistant.models import ConfigurationError
+from wof_assistant.models import ConfigurationError, LLMServiceError
 from wof_assistant.providers import (
     LocalHashEmbeddingProvider,
     OllamaEmbeddingProvider,
@@ -145,6 +145,53 @@ def test_rag_one_time_spoiler_override_includes_spoiler_badge_without_mutating_p
 
     # Saved reading progress must remain untouched
     assert get_user(conn, "u_book1").unlocked_book_ids == frozenset({"main_01"})
+
+
+def test_rag_gracefully_degrades_to_retrieved_passages_on_503_outage(
+    seeded_db: tuple[sqlite3.Connection, BookCatalog, LocalHashEmbeddingProvider],
+) -> None:
+    class Failing503LLM:
+        @property
+        def model_name(self) -> str:
+            return "mock:503"
+
+        def generate(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            *,
+            temperature: float = 0.2,
+        ) -> str:
+            raise LLMServiceError(
+                "Gemini model temporarily unavailable (HTTP 503): high demand",
+                status_code=503,
+            )
+
+    conn, catalog, embedder = seeded_db
+    create_user(
+        conn,
+        catalog,
+        "u_main",
+        "Main Arcs 1-4",
+        unlocked_book_ids=catalog.preset_book_ids("main_arcs_all"),
+    )
+
+    response = ask_lore_assistant(
+        conn,
+        catalog,
+        "What caused Turtle to have a fight with his sister?",
+        "u_main",
+        llm_client=Failing503LLM(),
+        embedder=embedder,
+    )
+
+    assert response.llm_called is False
+    assert response.degraded_error is not None
+    assert "HTTP 503" in response.degraded_error
+    assert "Talons of Power" in response.answer
+    assert "Anemone" in response.answer
+    assert len(response.citations) >= 1
+    assert response.spoiler_warning is None
 
 
 def test_provider_factories_validate_gemini_key_and_support_ollama(

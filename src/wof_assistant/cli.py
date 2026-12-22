@@ -4,9 +4,10 @@ Run from the project root:
     .\\.venv\\Scripts\\python.exe -m wof_assistant.cli
 
 Commands inside the CLI:
-    /switch   Change active reader profile
+    /switch   Change active reader profile (or create/delete custom profiles)
     /new      Create a custom saved reader profile (preset + individual book toggles)
     /edit     Edit the active profile's unlocked books or spoiler mode
+    /delete   Delete a custom reader profile (preset profiles are protected)
     /profile  View which books are unlocked vs locked for the active profile
     /mode     Toggle between AI RAG mode and raw retrieval inspection mode
     /quit     Exit
@@ -24,6 +25,7 @@ from wof_assistant.hybrid_search import hybrid_search_lore
 from wof_assistant.ingest import bootstrap_database
 from wof_assistant.models import (
     ConfigurationError,
+    LLMServiceError,
     RAGResponse,
     SearchResult,
     SeriesGroup,
@@ -40,6 +42,7 @@ from wof_assistant.providers import (
 from wof_assistant.rag import ask_lore_assistant
 from wof_assistant.repository import (
     create_user,
+    delete_user,
     get_user,
     list_users,
     update_user_progress,
@@ -49,51 +52,62 @@ from wof_assistant.vectors import sync_embeddings
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
 
-def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[UserProfile]:
-    """Ensure starter demo reader profiles exist without overwriting custom user profiles."""
-    existing_ids = {u.id for u in list_users(conn)}
-
-    defaults: list[tuple[str, str, frozenset[str], SpoilerMode]] = [
+def _default_demo_specs(
+    catalog: BookCatalog,
+) -> list[tuple[str, str, str, frozenset[str], SpoilerMode]]:
+    return [
         (
             "reader_book1",
-            "Book 1 Reader (Warn & Confirm)",
+            "Book 1 Reader",
+            "Finished Book 1 only; warns before spoiling later books",
             catalog.preset_book_ids("book_1"),
             SpoilerMode.WARN_AND_CONFIRM,
         ),
         (
             "reader_gn_arc1",
-            "Graphic Novels 1-5 Reader (Warn & Confirm)",
+            "Graphic Novels 1-5",
+            "Read Graphic Novels 1-5 (unlocks full Arc 1 lore)",
             catalog.preset_book_ids("graphic_novels_arc1"),
             SpoilerMode.WARN_AND_CONFIRM,
         ),
         (
             "reader_arc1_strict",
-            "Arc 1 Reader (STRICT - No Spoiler Offers)",
+            "Arc 1 Reader (Strict)",
+            "Books 1-5 only; hard shield with spoiler offers disabled",
             catalog.preset_book_ids("arc_1"),
             SpoilerMode.STRICT,
         ),
         (
             "reader_arc2_darkstalker",
-            "Arc 1-2 + Darkstalker Reader",
+            "Arcs 1-2 + Darkstalker",
+            "Books 1-10 plus Legends: Darkstalker; Pantala & Arc 4 locked",
             catalog.preset_book_ids("arc_1_2") | {"legends_darkstalker"},
             SpoilerMode.WARN_AND_CONFIRM,
         ),
         (
             "reader_main_arcs_only",
-            "Main Arcs 1-4 Only (No Legends/Winglets/Guide)",
+            "Main Arcs 1-4 Only",
+            "Books 1-16 unlocked; Legends, Winglets & Guide still locked",
             catalog.preset_book_ids("main_arcs_all"),
             SpoilerMode.WARN_AND_CONFIRM,
         ),
         (
             "reader_all",
-            "All Books Reader (Up to Book 16 + Side Books)",
+            "All Books Reader",
+            "Complete catalog unlocked (Books 1-16, Legends, Winglets, Guide & GNs)",
             catalog.preset_book_ids("all_books"),
             SpoilerMode.WARN_AND_CONFIRM,
         ),
     ]
 
-    for user_id, display_name, book_ids, mode in defaults:
-        if user_id not in existing_ids:
+
+def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[UserProfile]:
+    """Ensure all built-in preset profiles exist with protected status and clean descriptions."""
+    existing_by_id = {u.id: u for u in list_users(conn)}
+    specs = _default_demo_specs(catalog)
+
+    for user_id, display_name, description, book_ids, mode in specs:
+        if user_id not in existing_by_id:
             create_user(
                 conn,
                 catalog,
@@ -101,7 +115,22 @@ def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[Us
                 display_name=display_name,
                 unlocked_book_ids=book_ids,
                 spoiler_mode=mode,
+                is_preset=True,
+                description=description,
             )
+        else:
+            # Keep preset metadata (`is_preset`, clean display name & description) up to date.
+            with conn:
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET is_preset = 1,
+                        display_name = ?,
+                        description = CASE WHEN description = '' THEN ? ELSE description END
+                    WHERE id = ?
+                    """,
+                    (display_name, description, user_id),
+                )
 
     return list_users(conn)
 
@@ -157,13 +186,45 @@ def format_rag_response(response: RAGResponse) -> str:
     return "\n".join(lines)
 
 
+def _resolve_profile_description(profile: UserProfile, catalog: BookCatalog) -> str:
+    """Return a profile's saved description or an automatic concise book summary."""
+    if profile.description.strip():
+        return profile.description.strip()
+    return catalog.summarize_unlocked_books(profile.unlocked_book_ids)
+
+
+def _format_book_count(count: int) -> str:
+    noun = "book " if count == 1 else "books"
+    return f"{count:>2} {noun}"
+
+
+def format_profile_table(users: list[UserProfile], catalog: BookCatalog) -> str:
+    """Render an aligned table of reader profiles with name, book count, and description."""
+    if not users:
+        return "  (no saved profiles)"
+    name_width = max(len(u.display_name) for u in users)
+    lines: list[str] = []
+    for idx, user in enumerate(users, start=1):
+        kind = "preset" if user.is_preset else "custom"
+        books_label = _format_book_count(len(user.unlocked_book_ids))
+        desc = _resolve_profile_description(user, catalog)
+        lines.append(
+            f"  {idx:>2}. [{kind}] {user.display_name:<{name_width}}  |  {books_label}  |  {desc}"
+        )
+    return "\n".join(lines)
+
+
 def format_profile_summary(profile: UserProfile, catalog: BookCatalog) -> str:
     """Format a readable breakdown of unlocked vs locked books for a profile."""
     effective = catalog.resolve_effective_unlocked_ids(profile.unlocked_book_ids)
+    desc = _resolve_profile_description(profile, catalog)
+    kind = "preset (protected)" if profile.is_preset else "custom"
     lines = [
-        f"Profile: {profile.display_name} (id={profile.id})",
+        f"Profile: {profile.display_name} [{kind}] (id={profile.id})",
+        f"Description: {desc}",
         f"Spoiler Mode: {profile.spoiler_mode.value}",
-        f"Unlocked: {len(effective)}/{len(catalog.all_books)} catalog entries (including GN <-> Prose mapping)",
+        f"Saved Books: {len(profile.unlocked_book_ids)} "
+        f"(effective unlocked scope: {len(effective)}/{len(catalog.all_books)} including GN <-> Prose mapping)",
     ]
     for group in SeriesGroup:
         books = catalog.by_group(group)
@@ -197,7 +258,7 @@ def main() -> None:
                 f"Loaded {book_count} books, {lore_count} lore entries "
                 f"(embeddings synced: {embedded} new, {skipped} cached)\n"
             )
-        except ConfigurationError as exc:
+        except (ConfigurationError, LLMServiceError) as exc:
             mode = "inspect"
             embedder = LocalHashEmbeddingProvider()
             sync_embeddings(conn, embedder)
@@ -210,12 +271,15 @@ def main() -> None:
 
         active_user = _pick_or_create_user(conn, catalog)
         while True:
+            desc = _resolve_profile_description(active_user, catalog)
+            count = len(active_user.unlocked_book_ids)
+            noun = "book" if count == 1 else "books"
             print(
-                f"\nActive Profile: {active_user.display_name} "
-                f"[{active_user.spoiler_mode.value}] | Mode: {mode}"
+                f"\nActive Profile: {active_user.display_name} ({count} {noun} — {desc})\n"
+                f"Spoiler Mode: {active_user.spoiler_mode.value} | Mode: {mode}"
             )
             query = input(
-                "Ask a lore question (or '/switch', '/new', '/edit', '/profile', '/mode', '/quit'): "
+                "Ask a lore question (or '/switch', '/new', '/edit', '/delete', '/profile', '/mode', '/quit'): "
             ).strip()
             if not query:
                 continue
@@ -230,6 +294,9 @@ def main() -> None:
                 continue
             if lower == "/edit":
                 active_user = _edit_profile_wizard(conn, catalog, active_user)
+                continue
+            if lower == "/delete":
+                active_user = _delete_profile_wizard(conn, catalog, active_user)
                 continue
             if lower == "/profile":
                 print("\n" + format_profile_summary(active_user, catalog))
@@ -291,18 +358,90 @@ def main() -> None:
 
 
 def _pick_or_create_user(conn: sqlite3.Connection, catalog: BookCatalog) -> UserProfile:
-    users = list_users(conn)
-    print("Choose a reader profile:")
-    for i, user in enumerate(users, start=1):
-        print(f"  {i}. {user.display_name} ({len(user.unlocked_book_ids)} saved book IDs)")
-    print("  N. Create a new custom profile")
     while True:
-        raw = input("Enter number or 'N' [1]: ").strip() or "1"
-        if raw.lower() == "n":
+        users = list_users(conn)
+        has_custom = any(not u.is_preset for u in users)
+
+        print("Choose a reader profile:")
+        print(format_profile_table(users, catalog))
+        print("   N. Create a new custom profile")
+        if has_custom:
+            print("   D. Delete a custom profile")
+
+        prompt = "Enter number, 'N', or 'D' [1]: " if has_custom else "Enter number or 'N' [1]: "
+        raw = input(prompt).strip() or "1"
+        cmd = raw.lower()
+        if cmd == "n":
             return _create_custom_profile_wizard(conn, catalog)
+        if cmd == "d":
+            _delete_profile_prompt(conn, users)
+            continue
         if raw.isdigit() and 1 <= int(raw) <= len(users):
             return users[int(raw) - 1]
         print("Invalid selection, try again.")
+
+
+def _delete_profile_wizard(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    active_user: UserProfile,
+) -> UserProfile:
+    users = list_users(conn)
+    deleted_id = _delete_profile_prompt(conn, users, default_user=active_user)
+    if deleted_id is None or deleted_id != active_user.id:
+        return active_user
+    print("Active custom profile was deleted—please select a profile to continue.")
+    return _pick_or_create_user(conn, catalog)
+
+
+def _delete_profile_prompt(
+    conn: sqlite3.Connection,
+    users: list[UserProfile],
+    *,
+    default_user: UserProfile | None = None,
+) -> str | None:
+    custom_users = [u for u in users if not u.is_preset]
+    if not custom_users:
+        print(
+            "Preset profiles are protected and cannot be deleted. "
+            "No custom profiles exist yet (create one with '/new')."
+        )
+        return None
+
+    print("\n--- Delete Custom Reader Profile (Preset Profiles Are Protected) ---")
+    default_idx: int | None = None
+    for i, user in enumerate(custom_users, start=1):
+        marker = " (active)" if default_user and user.id == default_user.id else ""
+        if marker:
+            default_idx = i
+        print(f"  {i}. {user.display_name}{marker}")
+
+    prompt_hint = f" [{default_idx}]" if default_idx is not None else ""
+    raw = input(
+        f"Enter custom profile number to delete (or press Enter to cancel){prompt_hint}: "
+    ).strip()
+    if not raw:
+        if default_idx is None:
+            print("Deletion cancelled.")
+            return None
+        target = custom_users[default_idx - 1]
+    elif raw.isdigit() and 1 <= int(raw) <= len(custom_users):
+        target = custom_users[int(raw) - 1]
+    else:
+        print("Deletion cancelled.")
+        return None
+
+    # Require explicit uppercase 'Y' so an accidental lowercase keystroke cannot delete data.
+    confirm = input(
+        f"Type uppercase 'Y' to permanently delete '{target.display_name}' [n]: "
+    ).strip()
+    if confirm != "Y":
+        print("Deletion cancelled (profile kept).")
+        return None
+
+    delete_user(conn, target.id)
+    print(f"Deleted custom profile '{target.display_name}'.")
+    return target.id
 
 
 def _create_custom_profile_wizard(
@@ -326,6 +465,12 @@ def _create_custom_profile_wizard(
     selected_books = _interactive_book_toggles(catalog, selected_books)
     spoiler_mode = _pick_spoiler_mode(default=SpoilerMode.WARN_AND_CONFIRM)
 
+    auto_desc = catalog.summarize_unlocked_books(selected_books)
+    raw_desc = input(
+        f"\nBrief description (press Enter for '{auto_desc}'): "
+    ).strip()
+    description = raw_desc or auto_desc
+
     profile = create_user(
         conn,
         catalog,
@@ -333,8 +478,12 @@ def _create_custom_profile_wizard(
         display_name=display_name,
         unlocked_book_ids=selected_books,
         spoiler_mode=spoiler_mode,
+        description=description,
     )
-    print(f"\nSaved custom profile '{profile.display_name}' ({len(profile.unlocked_book_ids)} books).")
+    print(
+        f"\nSaved custom profile '{profile.display_name}' "
+        f"({len(profile.unlocked_book_ids)} books — {profile.description})."
+    )
     return profile
 
 
@@ -352,14 +501,30 @@ def _edit_profile_wizard(
 
     selected_books = _interactive_book_toggles(catalog, selected_books)
     spoiler_mode = _pick_spoiler_mode(default=profile.spoiler_mode)
+
+    suggested_desc = profile.description or catalog.summarize_unlocked_books(selected_books)
+    raw_desc = input(
+        f"\nBrief description (press Enter to keep '{suggested_desc}', or type 'auto' to regenerate): "
+    ).strip()
+    if raw_desc.lower() == "auto":
+        new_description = catalog.summarize_unlocked_books(selected_books)
+    elif raw_desc:
+        new_description = raw_desc
+    else:
+        new_description = suggested_desc
+
     updated = update_user_progress(
         conn,
         catalog,
         profile.id,
         unlocked_book_ids=selected_books,
         spoiler_mode=spoiler_mode,
+        description=new_description,
     )
-    print(f"\nUpdated profile '{updated.display_name}' ({len(updated.unlocked_book_ids)} books).")
+    print(
+        f"\nUpdated profile '{updated.display_name}' "
+        f"({len(updated.unlocked_book_ids)} books — {updated.description})."
+    )
     return get_user(conn, updated.id)
 
 

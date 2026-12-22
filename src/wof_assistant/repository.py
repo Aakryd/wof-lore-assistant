@@ -11,7 +11,12 @@ import sqlite3
 from collections.abc import Iterable
 
 from wof_assistant.catalog import BookCatalog
-from wof_assistant.models import LoreEntry, SpoilerMode, UserProfile
+from wof_assistant.models import (
+    LoreEntry,
+    PresetProfileError,
+    SpoilerMode,
+    UserProfile,
+)
 
 
 def sync_catalog(conn: sqlite3.Connection, catalog: BookCatalog) -> int:
@@ -61,16 +66,25 @@ def create_user(
     display_name: str,
     unlocked_book_ids: Iterable[str] = (),
     spoiler_mode: SpoilerMode = SpoilerMode.WARN_AND_CONFIRM,
+    *,
+    is_preset: bool = False,
+    description: str = "",
 ) -> UserProfile:
     """Create a new user profile with their initial unlocked book set."""
     validated_ids = _validate_book_ids(catalog, unlocked_book_ids)
     with conn:
         conn.execute(
             """
-            INSERT INTO users (id, display_name, spoiler_mode)
-            VALUES (?, ?, ?)
+            INSERT INTO users (id, display_name, description, spoiler_mode, is_preset)
+            VALUES (?, ?, ?, ?, ?)
             """,
-            (user_id, display_name, spoiler_mode.value),
+            (
+                user_id,
+                display_name,
+                description.strip(),
+                spoiler_mode.value,
+                1 if is_preset else 0,
+            ),
         )
         conn.executemany(
             """
@@ -85,7 +99,7 @@ def create_user(
 def get_user(conn: sqlite3.Connection, user_id: str) -> UserProfile:
     """Fetch a single user profile and their saved unlocked book IDs."""
     row = conn.execute(
-        "SELECT id, display_name, spoiler_mode FROM users WHERE id = ?",
+        "SELECT id, display_name, description, spoiler_mode, is_preset FROM users WHERE id = ?",
         (user_id,),
     ).fetchone()
     if row is None:
@@ -100,12 +114,28 @@ def get_user(conn: sqlite3.Connection, user_id: str) -> UserProfile:
         display_name=row["display_name"],
         spoiler_mode=SpoilerMode(row["spoiler_mode"]),
         unlocked_book_ids=frozenset(r["book_id"] for r in book_rows),
+        is_preset=bool(row["is_preset"]),
+        description=row["description"] or "",
     )
 
 
 def list_users(conn: sqlite3.Connection) -> list[UserProfile]:
-    """Return all saved user profiles ordered by display name."""
-    rows = conn.execute("SELECT id FROM users ORDER BY display_name").fetchall()
+    """Return all saved user profiles (presets ordered by progression first, then custom)."""
+    rows = conn.execute(
+        """
+        SELECT u.id
+        FROM users AS u
+        ORDER BY
+            u.is_preset DESC,
+            CASE
+                WHEN u.is_preset = 1 THEN (
+                    SELECT COUNT(*) FROM user_unlocked_books AS ub WHERE ub.user_id = u.id
+                )
+                ELSE 0
+            END ASC,
+            u.rowid ASC
+        """
+    ).fetchall()
     return [get_user(conn, row["id"]) for row in rows]
 
 
@@ -115,8 +145,10 @@ def update_user_progress(
     user_id: str,
     unlocked_book_ids: Iterable[str],
     spoiler_mode: SpoilerMode | None = None,
+    *,
+    description: str | None = None,
 ) -> UserProfile:
-    """Replace a user's unlocked book set (and optionally their spoiler mode)."""
+    """Replace a user's unlocked book set (and optionally their spoiler mode / description)."""
     # Ensure user exists before modifying.
     get_user(conn, user_id)
     validated_ids = _validate_book_ids(catalog, unlocked_book_ids)
@@ -125,6 +157,11 @@ def update_user_progress(
             conn.execute(
                 "UPDATE users SET spoiler_mode = ? WHERE id = ?",
                 (spoiler_mode.value, user_id),
+            )
+        if description is not None:
+            conn.execute(
+                "UPDATE users SET description = ? WHERE id = ?",
+                (description.strip(), user_id),
             )
         conn.execute("DELETE FROM user_unlocked_books WHERE user_id = ?", (user_id,))
         conn.executemany(
@@ -135,7 +172,22 @@ def update_user_progress(
 
 
 def delete_user(conn: sqlite3.Connection, user_id: str) -> bool:
-    """Delete a user profile (cascades to `user_unlocked_books`). Returns True if deleted."""
+    """Delete a custom user profile (cascades to `user_unlocked_books`).
+
+    Raises:
+        PresetProfileError: If `user_id` refers to a protected built-in preset profile.
+    """
+    row = conn.execute(
+        "SELECT is_preset FROM users WHERE id = ?",
+        (user_id,),
+    ).fetchone()
+    if row is None:
+        return False
+    if bool(row["is_preset"]):
+        raise PresetProfileError(
+            f"Preset profile {user_id!r} is built-in and cannot be deleted."
+        )
+
     with conn:
         cursor = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
     return cursor.rowcount > 0
