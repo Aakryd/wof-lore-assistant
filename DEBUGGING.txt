@@ -1,0 +1,10 @@
+DEBUGGING & Analysis
+
+PHASE 1:
+Observations:
+	1. Some info seems to be missing: ie doesn't know about the cave the dragonets grew up in AND can't discern typos
+	2. Confirming "yes" for enabling spoilers should be more difficult than "no" --> YES = "Y" NO = "n"
+	3. Maybe include more profiles or customizable profiles
+	4. If an invalid entry is typed, it will still offer spoiler free answers that don't pertain to the original query: Selecting Profile 2 and typing "Darkstalker's Mother"
+To Change:
+	
