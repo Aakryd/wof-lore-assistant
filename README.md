@@ -41,6 +41,20 @@ wof-lore-assistant/
    python -m wof_assistant.cli
    ```
 
+## Switching Computers (Cloud Sync via GitHub)
+
+You can sync cleanly between PCs either in **Antigravity chat** or from **any terminal**:
+
+- **In Antigravity Chat:** Type `/sync-pc` when leaving a computer (runs `pytest`, commits safe files including `MISTAKES.md` & `DEBUGGING.txt`, and pushes) or `/sync-pc` when arriving on another computer (pulls, verifies `pytest`, and reloads context from `docs/`).
+- **From Terminal:**
+  ```powershell
+  # Leaving Computer A (runs pytest, blocks secrets/.db, commits & pushes)
+  python -m wof_assistant.sync push -m "checkpoint before swapping PCs"
+
+  # Arriving on Computer B (fast-forward pulls & runs pytest)
+  python -m wof_assistant.sync pull
+  ```
+
 ## Build Phases
 
 - [x] **Phase 0:** Modern Python environment, project layout, config, and `pytest` verification

@@ -4,12 +4,13 @@ description: Project-specific agent guardrails for the Wings of Fire Lore Assist
 
 # Workspace Rules
 
-## User-Owned `MISTAKES.md`
+## User-Owned Files (`MISTAKES.md` & `DEBUGGING.txt`)
 - **Initial creation allowed (only if missing):** When starting a new project that does not yet have a `MISTAKES.md`, you may create `MISTAKES.md` automatically using the user's base template customized for that project's layers.
-- **Strictly read-only once created:** Once `MISTAKES.md` exists, **never** edit, overwrite, append to, delete, or otherwise modify it.
-- You may read `MISTAKES.md` for context (or as a template reference for future projects), and you may include the user's own edits in a Git commit only when the user asks to commit/push changes—never author or alter its contents yourself after initial creation.
+- **Strictly read-only once created:** Once `MISTAKES.md` or `DEBUGGING.txt` exists, **never** edit, overwrite, append to, delete, or otherwise modify them.
+- Both `MISTAKES.md` and `DEBUGGING.txt` are tracked in Git so they sync across the user's computers—always include the user's own edits to them when committing/pushing changes, while never altering their contents yourself.
 
 ## Git & GitHub Cadence
 - **Checkpoint 1 — After Phase Build & Automated Tests:** Once a main phase is implemented and `pytest` passes, create a clean commit and push to `origin/main`.
-- **Checkpoint 2 — On Phase Completion (Before Starting Next Phase):** After the user finishes hands-on testing/debugging and confirms moving to the next phase, commit and push any additional fixes, refinements, or user-authored `MISTAKES.md` updates (when changes exist and are desirable to publish) before starting the new phase.
-- Always inspect `git status` before staging so secrets (`.env`), generated databases (`data/*.db`), and informal local scratch files (e.g., `DEBUGGING.txt`, unless explicitly requested) are never accidentally pushed to the public repository.
+- **Checkpoint 2 — On Phase Completion (Before Starting Next Phase):** After the user finishes hands-on testing/debugging and confirms moving to the next phase, commit and push any additional fixes, refinements, or user-authored `MISTAKES.md` / `DEBUGGING.txt` updates before starting the new phase.
+- **Multi-PC Handoff (`/sync-pc`):** When the user runs `/sync-pc` (or asks to swap PCs), follow `.agents/skills/sync-pc/SKILL.md`.
+- Always inspect `git status` before staging so secrets (`.env`) and generated databases (`data/*.db`) are never pushed to the public repository.

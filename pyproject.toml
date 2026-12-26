@@ -18,6 +18,10 @@ dev = [
     "pytest>=8.0.0",
 ]
 
+[project.scripts]
+wof-cli = "wof_assistant.cli:main"
+wof-sync = "wof_assistant.sync:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

@@ -1,9 +1,9 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** December 22, 2026  
+**Last Updated:** December 26, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1 & 2 Complete & Bench-Hardened — Ready for Phase 3 (FastAPI Backend)
+**Current Milestone:** Phases 0, 1 & 2 Complete, Hardened & Multi-PC Cloud Sync Ready — Ready for Phase 3 (FastAPI Backend)
 
 | Metric | December 21, 2026 (Session 1: Phase 0 & 1) | December 22, 2026 (Session 2: Phase 1 Bench + Phase 2) |
 | :--- | :--- | :--- |
@@ -105,6 +105,17 @@ flowchart LR
   - **Entity-Anchored Search & Spoiler Peeking:** Expanded pronoun/auxiliary `_STOP_WORDS` (`his`, `her`, `caused`, etc.), raised `min_spoiler_similarity` to `0.68`, and added `extract_entity_anchors()` across [search.py](../src/wof_assistant/search.py) & [hybrid_search.py](../src/wof_assistant/hybrid_search.py) so generic words (`"fight"`, `"sister"`, `"mother"`) never pull unrelated books into citations or trigger false spoiler alerts.
   - **Book 9 Starter Corpus Enrichment:** Expanded `b09_turtle_talons_of_power` in [starter_lore.json](../data/lore/starter_lore.json) with Turtle and Anemone's beach animus duel (**36/36 passing tests**, pushed `789b253`).
 
+---
+
+### December 26, 2026 — Multi-PC Cloud Sync Skill & CLI (`898012c`+)
+
+#### 1. Tracked Personal Engineering Logs Across Machines (`898012c`)
+- Committed the user's December 22 [MISTAKES.md](../MISTAKES.md) postmortems and added [DEBUGGING.txt](../DEBUGGING.txt) to Git tracking (both protected as strictly user-owned in [AGENTS.md](../AGENTS.md)) so debugging notes travel automatically across computers.
+
+#### 2. One-Command Multi-PC Handoff (`/sync-pc` Skill + `wof-sync` CLI)
+- Created the Git-tracked workspace skill [SKILL.md](../.agents/skills/sync-pc/SKILL.md) so typing `/sync-pc` in Antigravity on *any* cloned computer automatically handles both **Leaving This PC** (running `pytest`, updating snapshots if needed, blocking secrets/`.db`, committing & pushing) and **Arriving on Another PC** (`git pull --ff-only`, `.env` check, `pytest`, and context reload from `docs/`).
+- Built the cross-platform CLI helper [sync.py](../src/wof_assistant/sync.py) (`python -m wof_assistant.sync status|push|pull` / `wof-sync`) with a hard staged-file security guard (`find_forbidden_staged_files`) and 4 unit tests in [test_sync.py](../tests/test_sync.py) (**40/40 passing tests**).
+
 ```mermaid
 flowchart LR
     subgraph Dec22["End of Session 2 (Dec 22): Phases 0-2 Built & Bench-Hardened"]
@@ -143,8 +154,10 @@ flowchart LR
 - [README.md](../README.md) — Quick-start instructions and build phase checklist *(Dec 21, updated Dec 22)*
 - [.env.example](../.env.example) — Secret & provider environment template (`gemini-3.5-flash-lite`, `gemini-embedding-001`, Ollama) *(Dec 21, updated Dec 22)*
 - [.gitignore](../.gitignore) — Excludes `.venv/`, `.env`, caches, and generated local DBs (`data/*.db`) *(Dec 21)*
-- [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` read-only protection + Two-Checkpoint Git Cadence) *(created Dec 21 session, updated Dec 22)*
+- [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` & `DEBUGGING.txt` read-only protection + Two-Checkpoint Git Cadence + `/sync-pc`) *(Dec 21–26)*
 - [MISTAKES.md](../MISTAKES.md) — User-authored engineering mistake & learning log *(created Dec 21, updated by user Dec 22)*
+- [DEBUGGING.txt](../DEBUGGING.txt) — User-authored bench debugging observations *(tracked Dec 26)*
+- [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`) *(Dec 26)*
 
 ### Data Assets (`data/`)
 - [books.json](../data/catalog/books.json) — 34 canonical *Wings of Fire* publications (Arcs 1–4, Legends, Winglets #1–#5, Guide, Graphic Novels) *(Dec 21)*
@@ -166,14 +179,16 @@ flowchart LR
 - [vectors.py](../src/wof_assistant/vectors.py) — L2 unit normalization, dot-product cosine similarity, `float32` blob packing, incremental SHA-256 `sync_embeddings()`, SQL-prefiltered vector search, and semantic spoiler peeking *(Dec 22)*
 - [hybrid_search.py](../src/wof_assistant/hybrid_search.py) — Entity-anchored Reciprocal Rank Fusion (`reciprocal_rank_fusion()`, `hybrid_search_lore()`) *(Dec 22)*
 - [rag.py](../src/wof_assistant/rag.py) — Context-only prompt builder, zero-LLM-call short-circuit, `503` graceful degradation fallback, inline citations, and `ask_lore_assistant()` *(Dec 22)*
+- [sync.py](../src/wof_assistant/sync.py) — Cross-platform multi-PC Git sync CLI (`status`, `push`, `pull`) with staged-secret safety guard *(Dec 26)*
 
-### Automated Test Suite (`tests/` — 36 Tests)
+### Automated Test Suite (`tests/` — 40 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(4 Dec 21 + 1 Dec 22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(9 Dec 21 + 3 Dec 22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
 - [test_vectors_and_hybrid.py](../tests/test_vectors_and_hybrid.py) — 6 tests *(Dec 22)*: vector linear algebra & `float32` packing, incremental SHA-256 embedding sync, conceptual retrieval without keyword overlap, semantic spoiler peek + override, `STRICT` mode in hybrid search, RRF multi-ranker boost
 - [test_rag.py](../tests/test_rag.py) — 5 tests *(Dec 22)*: verified zero locked text inside LLM prompt, zero-LLM-call short-circuit on locked topics, one-time `[SPOILER]` override preserving profile, `503` graceful degradation fallback, Gemini/Ollama provider factory validation
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
+- [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 
 ---
 
