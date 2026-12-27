@@ -15,7 +15,7 @@ import math
 import re
 import urllib.error
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from typing import Protocol
 
 from wof_assistant.config import LLMProvider, Settings
@@ -158,6 +158,36 @@ class GeminiLLMClient:
 
         return (response.text or "").strip()
 
+    def generate_stream(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float = 0.2,
+    ) -> Iterator[str]:
+        from google.genai import errors, types
+
+        try:
+            stream = self._client.models.generate_content_stream(
+                model=self._model,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=temperature,
+                ),
+            )
+            for chunk in stream:
+                text = chunk.text or ""
+                if text:
+                    yield text
+        except errors.APIError as exc:
+            code = getattr(exc, "code", None)
+            msg = getattr(exc, "message", None) or str(exc)
+            raise LLMServiceError(
+                f"Gemini model temporarily unavailable (HTTP {code}): {msg}",
+                status_code=code if isinstance(code, int) else None,
+            ) from exc
+
 
 class OllamaEmbeddingProvider:
     """Local Ollama embedding adapter using standard HTTP (zero extra deps)."""
@@ -228,6 +258,45 @@ class OllamaLLMClient:
         }
         data = _post_json(f"{self._base_url}/api/chat", payload)
         return str(data.get("message", {}).get("content", "")).strip()
+
+    def generate_stream(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float = 0.2,
+    ) -> Iterator[str]:
+        payload = {
+            "model": self._model,
+            "stream": True,
+            "options": {"temperature": temperature},
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        url = f"{self._base_url}/api/chat"
+        body = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60.0) as resp:
+                for raw_line in resp:
+                    line = raw_line.decode("utf-8").strip()
+                    if not line:
+                        continue
+                    item = json.loads(line)
+                    chunk = str(item.get("message", {}).get("content", ""))
+                    if chunk:
+                        yield chunk
+        except urllib.error.URLError as exc:
+            raise LLMServiceError(
+                f"Could not reach local Ollama server at {url}. Is Ollama running?"
+            ) from exc
 
 
 class LocalHashEmbeddingProvider:

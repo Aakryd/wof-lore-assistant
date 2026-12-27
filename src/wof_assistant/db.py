@@ -61,6 +61,33 @@ CREATE TABLE IF NOT EXISTS lore_embeddings (
 CREATE INDEX IF NOT EXISTS idx_lore_embeddings_model
     ON lore_embeddings(model_name);
 
+CREATE TABLE IF NOT EXISTS conversations (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversations_user_id
+    ON conversations(user_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    citations_json TEXT NOT NULL DEFAULT '[]',
+    spoiler_warning_json TEXT,
+    used_spoiler_override INTEGER NOT NULL DEFAULT 0,
+    overridden_book_ids_json TEXT NOT NULL DEFAULT '[]',
+    degraded_error TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_messages_conversation_id
+    ON messages(conversation_id);
+
 -- External-content FTS5 virtual table: indexes title, content, and entity tags
 -- without duplicating the underlying text storage.
 CREATE VIRTUAL TABLE IF NOT EXISTS lore_entries_fts USING fts5(
@@ -92,11 +119,15 @@ END;
 """
 
 
-def get_connection(db_path: Path | str) -> sqlite3.Connection:
+def get_connection(
+    db_path: Path | str,
+    *,
+    check_same_thread: bool = True,
+) -> sqlite3.Connection:
     """Open a SQLite connection with foreign keys and dict-like Row access enabled."""
     if str(db_path) != ":memory:":
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(str(db_path), check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn

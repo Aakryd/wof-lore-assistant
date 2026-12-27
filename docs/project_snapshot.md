@@ -1,9 +1,9 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** December 26, 2026  
+**Last Updated:** December 27, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1 & 2 Complete, Hardened & Multi-PC Cloud Sync Ready — Ready for Phase 3 (FastAPI Backend)
+**Current Milestone:** Phases 0, 1, 2 & 3 Complete — FastAPI REST + SSE Backend Live — Ready for Phase 4 (Local Web Chat UI)
 
 | Metric | December 21, 2026 (Session 1: Phase 0 & 1) | December 22, 2026 (Session 2: Phase 1 Bench + Phase 2) |
 | :--- | :--- | :--- |
@@ -116,6 +116,23 @@ flowchart LR
 - Created the Git-tracked workspace skill [SKILL.md](../.agents/skills/sync-pc/SKILL.md) so typing `/sync-pc` in Antigravity on *any* cloned computer automatically handles both **Leaving This PC** (running `pytest`, updating snapshots if needed, blocking secrets/`.db`, committing & pushing) and **Arriving on Another PC** (`git pull --ff-only`, `.env` check, `pytest`, and context reload from `docs/`).
 - Built the cross-platform CLI helper [sync.py](../src/wof_assistant/sync.py) (`python -m wof_assistant.sync status|push|pull` / `wof-sync`) with a hard staged-file security guard (`find_forbidden_staged_files`) and 4 unit tests in [test_sync.py](../tests/test_sync.py) (**40/40 passing tests**).
 
+---
+
+### December 27, 2026 — Phase 3: Mobile-Ready FastAPI Backend (REST + SSE Streaming)
+
+#### 1. Multi-Turn SQLite Chat Persistence & One-Time Override History Isolation
+- Added `conversations` and `messages` tables (`ON DELETE CASCADE`) to [db.py](../src/wof_assistant/db.py) and full conversation CRUD (`create_conversation`, `list_conversations`, `delete_conversation`, `append_message`, `list_messages`) to [repository.py](../src/wof_assistant/repository.py).
+- Implemented `filter_safe_conversation_history()` in [rag.py](../src/wof_assistant/rag.py) so turns that used a **one-time spoiler override** are automatically excluded from subsequent normal spoiler-safe turns' prompt history—preventing accepted spoilers from bleeding forward across a multi-turn thread.
+
+#### 2. Token Streaming & FastAPI REST + SSE Service (`src/wof_assistant/api/`)
+- Added `generate_stream()` to `GeminiLLMClient` and `OllamaLLMClient` ([providers.py](../src/wof_assistant/providers.py)) and `stream_lore_assistant()` to [rag.py](../src/wof_assistant/rag.py).
+- Built typed Pydantic v2 contracts ([schemas.py](../src/wof_assistant/api/schemas.py)), thread-safe `create_app()` factory ([app.py](../src/wof_assistant/api/app.py)), and `uvicorn` launcher ([main.py](../src/wof_assistant/api/main.py)):
+  - `GET /health`, `GET /books`, `GET /books/{id}`, `GET /presets`
+  - `GET /users`, `GET /users/{id}`, `POST /users` (`201`), `PUT /users/{id}`, `DELETE /users/{id}` (`204`, or `403` for protected preset profiles)
+  - `POST /chat` & `POST /chat/stream` (Server-Sent Events `event: delta` + `event: complete` streaming, `403` for `STRICT` mode overrides or cross-user conversation access, and graceful `503` / missing-key fallback)
+  - `GET /conversations`, `GET /conversations/{id}`, `DELETE /conversations/{id}`
+- Added 8 end-to-end offline `TestClient` integration tests in [test_api.py](../tests/test_api.py) (**48/48 passing tests, 0 warnings**).
+
 ```mermaid
 flowchart LR
     subgraph Dec22["End of Session 2 (Dec 22): Phases 0-2 Built & Bench-Hardened"]
@@ -180,8 +197,11 @@ flowchart LR
 - [hybrid_search.py](../src/wof_assistant/hybrid_search.py) — Entity-anchored Reciprocal Rank Fusion (`reciprocal_rank_fusion()`, `hybrid_search_lore()`) *(Dec 22)*
 - [rag.py](../src/wof_assistant/rag.py) — Context-only prompt builder, zero-LLM-call short-circuit, `503` graceful degradation fallback, inline citations, and `ask_lore_assistant()` *(Dec 22)*
 - [sync.py](../src/wof_assistant/sync.py) — Cross-platform multi-PC Git sync CLI (`status`, `push`, `pull`) with staged-secret safety guard *(Dec 26)*
+- [api/schemas.py](../src/wof_assistant/api/schemas.py) — Pydantic v2 REST & SSE request/response contracts *(Dec 27)*
+- [api/app.py](../src/wof_assistant/api/app.py) — FastAPI application factory, dependency state, and `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes *(Dec 27)*
+- [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`) *(Dec 27)*
 
-### Automated Test Suite (`tests/` — 40 Tests)
+### Automated Test Suite (`tests/` — 48 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(4 Dec 21 + 1 Dec 22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(9 Dec 21 + 3 Dec 22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -189,6 +209,7 @@ flowchart LR
 - [test_rag.py](../tests/test_rag.py) — 5 tests *(Dec 22)*: verified zero locked text inside LLM prompt, zero-LLM-call short-circuit on locked topics, one-time `[SPOILER]` override preserving profile, `503` graceful degradation fallback, Gemini/Ollama provider factory validation
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
+- [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
 
 ---
 

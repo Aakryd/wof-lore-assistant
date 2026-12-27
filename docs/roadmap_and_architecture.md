@@ -9,9 +9,9 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Python `src/` package, `.venv`, typed config, logging, Git/GitHub | **Complete** | `4` smoke tests passing |
 | **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `15` catalog & spoiler tests passing |
-| **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing (`29` total) |
-| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Up Next** | API integration tests + OpenAPI `/docs` |
-| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Spoiler Warning cards) | **Planned** | End-to-end browser workflow |
+| **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing |
+| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `8` end-to-end API tests passing (`48` total) |
+| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Spoiler Warning cards) | **Up Next** | End-to-end browser workflow |
 | **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books) & red-teaming | **Planned** | Automated recall, faithfulness & 0% leak scorecard |
 | **Phase 6** | React + TypeScript UI (v2), PWA / React Native mobile & cloud deploy | **Planned** | Cross-platform web & mobile client |
 

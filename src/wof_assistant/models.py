@@ -137,12 +137,43 @@ class RAGResponse:
     degraded_error: str | None = None
 
 
+@dataclass(frozen=True)
+class Conversation:
+    """A persisted multi-turn chat thread owned by a specific reader profile."""
+
+    id: str
+    user_id: str
+    title: str
+    created_at: str
+    updated_at: str
+
+
+@dataclass(frozen=True)
+class ChatMessage:
+    """A single persisted user or assistant message within a Conversation."""
+
+    id: str
+    conversation_id: str
+    role: str
+    content: str
+    citations: tuple[Citation, ...] = ()
+    spoiler_warning: SpoilerWarning | None = None
+    used_spoiler_override: bool = False
+    overridden_book_ids: tuple[str, ...] = ()
+    degraded_error: str | None = None
+    created_at: str = ""
+
+
 class SpoilerPolicyError(PermissionError):
     """Raised when a spoiler override is requested for a STRICT-mode user."""
 
 
 class PresetProfileError(PermissionError):
     """Raised when attempting to delete a protected built-in preset profile."""
+
+
+class ConversationOwnershipError(PermissionError):
+    """Raised when accessing or posting to a conversation owned by another user profile."""
 
 
 class ConfigurationError(RuntimeError):

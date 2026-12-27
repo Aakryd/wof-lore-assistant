@@ -11,16 +11,20 @@ requires-python = ">=3.11"
 dependencies = [
     "python-dotenv>=1.0.0",
     "google-genai>=1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
+    "httpx>=0.27.0",
 ]
 
 [project.scripts]
 wof-cli = "wof_assistant.cli:main"
 wof-sync = "wof_assistant.sync:main"
+wof-api = "wof_assistant.api.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

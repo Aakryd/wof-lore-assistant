@@ -40,6 +40,12 @@ wof-lore-assistant/
    ```powershell
    python -m wof_assistant.cli
    ```
+5. **Launch the Phase 3 FastAPI Backend Server (REST + SSE Streaming):**
+   ```powershell
+   python -m wof_assistant.api.main
+   # Open interactive Swagger/OpenAPI docs in your browser:
+   # http://127.0.0.1:8000/docs
+   ```
 
 ## Switching Computers (Cloud Sync via GitHub)
 
@@ -60,7 +66,7 @@ You can sync cleanly between PCs either in **Antigravity chat** or from **any te
 - [x] **Phase 0:** Modern Python environment, project layout, config, and `pytest` verification
 - [x] **Phase 1:** Full *Wings of Fire* book catalog (Books 1–16+, Legends, Winglets, Guide, Graphic Novels), SQLite + FTS5 database, deterministic Spoiler Shield, and one-time opt-in spoiler reveal
 - [x] **Phase 2:** Pluggable Gemini/Ollama providers, SQLite float32 vector store with exact cosine similarity, Hybrid Search (BM25 + Vector RRF), and Spoiler-Safe RAG with inline citations
-- [ ] **Phase 3:** Mobile-ready FastAPI backend with SSE streaming chat & user reading profiles
+- [x] **Phase 3:** Mobile-ready FastAPI backend with REST profile CRUD, conversation persistence, multi-turn one-time spoiler isolation, and SSE streaming chat (`/docs`)
 - [ ] **Phase 4:** Minimal local web chat UI with interactive Spoiler Shield controls
 - [ ] **Phase 5:** Automated evaluation harness (lore accuracy & 0% spoiler-leak tests)
 - [ ] **Phase 6:** React + TypeScript frontend upgrade & mobile path
