@@ -151,12 +151,24 @@ def test_user_profile_crud_and_preset_deletion_403(
     assert updated.json()["unlocked_count"] == 16
     assert updated.json()["description"] == "Main Arcs 1-4"
 
-    # Invalid book ID returns 422
+    # Invalid book ID returns 422 on explicit_ids, add_book_ids, AND remove_book_ids
     bad = client.post(
         "/users",
         json={"display_name": "Bad Books", "unlocked_book_ids": ["not_a_real_book"]},
     )
     assert bad.status_code == 422
+
+    bad_remove = client.put(
+        f"/users/{custom_id}",
+        json={"remove_book_ids": ["totally_fake_book_999"]},
+    )
+    assert bad_remove.status_code == 422
+
+    contradictory = client.put(
+        f"/users/{custom_id}",
+        json={"add_book_ids": ["main_05"], "remove_book_ids": ["main_05"]},
+    )
+    assert contradictory.status_code == 422
 
     # Deleting a built-in preset profile is strictly forbidden (403)
     forbidden = client.delete("/users/reader_book1")

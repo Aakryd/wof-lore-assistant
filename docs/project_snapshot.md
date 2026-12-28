@@ -1,21 +1,20 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** December 27, 2026  
+**Last Updated:** December 28, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2 & 3 Complete — FastAPI REST + SSE Backend Live — Ready for Phase 4 (Local Web Chat UI)
+**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Tested — Ready for Phase 4 (Local Web Chat UI)
 
-| Metric | December 21, 2026 (Session 1: Phase 0 & 1) | December 22, 2026 (Session 2: Phase 1 Bench + Phase 2) |
-| :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** build | **Phase 1** bench testing/refinements & **Phase 2** Hybrid RAG |
-| **Runtime & Packages** | Python `3.15.0` inside `.venv` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` |
-| **Active AI Models** | None yet (pure deterministic SQLite engine) | `gemini-3.5-flash-lite` + `gemini-embedding-001` (768-dim) + pluggable `Ollama` |
-| **Canonical Book Catalog** | `34` entries + Graphic Novel ↔ Prose equivalence | + `8` named presets & auto-summarized book scopes |
-| **Reader Profile System** | `5` demo profiles (`warn_and_confirm` / `strict`) | `6` protected `[preset]` + full `[custom]` CRUD & aligned table UI |
-| **Starter Lore Corpus** | `23` verified book-scoped entries | `23` entries (Book 9 duel enriched) + SHA-256 cached `float32` vectors |
-| **Database & Search** | SQLite relational schema + trigger-synced FTS5 BM25 | Entity-Anchored FTS5 + `lore_embeddings` + Hybrid RRF ($k=60$) |
-| **Automated Test Suite** | `17 / 17` passing (`pytest` 9.2.0, `0.13s`, 3 modules) | `36 / 36` passing (`pytest` 9.2.0, `0.23s`, 6 modules) |
-| **GitHub Commits** | Initial repo & Phase 0–1 push (`ea39bf6`) | Phase 1 refinements + Phase 2 Hybrid RAG (`0f4fbea`, `789b253`) |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) |
+| :--- | :--- | :--- | :--- |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE |
+| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` |
+| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03` + red-team validation patch |
 
 ---
 
@@ -24,13 +23,13 @@
 Started as an applied learning project to bridge an **Electrical Engineering background** (C/C++, Python, MATLAB, linear algebra, filtering/SNR, state machines, verification testbenches) into **Computer Science & Engineering (CSE)** and **AI Engineering** through a passion project: a **lore-accurate, spoiler-safe *Wings of Fire* assistant**.
 
 ### Architectural Decisions Confirmed
-1. **API-First Backend (Web Now, Mobile Later):** All database, custom profile, spoiler-filtering, and AI orchestration logic lives in a modular Python backend so a v1 web UI and a future mobile app share the exact same engine.
-2. **Pluggable AI Layer (Gemini First, Local-Ready):** Start with the **Gemini API** (`gemini-3.5-flash-lite` + `gemini-embedding-001`) for fast iteration, wrapped behind clean `LLMClient` and `EmbeddingProvider` protocols (`gemini` | `ollama`) so local GPU models can be swapped in anytime without rewriting RAG logic.
+1. **API-First Backend (Web Now, Mobile Later):** All database, custom profile, spoiler-filtering, conversation history, and AI orchestration logic lives in a modular Python FastAPI backend so a v1 web UI and a future mobile app share the exact same HTTP/SSE engine.
+2. **Pluggable AI Layer (Gemini First, Local-Ready):** Uses the **Gemini API** (`gemini-3.5-flash-lite` + `gemini-embedding-001`) by default, wrapped behind clean `LLMClient` and `EmbeddingProvider` protocols (`gemini` | `ollama`) so local GPU models can be swapped in anytime without rewriting RAG or API logic.
 3. **Full Extensible *Wings of Fire* Scope:** Built to scale across all 16+ main books (including Arc 4 Book 16 *The Hybrid Prince*), *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5 including *Hero*), *A Guide to the Dragon World*, and the *Graphic Novels* (with bidirectional Graphic Novel ↔ Prose unlocking).
 4. **Defense-in-Depth Spoiler Shield + Opt-In Reveal:**
-   - **Default Safe Mode (`warn_and_confirm`):** Pre-filters lore text strictly to the reader's unlocked books in SQL, runs a **metadata-only peek** on locked books (never fetching locked text), warns *which specific locked books* contain additional lore, and lets the user explicitly accept a **one-time per-query override** without modifying their saved reading progress.
-   - **Hard Lock Mode (`strict`):** Hides spoiler warnings completely and blocks all override requests with `SpoilerPolicyError`.
-5. **Frontend Progression:** Keep v1 minimal (HTML/CSS/vanilla JS) to focus early energy on Python, databases, and AI engineering, then upgrade to **React + TypeScript** as a bridge toward mobile (PWA / React Native).
+   - **Default Safe Mode (`warn_and_confirm`):** Pre-filters lore text strictly to the reader's unlocked books in SQL, runs a **metadata-only peek** on locked books (never fetching locked text), warns *which specific locked books* contain additional lore, lets the user explicitly accept a **one-time per-query override** without modifying saved progress, and isolates one-time override turns from future multi-turn prompt history.
+   - **Hard Lock Mode (`strict`):** Hides spoiler warnings completely and rejects all override requests (`403 Forbidden` / `SpoilerPolicyError`).
+5. **Frontend Progression:** Keep v1 minimal (HTML/CSS/vanilla JS) to focus early energy on Python, databases, APIs, and AI engineering, then upgrade to **React + TypeScript** as a bridge toward mobile (PWA / React Native).
 
 ---
 
@@ -59,17 +58,6 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 #### 4. End-of-Session Wrap-Up: Snapshot #1, GitHub Setup & `/learn` Rule (`ea39bf6`)
 - Generated the end-of-session Phase 0–1 snapshot, authored the personal engineering mistake log ([MISTAKES.md](../MISTAKES.md)), installed **GitHub CLI (`gh`)**, verified Git (`2.56.1`), and published the public repository at https://github.com/Aakryd/wof-lore-assistant (`ea39bf6`).
 - Used `/learn` to persist the **user-owned `MISTAKES.md` rule** in [AGENTS.md](../AGENTS.md) (and globally for future projects): `MISTAKES.md` may be auto-created from template in brand-new projects and is strictly read-only to the agent thereafter.
-
-```mermaid
-flowchart LR
-    subgraph Dec21["End of Session 1 (Dec 21): Phases 0-1 Built"]
-        D1Cat["books.json (34 Books)"] --> D1Ing["ingest.py"]
-        D1Lore["starter_lore.json (23 Entries)"] --> D1Ing
-        D1Ing --> D1DB[("SQLite + FTS5 BM25")]
-        D1DB <--> D1Search["search.py (Spoiler Shield + Opt-In Reveal)"]
-        D1Search <--> D1CLI["cli.py (5 Demo Profiles)"]
-    end
-```
 
 ---
 
@@ -107,25 +95,26 @@ flowchart LR
 
 ---
 
-### December 26, 2026 — Multi-PC Cloud Sync Skill & CLI (`898012c`+)
+### December 26, 2026 — Multi-PC Cloud Sync Skill & CLI (`898012c`, `475e0d2`)
 
 #### 1. Tracked Personal Engineering Logs Across Machines (`898012c`)
-- Committed the user's December 22 [MISTAKES.md](../MISTAKES.md) postmortems and added [DEBUGGING.txt](../DEBUGGING.txt) to Git tracking (both protected as strictly user-owned in [AGENTS.md](../AGENTS.md)) so debugging notes travel automatically across computers.
+- Committed December 22 [MISTAKES.md](../MISTAKES.md) postmortems and added [DEBUGGING.txt](../DEBUGGING.txt) to Git tracking (both protected as strictly user-owned in [AGENTS.md](../AGENTS.md)) so debugging notes travel automatically across computers.
 
-#### 2. One-Command Multi-PC Handoff (`/sync-pc` Skill + `wof-sync` CLI)
-- Created the Git-tracked workspace skill [SKILL.md](../.agents/skills/sync-pc/SKILL.md) so typing `/sync-pc` in Antigravity on *any* cloned computer automatically handles both **Leaving This PC** (running `pytest`, updating snapshots if needed, blocking secrets/`.db`, committing & pushing) and **Arriving on Another PC** (`git pull --ff-only`, `.env` check, `pytest`, and context reload from `docs/`).
+#### 2. One-Command Multi-PC Handoff (`/sync-pc` Skill + `wof-sync` CLI) (`475e0d2`)
+- Created the Git-tracked workspace skill [SKILL.md](../.agents/skills/sync-pc/SKILL.md) so invoking `/sync-pc` (or saying `"leaving pc"` / `"arriving on pc"`) handles both pushing tested checkpoints and pulling + reloading context on another computer.
 - Built the cross-platform CLI helper [sync.py](../src/wof_assistant/sync.py) (`python -m wof_assistant.sync status|push|pull` / `wof-sync`) with a hard staged-file security guard (`find_forbidden_staged_files`) and 4 unit tests in [test_sync.py](../tests/test_sync.py) (**40/40 passing tests**).
 
 ---
 
-### December 27, 2026 — Phase 3: Mobile-Ready FastAPI Backend (REST + SSE Streaming)
+### December 27–28, 2026 — Phase 3: Mobile-Ready FastAPI Backend & Red-Team Hardening
+*(Evening session extending past midnight through live LAN/mobile & Swagger red-team testing)*
 
 #### 1. Multi-Turn SQLite Chat Persistence & One-Time Override History Isolation
 - Added `conversations` and `messages` tables (`ON DELETE CASCADE`) to [db.py](../src/wof_assistant/db.py) and full conversation CRUD (`create_conversation`, `list_conversations`, `delete_conversation`, `append_message`, `list_messages`) to [repository.py](../src/wof_assistant/repository.py).
 - Implemented `filter_safe_conversation_history()` in [rag.py](../src/wof_assistant/rag.py) so turns that used a **one-time spoiler override** are automatically excluded from subsequent normal spoiler-safe turns' prompt history—preventing accepted spoilers from bleeding forward across a multi-turn thread.
 
-#### 2. Token Streaming & FastAPI REST + SSE Service (`src/wof_assistant/api/`)
-- Added `generate_stream()` to `GeminiLLMClient` and `OllamaLLMClient` ([providers.py](../src/wof_assistant/providers.py)) and `stream_lore_assistant()` to [rag.py](../src/wof_assistant/rag.py).
+#### 2. Token Streaming & FastAPI REST + SSE Service (`9be7b03`)
+- Installed `fastapi 0.169.1`, `uvicorn 0.58.0`, and `httpx 0.29.0`; added `generate_stream()` to `GeminiLLMClient` and `OllamaLLMClient` ([providers.py](../src/wof_assistant/providers.py)) and `stream_lore_assistant()` to [rag.py](../src/wof_assistant/rag.py).
 - Built typed Pydantic v2 contracts ([schemas.py](../src/wof_assistant/api/schemas.py)), thread-safe `create_app()` factory ([app.py](../src/wof_assistant/api/app.py)), and `uvicorn` launcher ([main.py](../src/wof_assistant/api/main.py)):
   - `GET /health`, `GET /books`, `GET /books/{id}`, `GET /presets`
   - `GET /users`, `GET /users/{id}`, `POST /users` (`201`), `PUT /users/{id}`, `DELETE /users/{id}` (`204`, or `403` for protected preset profiles)
@@ -133,26 +122,29 @@ flowchart LR
   - `GET /conversations`, `GET /conversations/{id}`, `DELETE /conversations/{id}`
 - Added 8 end-to-end offline `TestClient` integration tests in [test_api.py](../tests/test_api.py) (**48/48 passing tests, 0 warnings**).
 
+#### 3. Live LAN/Mobile Testing & Boundary Validation Red-Team Patch
+- Bound the server to `0.0.0.0:8000` (`--reload`) to test Swagger/OpenAPI (`/docs`) live across both local desktop and home Wi-Fi mobile devices, reviewing HTTP status semantics (`200`, `201`, `204 No Content`, `403`, `404`, `409`, `422`, `503`).
+- **Red-Team Fix (`_resolve_requested_books` in [app.py](../src/wof_assistant/api/app.py)):** Caught and patched a validation-ordering loophole where unknown `book_id`s inside `remove_book_ids` were silently discarded by `set.difference_update()` before catalog validation ran (returning `200 OK` instead of `422`). Moved input validation ahead of set arithmetic for `explicit_ids`, `add_ids`, and `remove_ids`, added a `422` guard for contradictory `add_book_ids` + `remove_book_ids` overlaps, and locked both cases into [test_api.py](../tests/test_api.py) (**48/48 passing tests**).
+
 ```mermaid
 flowchart LR
-    subgraph Dec22["End of Session 2 (Dec 22): Phases 0-2 Built & Bench-Hardened"]
+    subgraph Built["Built, Bench-Tested & Verified (Dec 21-28: Phases 0-3)"]
         Catalog["books.json (34 Books + 8 Presets)"] --> Ingest["ingest.py"]
         Lore["data/lore/*.json (23 Entries)"] --> Ingest
-        Ingest --> SQLite[("SQLite: Relational + FTS5 + float32 Vectors")]
+        Ingest --> SQLite[("SQLite: Relational + FTS5 + float32 Vectors + Chat History")]
         SQLite <--> Hybrid["hybrid_search.py (Entity-Anchored BM25 + Cosine RRF)"]
-        Hybrid <--> RAG["rag.py (Grounded Prompt + Citations + 503 Fallback)"]
+        Hybrid <--> RAG["rag.py (Grounded Prompt + Streaming + History Isolation)"]
         RAG <--> Providers["providers.py (Gemini 3.5 Flash-Lite / Ollama)"]
-        RAG <--> CLI["cli.py (/new, /edit, /delete, /profile, /mode)"]
+        RAG <--> CLI["cli.py (Terminal Chat & Profile CRUD)"]
+        RAG <--> API["api/app.py (FastAPI REST + SSE + /docs)"]
     end
 
-    subgraph Next["Queued (Phases 3-6)"]
-        API["Phase 3: FastAPI REST + SSE Streaming"]
+    subgraph Next["Queued (Phases 4-6)"]
         UI["Phase 4: Minimal Local Web Chat UI"]
-        Evals["Phase 5: Golden Eval Suite & Spoiler Red-Teaming"]
+        Evals["Phase 5: Golden Eval Suite, Full 34-Book Lore & Red-Teaming"]
         Mobile["Phase 6: React + TypeScript & Mobile App"]
     end
 
-    RAG -.-> API
     API -.-> UI
     RAG -.-> Evals
     API -.-> Mobile
@@ -163,73 +155,75 @@ flowchart LR
 ## 3. Complete Annotated File Inventory
 
 ### Documentation (`docs/`)
-- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(created Dec 21, refreshed Dec 22)*
-- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21 & Dec 22)*
+- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(created Dec 21, updated Dec 22–27)*
+- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21–28)*
 
 ### Project Root & Configuration
-- [pyproject.toml](../pyproject.toml) — Package metadata, dependencies (`python-dotenv`, `google-genai`, `pytest`), and tool settings *(Dec 21, updated Dec 22)*
-- [README.md](../README.md) — Quick-start instructions and build phase checklist *(Dec 21, updated Dec 22)*
-- [.env.example](../.env.example) — Secret & provider environment template (`gemini-3.5-flash-lite`, `gemini-embedding-001`, Ollama) *(Dec 21, updated Dec 22)*
-- [.gitignore](../.gitignore) — Excludes `.venv/`, `.env`, caches, and generated local DBs (`data/*.db`) *(Dec 21)*
-- [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` & `DEBUGGING.txt` read-only protection + Two-Checkpoint Git Cadence + `/sync-pc`) *(Dec 21–26)*
-- [MISTAKES.md](../MISTAKES.md) — User-authored engineering mistake & learning log *(created Dec 21, updated by user Dec 22)*
-- [DEBUGGING.txt](../DEBUGGING.txt) — User-authored bench debugging observations *(tracked Dec 26)*
-- [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`) *(Dec 26)*
+- [pyproject.toml](../pyproject.toml) — Package metadata, dependencies (`python-dotenv`, `google-genai`, `fastapi`, `uvicorn`, `pytest`, `httpx`), and CLI scripts (`wof-cli`, `wof-sync`, `wof-api`)
+- [README.md](../README.md) — Quick-start instructions, FastAPI server commands, multi-PC sync guide, and build phase checklist
+- [.env.example](../.env.example) — Secret & provider environment template (`gemini-3.5-flash-lite`, `gemini-embedding-001`, Ollama)
+- [.gitignore](../.gitignore) — Excludes `.venv/`, `.env`, caches, and generated local DBs (`data/*.db`)
+- [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` & `DEBUGGING.txt` read-only protection + Two-Checkpoint Git Cadence + `/sync-pc`)
+- [MISTAKES.md](../MISTAKES.md) — User-authored engineering mistake & learning log
+- [DEBUGGING.txt](../DEBUGGING.txt) — User-authored bench debugging observations
+- [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`)
 
 ### Data Assets (`data/`)
-- [books.json](../data/catalog/books.json) — 34 canonical *Wings of Fire* publications (Arcs 1–4, Legends, Winglets #1–#5, Guide, Graphic Novels) *(Dec 21)*
-- [starter_lore.json](../data/lore/starter_lore.json) — 23 book-scoped lore entries across arcs and side books *(created Dec 21, Book 9 enriched Dec 22)*
-- [.gitkeep](../data/.gitkeep) — Keeps `data/` tracked in Git while generated `.db` files remain ignored *(Dec 21)*
+- [books.json](../data/catalog/books.json) — 34 canonical *Wings of Fire* publications (Arcs 1–4, Legends, Winglets #1–#5, Guide, Graphic Novels)
+- [starter_lore.json](../data/lore/starter_lore.json) — 23 book-scoped lore entries across arcs and side books
+- [.gitkeep](../data/.gitkeep) — Keeps `data/` tracked in Git while generated `.db` files remain ignored
 
 ### Source Package (`src/wof_assistant/`)
-- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.1.0`) *(Dec 21)*
-- [config.py](../src/wof_assistant/config.py) — Immutable `Settings` dataclass & `LLMProvider` enum *(Dec 21, embedding settings added Dec 22)*
-- [logging_setup.py](../src/wof_assistant/logging_setup.py) — Structured stdout logging configuration *(Dec 21)*
-- [models.py](../src/wof_assistant/models.py) — Domain models & domain errors (`SpoilerPolicyError`, `PresetProfileError`, `ConfigurationError`, `LLMServiceError`) *(Dec 21, expanded Dec 22)*
-- [catalog.py](../src/wof_assistant/catalog.py) — `BookCatalog` loader, Graphic Novel ↔ Prose equivalence, 8 named presets, and `summarize_unlocked_books()` *(Dec 21, presets/summaries added Dec 22)*
-- [db.py](../src/wof_assistant/db.py) — SQLite connection factory, relational schema, FTS5 virtual table + sync triggers, `lore_embeddings` table, and forward migrations (`is_preset`, `description`) *(Dec 21, vectors & migrations added Dec 22)*
-- [repository.py](../src/wof_assistant/repository.py) — CRUD operations for books, progression-ordered reader profiles (with `PresetProfileError` delete protection), and lore entries *(Dec 21, delete/preset protection added Dec 22)*
-- [search.py](../src/wof_assistant/search.py) — Natural-language FTS5 query sanitizer, `extract_entity_anchors()`, BM25 spoiler-filtered search, entity-anchored metadata-only locked-book peeking, and one-time override logic *(Dec 21, entity anchoring added Dec 22)*
-- [ingest.py](../src/wof_assistant/ingest.py) — Database bootstrap and multi-file `data/lore/*.json` ingestion *(Dec 21)*
-- [cli.py](../src/wof_assistant/cli.py) — Interactive terminal application with aligned profile table, `/switch`, `/new`, `/edit`, `/delete`, `/profile`, `/mode`, and `/quit` *(Dec 21, RAG & profile CRUD added Dec 22)*
-- [providers.py](../src/wof_assistant/providers.py) — `EmbeddingProvider` & `LLMClient` protocols + Gemini, Ollama, and offline deterministic hash implementations *(Dec 22)*
-- [vectors.py](../src/wof_assistant/vectors.py) — L2 unit normalization, dot-product cosine similarity, `float32` blob packing, incremental SHA-256 `sync_embeddings()`, SQL-prefiltered vector search, and semantic spoiler peeking *(Dec 22)*
-- [hybrid_search.py](../src/wof_assistant/hybrid_search.py) — Entity-anchored Reciprocal Rank Fusion (`reciprocal_rank_fusion()`, `hybrid_search_lore()`) *(Dec 22)*
-- [rag.py](../src/wof_assistant/rag.py) — Context-only prompt builder, zero-LLM-call short-circuit, `503` graceful degradation fallback, inline citations, and `ask_lore_assistant()` *(Dec 22)*
-- [sync.py](../src/wof_assistant/sync.py) — Cross-platform multi-PC Git sync CLI (`status`, `push`, `pull`) with staged-secret safety guard *(Dec 26)*
-- [api/schemas.py](../src/wof_assistant/api/schemas.py) — Pydantic v2 REST & SSE request/response contracts *(Dec 27)*
-- [api/app.py](../src/wof_assistant/api/app.py) — FastAPI application factory, dependency state, and `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes *(Dec 27)*
-- [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`) *(Dec 27)*
+- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.1.0`)
+- [config.py](../src/wof_assistant/config.py) — Immutable `Settings` dataclass & `LLMProvider` enum
+- [logging_setup.py](../src/wof_assistant/logging_setup.py) — Structured stdout logging configuration
+- [models.py](../src/wof_assistant/models.py) — Domain models (`Book`, `UserProfile`, `LoreEntry`, `LoreHit`, `SpoilerWarning`, `SearchResult`, `Citation`, `RAGResponse`, `Conversation`, `ChatMessage`) and domain errors (`SpoilerPolicyError`, `PresetProfileError`, `ConversationOwnershipError`, `ConfigurationError`, `LLMServiceError`)
+- [catalog.py](../src/wof_assistant/catalog.py) — `BookCatalog` loader, Graphic Novel ↔ Prose equivalence, 8 named presets, and `summarize_unlocked_books()`
+- [db.py](../src/wof_assistant/db.py) — SQLite connection factory (`check_same_thread` configurable), relational schema (`books`, `users`, `user_unlocked_books`, `lore_entries`, `lore_embeddings`, `conversations`, `messages`), FTS5 triggers, and forward migrations
+- [repository.py](../src/wof_assistant/repository.py) — CRUD operations for books, progression-ordered reader profiles (with `PresetProfileError` delete protection), lore entries, conversations, and persisted chat messages
+- [search.py](../src/wof_assistant/search.py) — Natural-language FTS5 query sanitizer, `extract_entity_anchors()`, BM25 spoiler-filtered search, entity-anchored metadata-only locked-book peeking, and one-time override logic
+- [ingest.py](../src/wof_assistant/ingest.py) — Database bootstrap and multi-file `data/lore/*.json` ingestion
+- [cli.py](../src/wof_assistant/cli.py) — Interactive terminal application with aligned profile table, `/switch`, `/new`, `/edit`, `/delete`, `/profile`, `/mode`, and `/quit`
+- [providers.py](../src/wof_assistant/providers.py) — `EmbeddingProvider` & `LLMClient` protocols + Gemini, Ollama (`generate` & `generate_stream`), and offline deterministic hash implementations
+- [vectors.py](../src/wof_assistant/vectors.py) — L2 unit normalization, dot-product cosine similarity, `float32` blob packing, incremental SHA-256 `sync_embeddings()`, SQL-prefiltered vector search, and semantic spoiler peeking
+- [hybrid_search.py](../src/wof_assistant/hybrid_search.py) — Entity-anchored Reciprocal Rank Fusion (`reciprocal_rank_fusion()`, `hybrid_search_lore()`)
+- [rag.py](../src/wof_assistant/rag.py) — Context-only prompt builder, `filter_safe_conversation_history()`, zero-LLM-call short-circuit, `503` graceful degradation fallback, `ask_lore_assistant()`, and `stream_lore_assistant()`
+- [sync.py](../src/wof_assistant/sync.py) — Cross-platform multi-PC Git sync CLI (`status`, `push`, `pull`) with staged-secret safety guard
+- [api/__init__.py](../src/wof_assistant/api/__init__.py) — FastAPI subpackage export (`create_app`)
+- [api/schemas.py](../src/wof_assistant/api/schemas.py) — Pydantic v2 REST & SSE request/response contracts
+- [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
+- [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
 
 ### Automated Test Suite (`tests/` — 48 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
-- [test_catalog.py](../tests/test_catalog.py) — 5 tests *(4 Dec 21 + 1 Dec 22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
-- [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(9 Dec 21 + 3 Dec 22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
+- [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
+- [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
 - [test_vectors_and_hybrid.py](../tests/test_vectors_and_hybrid.py) — 6 tests *(Dec 22)*: vector linear algebra & `float32` packing, incremental SHA-256 embedding sync, conceptual retrieval without keyword overlap, semantic spoiler peek + override, `STRICT` mode in hybrid search, RRF multi-ranker boost
 - [test_rag.py](../tests/test_rag.py) — 5 tests *(Dec 22)*: verified zero locked text inside LLM prompt, zero-LLM-call short-circuit on locked topics, one-time `[SPOILER]` override preserving profile, `503` graceful degradation fallback, Gemini/Ollama provider factory validation
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
-- [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
+- [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–28)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
 
 ---
 
 ## 4. Quick Commands & Environment Notes
 
 ```powershell
-# Activate the virtual environment (after setting RemoteSigned once for CurrentUser)
+cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (36 tests)
+# Run the full offline test suite (48 tests, 0 warnings)
 pytest -v
 
-# Launch the interactive Hybrid RAG & Spoiler Shield CLI
+# Start the FastAPI server locally (or use --host 0.0.0.0 for LAN/mobile Wi-Fi testing)
+python -m wof_assistant.api.main --reload
+# Open Swagger UI: http://127.0.0.1:8000/docs
+
+# Launch the interactive terminal CLI
 python -m wof_assistant.cli
 
-# Inspect the live SQLite database schema and tables directly
-python -m sqlite3 data/wof_lore.db
-# Inside sqlite3 prompt: SELECT name FROM sqlite_master WHERE type = 'table';
+# Sync across computers via GitHub
+python -m wof_assistant.sync status
+python -m wof_assistant.sync push -m "checkpoint"
+python -m wof_assistant.sync pull
 ```
-
-> [!NOTE]
-> - **Gemini Setup:** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (uses `gemini-3.5-flash-lite` + `gemini-embedding-001` by default). Without a key, the CLI automatically runs in offline Retrieval Inspection Mode.
-> - **Git Workflow:** Following [AGENTS.md](../AGENTS.md), milestones are pushed to GitHub after a phase passes automated tests (Checkpoint 1) and again upon phase completion after hands-on bench testing (Checkpoint 2).

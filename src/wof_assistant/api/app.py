@@ -614,6 +614,27 @@ def _resolve_requested_books(
     add_ids: list[str],
     remove_ids: list[str],
 ) -> set[str]:
+    # 1. Validate every raw caller-supplied book_id BEFORE set arithmetic so typos
+    # in `remove_ids` (or cancelled-out add+remove pairs) never slip past silently.
+    for group in (explicit_ids or [], add_ids, remove_ids):
+        for bid in group:
+            if bid not in catalog:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail=f"Unknown book_id: {bid!r}",
+                )
+
+    overlap = sorted(set(add_ids) & set(remove_ids))
+    if overlap:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "Conflicting book_id(s) present in both add_book_ids and "
+                f"remove_book_ids: {overlap}"
+            ),
+        )
+
+    # 2. Resolve base book set, then apply validated additions and removals.
     if preset_key is not None:
         try:
             selected = set(catalog.preset_book_ids(preset_key))
@@ -629,13 +650,6 @@ def _resolve_requested_books(
 
     selected.update(add_ids)
     selected.difference_update(remove_ids)
-
-    for bid in selected:
-        if bid not in catalog:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"Unknown book_id: {bid!r}",
-            )
     return selected
 
 
