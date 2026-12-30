@@ -1,0 +1,1590 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+5 0 obj
+<< /Length 10631 >>
+stream
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.80 Tf 28.00 754.00 Td (Visual UI Preview: Dark Obsidian Layout, Combined #2 + #3 Hold-to-Unseal Curtain & Theme Tokens) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.80 Tf 535.00 762.00 Td (Page 1 / 3) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.50 Tf 28.00 720.00 Td (1. Full Web Application Layout Preview \(Default Dark Mode: NightWing Obsidian\)) Tj ET
+Q
+q
+0.320 0.370 0.460 rg
+BT /F1 8.50 Tf 28.00 706.00 Td (Served at http://127.0.0.1:8000/ \(Desktop & Mobile Wi-Fi\) with zero external build dependencies.) Tj ET
+Q
+q
+1.40 w
+0.060 0.070 0.100 rg
+0.240 0.290 0.400 RG
+28.00 326.00 556.00 368.00 re B
+Q
+q
+0.80 w
+0.110 0.130 0.190 rg
+0.200 0.240 0.340 RG
+28.00 672.00 556.00 22.00 re B
+Q
+q
+1.00 w
+0.900 0.430 0.320 rg
+38.00 680.00 7.00 7.00 re f
+Q
+q
+1.00 w
+0.950 0.720 0.250 rg
+50.00 680.00 7.00 7.00 re f
+Q
+q
+1.00 w
+0.320 0.720 0.530 rg
+62.00 680.00 7.00 7.00 re f
+Q
+q
+0.60 w
+0.070 0.080 0.120 rg
+0.220 0.270 0.380 RG
+88.00 676.00 240.00 14.00 re B
+Q
+q
+0.680 0.740 0.860 rg
+BT /F3 7.20 Tf 96.00 680.00 Td (http://127.0.0.1:8000/   \(or LAN IP on mobile\)) Tj ET
+Q
+q
+0.80 w
+0.090 0.110 0.150 rg
+0.200 0.240 0.340 RG
+28.00 326.00 162.00 346.00 re B
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 9.20 Tf 38.00 654.00 Td (WINGS OF FIRE) Tj ET
+Q
+q
+0.620 0.670 0.780 rg
+BT /F1 7.00 Tf 38.00 643.00 Td (Spoiler-Safe Lore Assistant) Tj ET
+Q
+q
+0.80 w
+0.120 0.150 0.210 rg
+0.220 0.270 0.380 RG
+36.00 548.00 146.00 86.00 re B
+Q
+q
+0.620 0.670 0.780 rg
+BT /F2 6.50 Tf 42.00 622.00 Td (READER PROFILE) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F3 5.80 Tf 120.00 622.00 Td (PRESET | LOCKED) Tj ET
+Q
+q
+0.70 w
+0.160 0.190 0.270 rg
+0.280 0.340 0.480 RG
+42.00 599.00 134.00 17.00 re B
+Q
+q
+0.940 0.950 0.980 rg
+BT /F2 6.80 Tf 46.00 605.00 Td ([preset] Book 1 Reader \(1\)) Tj ET
+Q
+q
+0.640 0.690 0.800 rg
+BT /F1 6.50 Tf 42.00 588.00 Td (Finished Book 1 only; warns) Tj ET
+Q
+q
+0.640 0.690 0.800 rg
+BT /F1 6.50 Tf 42.00 579.00 Td (before spoiling later books.) Tj ET
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.280 0.340 0.480 RG
+42.00 555.00 56.00 16.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F2 6.60 Tf 53.00 560.00 Td (+ New) Tj ET
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.280 0.340 0.480 RG
+102.00 555.00 74.00 16.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F2 6.60 Tf 110.00 560.00 Td (Clone Preset) Tj ET
+Q
+q
+0.620 0.670 0.780 rg
+BT /F2 6.60 Tf 38.00 532.00 Td (PRIVATE THREADS) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+126.00 527.00 56.00 14.00 re f
+Q
+q
+0.080 0.070 0.040 rg
+BT /F2 6.40 Tf 131.00 531.00 Td (+ New Chat) Tj ET
+Q
+q
+1.00 w
+0.160 0.190 0.270 rg
+0.880 0.620 0.240 RG
+36.00 500.00 146.00 22.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F2 7.00 Tf 42.00 508.00 Td (Tell me about Sunny) Tj ET
+Q
+q
+0.70 w
+0.110 0.130 0.190 rg
+0.220 0.270 0.380 RG
+36.00 473.00 146.00 22.00 re B
+Q
+q
+0.740 0.790 0.880 rg
+BT /F1 6.80 Tf 42.00 481.00 Td (Clay, Peril & Queen Scarlet) Tj ET
+Q
+q
+0.80 w
+0.120 0.150 0.210 rg
+0.200 0.240 0.340 RG
+190.00 644.00 394.00 28.00 re B
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.260 0.320 0.450 RG
+200.00 650.00 148.00 16.00 re B
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.50 Tf 206.00 655.00 Td (1 / 34 Books \(Eff: 2\) | Warn & Confirm) Tj ET
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.260 0.320 0.450 RG
+354.00 650.00 110.00 16.00 re B
+Q
+q
+1.00 w
+0.320 0.720 0.530 rg
+360.00 656.00 5.00 5.00 re f
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.40 Tf 369.00 655.00 Td (Gemini 3.5 | Hybrid RRF) Tj ET
+Q
+q
+0.70 w
+0.160 0.190 0.270 rg
+0.880 0.620 0.240 RG
+472.00 650.00 102.00 16.00 re B
+Q
+q
+0.940 0.750 0.380 rg
+BT /F2 6.40 Tf 478.00 655.00 Td (Theme: Dark \(Obsidian\)) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+405.00 610.00 165.00 24.00 re f
+Q
+q
+0.080 0.060 0.030 rg
+BT /F2 8.00 Tf 416.00 619.00 Td (Tell me about Sunny) Tj ET
+Q
+q
+0.90 w
+0.120 0.150 0.210 rg
+0.240 0.290 0.420 RG
+202.00 378.00 370.00 224.00 re B
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 7.80 Tf 212.00 587.00 Td (Lore Scholar) Tj ET
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.260 0.320 0.450 RG
+412.00 583.00 150.00 14.00 re B
+Q
+q
+0.750 0.800 0.900 rg
+BT /F3 6.40 Tf 418.00 587.00 Td ([The Dragonet Prophecy, Ch. 1-5]) Tj ET
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 7.40 Tf 212.00 571.00 Td (In Book 1, Sunny is raised under the mountain alongside Clay, Tsunami, Glory, and Starflight.) Tj ET
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 7.40 Tf 212.00 560.00 Td (Unlike typical SandWings, she has golden scales, green eyes, and lacks a venomous tail barb--) Tj ET
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 7.40 Tf 212.00 549.00 Td (leaving her true parentage unknown as of Book 1.) Tj ET
+Q
+q
+1.00 w
+0.160 0.150 0.140 rg
+0.880 0.620 0.240 RG
+212.00 390.00 350.00 148.00 re B
+Q
+q
+0.50 w
+0.130 0.140 0.180 rg
+0.240 0.270 0.350 RG
+220.00 504.00 334.00 26.00 re B
+Q
+q
+0.560 0.600 0.700 rg
+BT /F2 6.40 Tf 226.00 519.00 Td (FROSTED CURTAIN PREVIEW \(BLURRED IN CSS: filter: blur\(5px\)\)) Tj ET
+Q
+q
+0.450 0.490 0.580 rg
+BT /F1 6.30 Tf 226.00 509.00 Td (Shielded canon passages \(2 matches\) exist in Book 5: The Brightest Night & Legends: Darkstalker...) Tj ET
+Q
+q
+0.960 0.660 0.380 rg
+BT /F2 7.10 Tf 220.00 490.00 Td (Spoiler Shield Curtain -- Toggle which locked books to reveal for THIS question only:) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+220.00 464.00 150.00 18.00 re f
+Q
+q
+0.080 0.060 0.030 rg
+BT /F2 6.90 Tf 226.00 470.00 Td ([x] Book 5: The Brightest Night) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+376.00 464.00 132.00 18.00 re f
+Q
+q
+0.080 0.060 0.030 rg
+BT /F2 6.90 Tf 382.00 470.00 Td ([x] Legends: Darkstalker) Tj ET
+Q
+q
+1.10 w
+0.110 0.130 0.190 rg
+0.880 0.620 0.240 RG
+220.00 430.00 334.00 26.00 re B
+Q
+q
+1.00 w
+0.420 0.330 0.160 rg
+221.00 431.00 146.96 24.00 re f
+Q
+q
+0.960 0.970 0.990 rg
+BT /F2 7.30 Tf 262.00 440.00 Td (Press & Hold 1.1s to Unseal Curtain \(2 books | Releasing early cancels!\)) Tj ET
+Q
+q
+0.740 0.780 0.860 rg
+BT /F1 6.70 Tf 220.00 415.00 Td (Why #2 + #3 works: Impossible to fat-finger while scrolling on a phone, lets you uncheck) Tj ET
+Q
+q
+0.740 0.780 0.860 rg
+BT /F1 6.70 Tf 220.00 404.00 Td (later books you don't want spoiled, and adds a 1-click 'Re-Blur Curtain' button after unsealing.) Tj ET
+Q
+q
+0.80 w
+0.120 0.150 0.210 rg
+0.200 0.240 0.340 RG
+190.00 326.00 394.00 36.00 re B
+Q
+q
+0.70 w
+0.160 0.190 0.270 rg
+0.260 0.320 0.450 RG
+200.00 333.00 308.00 22.00 re B
+Q
+q
+0.600 0.650 0.760 rg
+BT /F1 7.10 Tf 206.00 341.00 Td (Ask a Wings of Fire lore question \(Enter to send\)...) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+514.00 333.00 60.00 22.00 re f
+Q
+q
+0.080 0.060 0.030 rg
+BT /F2 7.30 Tf 526.00 341.00 Td (Ask Lore) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.50 Tf 28.00 304.00 Td (2. Post-Unseal Re-Blur State & Extensible Multi-Theme Token Palettes) Tj ET
+Q
+q
+1.10 w
+0.120 0.150 0.210 rg
+0.880 0.620 0.240 RG
+28.00 162.00 270.00 130.00 re B
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 8.60 Tf 38.00 275.00 Td (After 1.1s Hold: Unsealed + Re-Blurrable) Tj ET
+Q
+q
+0.70 w
+0.180 0.220 0.310 rg
+0.350 0.420 0.560 RG
+210.00 269.00 80.00 16.00 re B
+Q
+q
+0.940 0.950 0.980 rg
+BT /F2 6.80 Tf 217.00 274.00 Td (Re-Blur Curtain) Tj ET
+Q
+q
+0.960 0.660 0.380 rg
+BT /F3 6.90 Tf 38.00 256.00 Td ([The Brightest Night, Ch. 10-28] [SPOILER]) Tj ET
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 7.40 Tf 38.00 244.00 Td (Sunny is a SandWing-NightWing hybrid: daughter of) Tj ET
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 7.40 Tf 38.00 233.00 Td (Queen Thorn and NightWing animus Stonemover.) Tj ET
+Q
+q
+0.680 0.750 0.860 rg
+BT /F1 7.10 Tf 38.00 214.00 Td (* Saved profile stays at Book 1 \(stateless override\).) Tj ET
+Q
+q
+0.680 0.750 0.860 rg
+BT /F1 7.10 Tf 38.00 202.00 Td (* Next turn excludes this spoiler from LLM history.) Tj ET
+Q
+q
+0.680 0.750 0.860 rg
+BT /F1 7.10 Tf 38.00 190.00 Td (* Re-Blur toggles CSS blur locally \(0 extra API calls\).) Tj ET
+Q
+q
+0.680 0.750 0.860 rg
+BT /F1 7.10 Tf 38.00 178.00 Td (* Reopening old threads starts past reveals blurred.) Tj ET
+Q
+q
+1.10 w
+0.980 0.960 0.930 rg
+0.750 0.680 0.560 RG
+314.00 162.00 270.00 130.00 re B
+Q
+q
+0.450 0.250 0.070 rg
+BT /F2 8.50 Tf 324.00 275.00 Td (Light Mode \(SandWing Parchment\) & Tribe Tokens) Tj ET
+Q
+q
+0.250 0.210 0.160 rg
+BT /F1 7.20 Tf 324.00 259.00 Td (Every color uses semantic CSS variables on <html data-theme>:) Tj ET
+Q
+q
+0.60 w
+0.080 0.100 0.150 rg
+0.450 0.450 0.450 RG
+324.00 234.00 16.00 14.00 re B
+Q
+q
+0.60 w
+0.880 0.620 0.240 rg
+0.450 0.450 0.450 RG
+342.00 234.00 10.00 14.00 re B
+Q
+q
+0.180 0.150 0.110 rg
+BT /F2 7.10 Tf 358.00 238.00 Td (dark \(Default\): NightWing Obsidian + Amber) Tj ET
+Q
+q
+0.60 w
+0.980 0.960 0.930 rg
+0.450 0.450 0.450 RG
+324.00 213.00 16.00 14.00 re B
+Q
+q
+0.60 w
+0.710 0.400 0.110 rg
+0.450 0.450 0.450 RG
+342.00 213.00 10.00 14.00 re B
+Q
+q
+0.180 0.150 0.110 rg
+BT /F2 7.10 Tf 358.00 217.00 Td (light: SandWing Parchment + Bronze) Tj ET
+Q
+q
+0.60 w
+0.040 0.150 0.230 rg
+0.450 0.450 0.450 RG
+324.00 192.00 16.00 14.00 re B
+Q
+q
+0.60 w
+0.180 0.770 0.710 rg
+0.450 0.450 0.450 RG
+342.00 192.00 10.00 14.00 re B
+Q
+q
+0.180 0.150 0.110 rg
+BT /F2 7.10 Tf 358.00 196.00 Td (seawing: Deep Sea + Bioluminescent Teal) Tj ET
+Q
+q
+0.60 w
+0.060 0.160 0.130 rg
+0.450 0.450 0.450 RG
+324.00 171.00 16.00 14.00 re B
+Q
+q
+0.60 w
+0.320 0.720 0.530 rg
+0.450 0.450 0.450 RG
+342.00 171.00 10.00 14.00 re B
+Q
+q
+0.180 0.150 0.110 rg
+BT /F2 7.10 Tf 358.00 175.00 Td (rainwing: Rainforest Canopy + Emerald) Tj ET
+Q
+q
+1.00 w
+0.950 0.970 1.000 rg
+0.300 0.420 0.620 RG
+28.00 38.00 556.00 108.00 re B
+Q
+q
+0.120 0.200 0.360 rg
+BT /F2 9.20 Tf 38.00 129.00 Td (3. Key Interactive Features Included in Phase 4) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 112.00 Td (1. Profile & Book-Picker Modal \(<dialog>\): Switch profiles, clone protected [preset] profiles into editable [custom] copies,) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 100.00 Td (   load any of the 8 presets, or toggle individual books/groups across all 34 Wings of Fire publications.) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 88.00 Td (2. Private Per-Profile Threads: Conversations are strictly isolated per profile \(403 cross-profile guard\) with dynamic) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 76.00 Td (   self-redaction if a profile later downgrades its unlocked books or switches to Strict Shield mode.) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 64.00 Td (3. Live SSE Token Streaming + Offline Resilience: Streams real-time tokens from POST /chat/stream via ReadableStream,) Tj ET
+Q
+q
+0.180 0.230 0.320 rg
+BT /F1 7.60 Tf 38.00 52.00 Td (   prompts for clarification on ambiguous pronouns, and degrades gracefully to local SQLite FTS5 if Wi-Fi drops.) Tj ET
+Q
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 11563 >>
+stream
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.80 Tf 28.00 754.00 Td (Diagram 1: End-to-End Full-Stack Request & Spoiler Shield Flowchart) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.80 Tf 535.00 762.00 Td (Page 2 / 3) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.50 Tf 28.00 720.00 Td (End-to-End Request Lifecycle: Browser -> FastAPI -> Hybrid Spoiler Engine -> SQLite WAL) Tj ET
+Q
+q
+0.320 0.370 0.460 rg
+BT /F1 8.40 Tf 28.00 706.00 Td (Follows the numbered arrows from user question submission through pre-filtered retrieval and Hold-to-Unseal.) Tj ET
+Q
+q
+1.10 w
+0.950 0.970 1.000 rg
+0.320 0.460 0.700 RG
+24.00 542.00 564.00 152.00 re B
+Q
+q
+0.150 0.270 0.480 rg
+BT /F2 8.20 Tf 32.00 680.00 Td (LAYER 1: BROWSER CLIENT \(HTML5 + CSS Theme Tokens + Vanilla JS ES Module\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.300 0.380 0.540 RG
+34.00 624.00 122.00 46.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 40.00 655.80 Td (1. Page Boot & Hydrate) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 40.00 645.40 Td (Restore theme & user_id;) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 40.00 635.00 Td (GET /health /books /users) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.300 0.380 0.540 RG
+174.00 624.00 126.00 46.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 180.00 655.80 Td (2. Submit Lore Question) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 180.00 645.40 Td (POST /chat/stream \(SSE\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 180.00 635.00 Td (via fetch + ReadableStream) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.300 0.380 0.540 RG
+318.00 624.00 124.00 46.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 324.00 655.80 Td (8. Render Live Stream) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 645.40 Td (Append event: delta tokens;) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 635.00 Td (show [Book, Ch.] citations) Tj ET
+Q
+q
+1.10 w
+1.000 0.970 0.900 rg
+0.820 0.540 0.160 RG
+460.00 624.00 118.00 46.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 466.00 655.80 Td (9. Spoiler Warning?) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 466.00 645.40 Td (None / Strict -> Done) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 466.00 635.00 Td (Present -> Show Curtain) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+156.00 647.00 m 174.00 647.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+174.00 647.00 m 169.61 644.21 l 169.61 649.79 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+442.00 647.00 m 460.00 647.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+460.00 647.00 m 455.61 644.21 l 455.61 649.79 l f
+Q
+q
+1.10 w
+1.000 0.970 0.900 rg
+0.820 0.540 0.160 RG
+184.00 554.00 180.00 52.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 190.00 588.80 Td (10. Frosted Curtain + Book Pills) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 190.00 578.40 Td (User toggles locked books \(1..N\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 190.00 568.00 Td (& holds Seal button >= 1.1 seconds) Tj ET
+Q
+q
+1.10 w
+0.930 0.990 0.950 rg
+0.220 0.580 0.380 RG
+384.00 554.00 194.00 52.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 390.00 588.80 Td (11. Unsealed + 1-Click Re-Blur) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 390.00 578.40 Td (Streams one-time override_book_ids;) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 390.00 568.00 Td (local CSS Re-Blur / Unblur anytime) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+519.00 624.00 m 519.00 614.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+519.00 614.00 m 516.21 618.39 l 521.79 618.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+519.00 614.00 m 274.00 614.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+274.00 614.00 m 274.00 606.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+274.00 606.00 m 271.21 610.39 l 276.79 610.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+364.00 580.00 m 384.00 580.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+384.00 580.00 m 379.61 577.21 l 379.61 582.79 l f
+Q
+q
+1.10 w
+0.970 0.960 1.000 rg
+0.450 0.360 0.680 RG
+24.00 420.00 564.00 108.00 re B
+Q
+q
+0.300 0.200 0.520 rg
+BT /F2 8.20 Tf 32.00 514.00 Td (LAYER 2: FASTAPI SECURITY & VALIDATION BOUNDARY \(api/app.py & api/schemas.py\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.450 0.360 0.680 RG
+44.00 434.00 245.00 68.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 50.00 482.00 Td (3. Upfront Request & Ownership Guards) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 50.00 471.60 Td (* Validate user_id, book_ids & non-blank question \(422\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 50.00 461.20 Td (* Enforce per-profile private thread ownership \(403 IDOR block\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 50.00 450.80 Td (* Block override_book_ids if profile is in STRICT mode \(403\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.450 0.360 0.680 RG
+318.00 434.00 252.00 68.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 324.00 482.00 Td (4. Multi-Turn History Spoiler Filter) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 471.60 Td (* filter_safe_conversation_history\(\) inspects prior turns) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 461.20 Td (* Excludes prior one-time spoiler overrides AND any turn) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 450.80 Td (  whose cited books were re-locked by a profile downgrade) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+174.00 632.00 m 166.00 632.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+166.00 632.00 m 166.00 502.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+166.00 502.00 m 163.21 506.39 l 168.79 506.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+289.00 468.00 m 318.00 468.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+318.00 468.00 m 313.61 465.21 l 313.61 470.79 l f
+Q
+q
+1.10 w
+0.950 0.990 0.970 rg
+0.220 0.550 0.420 RG
+24.00 156.00 564.00 250.00 re B
+Q
+q
+0.120 0.400 0.280 rg
+BT /F2 8.20 Tf 32.00 392.00 Td (LAYER 3: HYBRID SPOILER ENGINE & GROUNDED RAG ORCHESTRATOR \(rag.py, hybrid_search.py, search.py\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.220 0.550 0.420 RG
+40.00 318.00 248.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 46.00 363.00 Td (5A. Multi-Turn Pronoun Coreference Check) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 352.60 Td (* Explicit entity named? -> Use question directly) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 342.20 Td (* Pronoun \('her'/'him'\) + 1 safe antecedent -> Carry entity) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 331.80 Td (* Pronoun + 0 or 2+ antecedents -> Ask user to clarify!) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.220 0.550 0.420 RG
+314.00 318.00 258.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 320.00 363.00 Td (5B. Hard SQL Book Pre-Filter + GN Equivalence) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 352.60 Td (* Expand unlocked IDs \(Graphic Novel <-> Prose mapping\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 342.20 Td (* Filter WHERE book_id IN \(Allowed\) BEFORE scoring text) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 331.80 Td (* Locked lore text NEVER enters Python memory or prompts) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+444.00 434.00 m 444.00 413.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+444.00 413.00 m 301.00 413.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+301.00 413.00 m 301.00 364.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+301.00 364.00 m 288.00 364.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+288.00 364.00 m 292.39 366.79 l 292.39 361.21 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+288.00 340.00 m 314.00 340.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+314.00 340.00 m 309.61 337.21 l 309.61 342.79 l f
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.220 0.550 0.420 RG
+40.00 238.00 248.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 46.00 283.00 Td (6A. Hybrid Retrieval \(BM25 + Vector RRF, k=60\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 272.60 Td (* FTS5 Porter keyword rank + float32 dot-product cosine) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 262.20 Td (* Entity-anchor disambiguation \('hope' vs 'Hope', tribes\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 251.80 Td (* Wi-Fi / 503 outage? -> Offline local SQLite FTS5 fallback) Tj ET
+Q
+q
+1.10 w
+1.000 0.980 0.920 rg
+0.820 0.540 0.160 RG
+314.00 238.00 258.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 320.00 283.00 Td (6B. Metadata-Only Locked-Book Peek) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 272.60 Td (* Counts matches in locked books \(SELECT book_id, COUNT\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 262.20 Td (* Never reads locked passage text; strips royal prefixes) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 251.80 Td (* Builds SpoilerWarning listing exact locked book titles) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+380.00 318.00 m 380.00 309.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+380.00 309.00 m 164.00 309.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+164.00 309.00 m 164.00 300.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+164.00 300.00 m 161.21 304.39 l 166.79 304.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+443.00 318.00 m 443.00 300.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+443.00 300.00 m 440.21 304.39 l 445.79 304.39 l f
+Q
+q
+1.10 w
+1.000 0.950 0.940 rg
+0.780 0.320 0.280 RG
+40.00 168.00 248.00 54.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 46.00 203.80 Td (6C. Zero-Hit Pretraining Leak Short-Circuit) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 193.40 Td (* If 0 unlocked passages match \(e.g. Pantala in Book 1\):) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 183.00 Td (  SKIP Gemini LLM call completely \(0% pretraining leak!\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.220 0.550 0.420 RG
+314.00 168.00 258.00 54.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 320.00 203.80 Td (6D. Grounded Gemini 3.5 Flash-Lite Stream) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 193.40 Td (* Structural <lore_context> vs <reader_question> tags) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 320.00 183.00 Td (* Context-only rule + mandatory [Book, Chapter] citations) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+164.00 238.00 m 164.00 222.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+164.00 222.00 m 161.21 226.39 l 166.79 226.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+230.00 238.00 m 230.00 230.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+230.00 230.00 m 380.00 230.00 l S
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+380.00 230.00 m 380.00 222.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+380.00 222.00 m 377.21 226.39 l 382.79 226.39 l f
+Q
+q
+1.10 w
+0.980 0.960 0.930 rg
+0.580 0.440 0.240 RG
+24.00 44.00 564.00 98.00 re B
+Q
+q
+0.450 0.300 0.100 rg
+BT /F2 8.20 Tf 32.00 128.00 Td (LAYER 4: UNIFIED SQLITE WAL DATABASE \(data/wof_lore.db -- Concurrent CLI + Web Access\)) Tj ET
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.580 0.440 0.240 RG
+40.00 58.00 532.00 58.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 46.00 101.00 Td (7. Atomic Persistence & Deferred Conversation Creation) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 90.60 Td (* Tables: books | users | user_unlocked_books | lore_entries + lore_entries_fts | lore_embeddings | conversations | messages) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 80.20 Td (* Conversation row is created ONLY upon stream completion \(zero 0-message ghost conversations if client disconnects early\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 46.00 69.80 Td (* Emits final SSE 'event: complete' payload back to Layer 1 Browser Client \(Step 8 above\)) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+164.00 168.00 m 164.00 116.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+164.00 116.00 m 161.21 120.39 l 166.79 120.39 l f
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+443.00 168.00 m 443.00 116.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+443.00 116.00 m 440.21 120.39 l 445.79 120.39 l f
+Q
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 9539 >>
+stream
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.80 Tf 28.00 754.00 Td (Diagrams 2 & 3: Spoiler Curtain State Machine \(FSM\) & SSE Wire Sequence) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.80 Tf 535.00 762.00 Td (Page 3 / 3) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.30 Tf 28.00 720.00 Td (Diagram 2: Finite State Machine \(FSM\) -- Combined #2 + #3 Hold-to-Unseal Spoiler Curtain) Tj ET
+Q
+q
+0.320 0.370 0.460 rg
+BT /F1 8.30 Tf 28.00 706.00 Td (Models the exact client-side state transitions protecting readers from accidental touchscreen spoiler taps.) Tj ET
+Q
+q
+1.10 w
+0.990 0.980 0.950 rg
+0.780 0.560 0.220 RG
+24.00 464.00 564.00 232.00 re B
+Q
+q
+1.10 w
+1.000 1.000 1.000 rg
+0.780 0.560 0.220 RG
+38.00 612.00 152.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 44.00 657.00 Td (STATE 1: FrostedLocked) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 646.60 Td (* Default when spoiler_warning) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 636.20 Td (  exists & mode != strict) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 625.80 Td (* Toggle locked-book chips \(1..N\)) Tj ET
+Q
+q
+1.10 w
+1.000 0.960 0.860 rg
+0.850 0.520 0.120 RG
+230.00 612.00 152.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 236.00 657.00 Td (STATE 2: HoldingSeal) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 236.00 646.60 Td (* pointerdown starts 1100ms timer) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 236.00 636.20 Td (* Gold fill animates 0% -> 100%) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 236.00 625.80 Td (* Release < 1.1s -> Reset to 0%!) Tj ET
+Q
+q
+1.10 w
+0.940 0.970 1.000 rg
+0.280 0.460 0.720 RG
+422.00 612.00 152.00 62.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 428.00 657.00 Td (STATE 3: StreamingReveal) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 428.00 646.60 Td (* Hold reaches 1.1s threshold) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 428.00 636.20 Td (* POST /chat/stream with) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 428.00 625.80 Td (  selected override_book_ids) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+190.00 654.00 m 230.00 654.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+230.00 654.00 m 225.61 651.21 l 225.61 656.79 l f
+Q
+q
+0.350 0.350 0.350 rg
+BT /F2 6.80 Tf 194.00 659.00 Td (hold) Tj ET
+Q
+q
+1.20 w
+0.780 0.320 0.250 RG
+230.00 628.00 m 190.00 628.00 l S
+Q
+q
+0.780 0.320 0.250 rg
+190.00 628.00 m 194.39 630.79 l 194.39 625.21 l f
+Q
+q
+0.780 0.320 0.250 rg
+BT /F2 6.50 Tf 196.00 618.00 Td (< 1.1s) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+382.00 643.00 m 422.00 643.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+422.00 643.00 m 417.61 640.21 l 417.61 645.79 l f
+Q
+q
+0.220 0.480 0.300 rg
+BT /F2 6.80 Tf 386.00 649.00 Td (>=1.1s) Tj ET
+Q
+q
+1.10 w
+0.930 0.990 0.950 rg
+0.220 0.580 0.380 RG
+318.00 484.00 256.00 74.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 324.00 535.00 Td (STATE 4: UnblurredSpoiler \(Readable\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 524.60 Td (* Shows revealed [SPOILER] lore + citations) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 514.20 Td (* Saved UserProfile in SQLite is UNCHANGED) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 324.00 503.80 Td (* Excluded from Turn N+1 safe LLM prompt history) Tj ET
+Q
+q
+1.10 w
+0.950 0.960 0.980 rg
+0.380 0.440 0.560 RG
+38.00 484.00 232.00 74.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 8.20 Tf 44.00 535.00 Td (STATE 5: ReBlurredCurtain \(Privacy\)) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 524.60 Td (* CSS filter: blur\(7px\) hides text locally) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 514.20 Td (* Zero network calls to blur or unblur) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 7.80 Tf 44.00 503.80 Td (* Past reveals start here on thread reload!) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+498.00 612.00 m 498.00 558.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+498.00 558.00 m 495.21 562.39 l 500.79 562.39 l f
+Q
+q
+0.280 0.460 0.720 rg
+BT /F1 6.80 Tf 504.00 582.00 Td (SSE complete) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+318.00 534.00 m 270.00 534.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+270.00 534.00 m 274.39 536.79 l 274.39 531.21 l f
+Q
+q
+0.300 0.350 0.450 rg
+BT /F2 6.80 Tf 274.00 540.00 Td (Re-Blur) Tj ET
+Q
+q
+1.20 w
+0.280 0.350 0.480 RG
+270.00 506.00 m 318.00 506.00 l S
+Q
+q
+0.280 0.350 0.480 rg
+318.00 506.00 m 313.61 503.21 l 313.61 508.79 l f
+Q
+q
+0.220 0.500 0.340 rg
+BT /F2 6.80 Tf 274.00 495.00 Td (Unblur) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.30 Tf 28.00 440.00 Td (Diagram 3: Wire-Level HTTP & Server-Sent Events \(SSE\) Sequence Protocol) Tj ET
+Q
+q
+1.10 w
+0.960 0.980 1.000 rg
+0.320 0.440 0.640 RG
+24.00 44.00 564.00 384.00 re B
+Q
+q
+1.10 w
+0.120 0.160 0.240 rg
+0.120 0.160 0.240 RG
+34.00 390.00 108.00 26.00 re B
+Q
+q
+0.950 0.720 0.300 rg
+BT /F2 7.80 Tf 40.00 401.60 Td (Browser Web UI \(/\)) Tj ET
+Q
+q
+0.90 w
+[3 3] 0 d
+0.620 0.680 0.780 RG
+88.00 390.00 m 88.00 58.00 l S
+Q
+q
+1.10 w
+0.120 0.160 0.240 rg
+0.120 0.160 0.240 RG
+178.00 390.00 108.00 26.00 re B
+Q
+q
+0.950 0.720 0.300 rg
+BT /F2 7.80 Tf 184.00 401.60 Td (FastAPI \(wof-api\)) Tj ET
+Q
+q
+0.90 w
+[3 3] 0 d
+0.620 0.680 0.780 RG
+232.00 390.00 m 232.00 58.00 l S
+Q
+q
+1.10 w
+0.120 0.160 0.240 rg
+0.120 0.160 0.240 RG
+322.00 390.00 108.00 26.00 re B
+Q
+q
+0.950 0.720 0.300 rg
+BT /F2 7.80 Tf 328.00 401.60 Td (SQLite \(WAL DB\)) Tj ET
+Q
+q
+0.90 w
+[3 3] 0 d
+0.620 0.680 0.780 RG
+376.00 390.00 m 376.00 58.00 l S
+Q
+q
+1.10 w
+0.120 0.160 0.240 rg
+0.120 0.160 0.240 RG
+460.00 390.00 108.00 26.00 re B
+Q
+q
+0.950 0.720 0.300 rg
+BT /F2 7.80 Tf 466.00 401.60 Td (Gemini 3.5 Flash-Lite) Tj ET
+Q
+q
+0.90 w
+[3 3] 0 d
+0.620 0.680 0.780 RG
+514.00 390.00 m 514.00 58.00 l S
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+88.00 370.00 m 232.00 370.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+232.00 370.00 m 227.61 367.21 l 227.61 372.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 374.00 Td (1. GET /health, /books, /presets, /users, /conversations?user_id=...) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 348.00 m 376.00 348.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+376.00 348.00 m 371.61 345.21 l 371.61 350.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 352.00 Td (2. Read catalog, reader profiles & private user threads) Tj ET
+Q
+q
+1.15 w
+0.180 0.500 0.340 RG
+232.00 326.00 m 88.00 326.00 l S
+Q
+q
+0.180 0.500 0.340 rg
+88.00 326.00 m 92.39 328.79 l 92.39 323.21 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 330.00 Td (3. 200 OK JSON \(hydrate profile selector, theme & sidebar\)) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+88.00 298.00 m 232.00 298.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+232.00 298.00 m 227.61 295.21 l 227.61 300.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 302.00 Td (4. POST /chat/stream {user_id: 'reader_book1', question: 'Tell me about Sunny'}) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 276.00 m 376.00 276.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+376.00 276.00 m 371.61 273.21 l 371.61 278.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 280.00 Td (5. SQL pre-filtered Hybrid RRF \(main_01/gn_01\) + Metadata-only locked peek) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 254.00 m 514.00 254.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+514.00 254.00 m 509.61 251.21 l 509.61 256.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 258.00 Td (6. generate_content_stream \(<lore_context> contains Book 1 ONLY\)) Tj ET
+Q
+q
+1.15 w
+0.180 0.500 0.340 RG
+514.00 232.00 m 232.00 232.00 l S
+Q
+q
+0.180 0.500 0.340 rg
+232.00 232.00 m 236.39 234.79 l 236.39 229.21 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 236.00 Td (7. Stream grounded token chunks ->) Tj ET
+Q
+q
+1.15 w
+0.180 0.500 0.340 RG
+232.00 212.00 m 88.00 212.00 l S
+Q
+q
+0.180 0.500 0.340 rg
+88.00 212.00 m 92.39 214.79 l 92.39 209.21 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 216.00 Td (8. SSE 'event: delta' {"text": "..."} \(live typing in bubble\)) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 190.00 m 376.00 190.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+376.00 190.00 m 371.61 187.21 l 371.61 192.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 194.00 Td (9. Create conversation & persist user + safe assistant messages) Tj ET
+Q
+q
+1.15 w
+0.180 0.500 0.340 RG
+232.00 168.00 m 88.00 168.00 l S
+Q
+q
+0.180 0.500 0.340 rg
+88.00 168.00 m 92.39 170.79 l 92.39 165.21 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 172.00 Td (10. SSE 'event: complete' {citations, spoiler_warning: [main_05]}) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+88.00 136.00 m 232.00 136.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+232.00 136.00 m 227.61 133.21 l 227.61 138.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 140.00 Td (11. [User holds Seal 1.1s] POST /chat/stream {..., override_book_ids: ['main_05']}) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 114.00 m 376.00 114.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+376.00 114.00 m 371.61 111.21 l 371.61 116.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 118.00 Td (12. Retrieve Book 1 + Book 5 [SPOILER] \(UserProfile row stays Book 1!\)) Tj ET
+Q
+q
+1.15 w
+0.180 0.360 0.620 RG
+232.00 92.00 m 514.00 92.00 l S
+Q
+q
+0.180 0.360 0.620 rg
+514.00 92.00 m 509.61 89.21 l 509.61 94.79 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 240.00 96.00 Td (13. Stream one-time spoiler explanation with [SPOILER] source tags) Tj ET
+Q
+q
+1.15 w
+0.180 0.500 0.340 RG
+232.00 70.00 m 88.00 70.00 l S
+Q
+q
+0.180 0.500 0.340 rg
+88.00 70.00 m 92.39 72.79 l 92.39 67.21 l f
+Q
+q
+0.140 0.180 0.260 rg
+BT /F1 7.10 Tf 96.00 74.00 Td (14. SSE deltas + complete -> Unblur Curtain & enable 'Re-Blur Curtain') Tj ET
+Q
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000309 00000 n 
+0000000379 00000 n 
+0000011063 00000 n 
+0000011209 00000 n 
+0000022825 00000 n 
+0000022971 00000 n 
+0000032562 00000 n 
+0000032709 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+32759
+%%EOF
