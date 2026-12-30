@@ -10,9 +10,9 @@
 | **Phase 0** | Python `src/` package, `.venv`, typed config, logging, Git/GitHub | **Complete** | `4` smoke tests passing |
 | **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `15` catalog & spoiler tests passing |
 | **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing |
-| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `8` end-to-end API tests passing (`48` total) |
-| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Spoiler Warning cards) | **Up Next** | End-to-end browser workflow |
-| **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books) & red-teaming | **Planned** | Automated recall, faithfulness & 0% leak scorecard |
+| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `24` API & red-team tests passing |
+| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `4` web UI & XSS tests passing (`68` total) |
+| **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books) & red-teaming | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
 | **Phase 6** | React + TypeScript UI (v2), PWA / React Native mobile & cloud deploy | **Planned** | Cross-platform web & mobile client |
 
 ---
@@ -25,13 +25,13 @@ All domain rules, custom reading profiles, and spoiler boundaries live inside on
 flowchart LR
     subgraph Clients["Thin Clients"]
         CLI["Interactive CLI (Live Now)"]
-        WebV1["Minimal Web UI v1 (Phase 4)"]
+        WebV1["Minimal Web UI v1 (Live Now at /)"]
         WebV2["React + TypeScript UI v2 (Phase 6)"]
         Mobile["Mobile App: PWA / React Native (Phase 6)"]
     end
 
-    subgraph API["FastAPI Service Layer (Phase 3)"]
-        Routes["REST + SSE Endpoints (/books, /presets, /users, /chat)"]
+    subgraph API["FastAPI Service Layer (Live Now)"]
+        Routes["REST + SSE Endpoints (/, /books, /presets, /users, /chat, /conversations)"]
     end
 
     subgraph Core["Core Python Engine (Built in Phases 1-2)"]
@@ -54,11 +54,11 @@ flowchart LR
 
     CLI --> Profiles
     CLI --> RAG
-    WebV1 -.-> Routes
+    WebV1 --> Routes
     WebV2 -.-> Routes
     Mobile -.-> Routes
-    Routes -.-> Profiles
-    Routes -.-> RAG
+    Routes --> Profiles
+    Routes --> RAG
 
     Profiles <--> Rel
     RAG --> Hybrid

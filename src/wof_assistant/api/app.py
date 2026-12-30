@@ -12,7 +12,8 @@ from dataclasses import dataclass
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from wof_assistant import __version__
 from wof_assistant.api.schemas import (
@@ -78,6 +79,7 @@ from wof_assistant.repository import (
     update_user_progress,
 )
 from wof_assistant.vectors import sync_embeddings
+from wof_assistant.web import INDEX_HTML_PATH, STATIC_DIR
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
@@ -198,6 +200,13 @@ def create_app(
         allow_headers=["*"],
     )
 
+    if STATIC_DIR.is_dir():
+        app.mount(
+            "/static",
+            StaticFiles(directory=str(STATIC_DIR)),
+            name="static",
+        )
+
     _register_routes(app)
     return app
 
@@ -207,6 +216,19 @@ def _ctx(request: Request) -> AppContext:
 
 
 def _register_routes(app: FastAPI) -> None:
+    @app.get("/", include_in_schema=False)
+    def get_web_ui() -> FileResponse:
+        if not INDEX_HTML_PATH.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Web UI assets not found.",
+            )
+        return FileResponse(
+            INDEX_HTML_PATH,
+            media_type="text/html; charset=utf-8",
+            headers={"Cache-Control": "no-cache"},
+        )
+
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     def get_health(request: Request) -> HealthResponse:
         ctx = _ctx(request)

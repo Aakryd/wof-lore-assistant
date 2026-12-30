@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wings of Fire Lore Assistant</title>
+  <script>
+    // Apply saved theme before first paint (Dark mode default, extensible token keys).
+    (function () {
+      try {
+        var saved = localStorage.getItem("wof_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", saved);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- LEFT SIDEBAR: Reader Profiles & Per-Profile Private Threads -->
+    <aside id="sidebar" class="sidebar" aria-label="Reader profiles and conversations">
+      <div class="sidebar-brand">
+        <div>
+          <div class="brand-title">WINGS OF FIRE</div>
+          <div class="brand-subtitle">Spoiler-Safe Lore Assistant</div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="icon-btn mobile-only" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <section class="profile-card" aria-label="Active reader profile">
+        <div class="section-header">
+          <span class="section-label">Reader Profile</span>
+          <span id="profileKindBadge" class="badge">PRESET</span>
+        </div>
+
+        <select id="profileSelect" class="control-select" aria-label="Choose reader profile"></select>
+
+        <p id="profileDescription" class="profile-desc"></p>
+
+        <div class="profile-actions">
+          <button id="newProfileBtn" type="button" class="btn btn-secondary btn-sm">
+            + New
+          </button>
+          <button id="editProfileBtn" type="button" class="btn btn-secondary btn-sm">
+            Customize
+          </button>
+          <button id="deleteProfileBtn" type="button" class="btn btn-danger btn-sm" hidden>
+            Delete
+          </button>
+        </div>
+      </section>
+
+      <section class="threads-panel" aria-label="Private conversations">
+        <div class="section-header">
+          <span class="section-label">Private Threads</span>
+          <button id="newChatBtn" type="button" class="btn btn-accent btn-sm">
+            + New Chat
+          </button>
+        </div>
+        <div id="conversationList" class="thread-list" role="list"></div>
+      </section>
+    </aside>
+
+    <!-- MAIN CHAT WORKSPACE -->
+    <main class="chat-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" type="button" class="btn btn-secondary btn-sm mobile-only" aria-label="Open profiles and threads">
+            ☰ Profiles
+          </button>
+          <span id="horizonBadge" class="status-pill">Loading books...</span>
+          <span id="healthBadge" class="status-pill">
+            <span id="healthDot" class="status-dot"></span>
+            <span id="healthText">Connecting...</span>
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <label class="theme-picker">
+            <span class="theme-label">Theme</span>
+            <select id="themeSelect" class="control-select control-select-sm" aria-label="Color theme">
+              <option value="dark">Dark (Obsidian)</option>
+              <option value="light">Light (Parchment)</option>
+              <option value="seawing">SeaWing (Deep Sea)</option>
+              <option value="rainwing">RainWing (Canopy)</option>
+            </select>
+          </label>
+          <a href="/docs" target="_blank" rel="noopener" class="docs-link" title="Open FastAPI Swagger documentation">
+            API ↗
+          </a>
+        </div>
+      </header>
+
+      <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+      <section id="chatStream" class="chat-stream" aria-live="polite"></section>
+
+      <footer class="composer-bar">
+        <form id="chatForm" class="composer-form">
+          <textarea
+            id="questionInput"
+            class="composer-input"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask a Wings of Fire lore question (Enter to send, Shift+Enter for newline)..."
+            aria-label="Ask a Wings of Fire lore question"
+            required
+          ></textarea>
+          <button id="sendBtn" type="submit" class="btn btn-accent send-btn">
+            Ask Lore
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- NATIVE <dialog>: CREATE / EDIT / CLONE CUSTOM READER PROFILE -->
+  <dialog id="profileDialog" class="modal-dialog" aria-labelledby="profileDialogTitle">
+    <form id="profileDialogForm" class="modal-content" method="dialog">
+      <header class="modal-header">
+        <h2 id="profileDialogTitle" class="modal-title">Create Custom Reader Profile</h2>
+        <button id="closeProfileDialogBtn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </header>
+
+      <div class="modal-body">
+        <div id="profileDialogError" class="dialog-error" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Profile Display Name</span>
+            <input
+              id="profileNameInput"
+              type="text"
+              class="control-input"
+              maxlength="80"
+              placeholder="e.g., Dakota — Main Arcs 1-4"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Spoiler Shield Mode</span>
+            <select id="profileModeSelect" class="control-select">
+              <option value="warn_and_confirm">Warn &amp; Confirm (Frosted Spoiler Curtain + Hold-to-Unseal)</option>
+              <option value="strict">Strict Shield (Hide all locked-book hints &amp; disable reveals)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Brief Description <span class="muted">(optional — leave blank to auto-summarize)</span></span>
+          <input
+            id="profileDescInput"
+            type="text"
+            class="control-input"
+            maxlength="200"
+            placeholder="Auto-generated from your selected books when blank"
+          />
+        </label>
+
+        <div class="preset-toolbar">
+          <div class="preset-toolbar-controls">
+            <select id="presetQuickSelect" class="control-select control-select-sm" aria-label="Quick-fill from preset"></select>
+            <button id="applyPresetBtn" type="button" class="btn btn-secondary btn-sm">Load Preset</button>
+            <button id="clearBooksBtn" type="button" class="btn btn-secondary btn-sm">Clear All</button>
+          </div>
+          <span id="selectedBooksCounter" class="books-counter">0 / 34 selected</span>
+        </div>
+
+        <div id="bookGroupsContainer" class="book-groups"></div>
+      </div>
+
+      <footer class="modal-footer">
+        <button id="cancelProfileDialogBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="saveProfileBtn" type="submit" class="btn btn-accent">Save Profile</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- NATIVE <dialog>: CONFIRM DELETION -->
+  <dialog id="confirmDialog" class="modal-dialog modal-dialog-sm" aria-labelledby="confirmDialogTitle">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="confirmDialogTitle" class="modal-title">Confirm Delete</h2>
+      </header>
+      <div class="modal-body">
+        <p id="confirmDialogMessage" class="confirm-text"></p>
+      </div>
+      <footer class="modal-footer">
+        <button id="cancelConfirmBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="acceptConfirmBtn" type="button" class="btn btn-danger">Delete Permanently</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

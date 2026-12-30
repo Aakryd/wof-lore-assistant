@@ -3,18 +3,18 @@
 **Project Started:** December 21, 2026  
 **Last Updated:** December 30, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`64/64` Tests across Rounds 1–2 + Live Bench) — Ready for Phase 4 (Local Web Chat UI)
+**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete (`68/68` Tests Passing) — Ready for Hands-On Web UI Bench Testing & Phase 5 (Golden Eval Suite & 34-Book Corpus Scaling)
 
-| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Two-Round Red-Team Audit & Hardening) |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Web UI) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Round 1 + Round 2 Red-Team Audits (`22` Security/UX Fixes) |
-| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Same stack (offline + WAL + transport-resilient) |
-| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | Hardened CLI + isolated per-profile REST & SSE threads |
-| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Phrase-exact, singular/plural & common-word disambiguated tags |
-| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Immutable & self-healing `[preset]` profiles + strict ID/name/slug guards |
-| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + downgrade & pronoun coreference handling |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `64 / 64` passing (`2.56s`, 9 modules, `0` warnings) |
-| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`, `373fa79` + Round 2 hardening checkpoint |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Two-Round Red-Team (`23` Fixes) + **Phase 4** Web Chat UI |
+| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Zero-dependency HTML5 + CSS Tokens + ES Module JS |
+| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | **Web Chat App (`/`)** + Swagger (`/docs`) + CLI + `/sync-pc` + `/mistakes` |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Grouped interactive book-picker modal + phrase-exact entity tags |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Browser profile switcher, preset cloner & book editor |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + Frosted Hold-to-Unseal Spoiler Curtain |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `68 / 68` passing (`2.37s`, 10 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`..`1f66164` + Phase 4 Web UI checkpoint |
 
 ---
 
@@ -157,7 +157,13 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 
 #### 5. Live Bench Wi-Fi Disconnect Fix — CLI `inspect` Mode Offline FTS5 Fallback
 - Hands-on offline bench testing (`Wi-Fi` shut off with 23 Gemini vectors already cached in local `data/wof_lore.db`) revealed that while FastAPI `/chat` and CLI `rag` mode caught `LLMServiceError` (`ConnectError`) via `_retrieve_for_rag()`, CLI `inspect` mode ([cli.py](../src/wof_assistant/cli.py)) called `hybrid_search_lore()` directly—raising an uncaught `LLMServiceError` when `GeminiEmbeddingProvider.embed_query()` tried to embed the new user question in Google's cloud vector space.
-- Added `_cli_retrieve_lore()` in [cli.py](../src/wof_assistant/cli.py) wrapping both initial `inspect`-mode queries and uppercase-`'Y'` spoiler reveals with automatic offline fallback to 100% local SQLite FTS5 BM25 keyword search (`search_lore()`), locked in by `test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off` ([test_redteam.py](../tests/test_redteam.py)) (**64/64 passing tests, 0 warnings**).
+- Added `_cli_retrieve_lore()` in [cli.py](../src/wof_assistant/cli.py) wrapping both initial `inspect`-mode queries and uppercase-`'Y'` spoiler reveals with automatic offline fallback to 100% local SQLite FTS5 BM25 keyword search (`search_lore()`), locked in by `test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off` ([test_redteam.py](../tests/test_redteam.py)) (**64/64 passing tests, 0 warnings**, `0dfced2`), and added the interactive `/mistakes` write-lock controller skill ([SKILL.md](../.agents/skills/mistakes/SKILL.md), `1f66164`).
+
+#### 6. Phase 4 — Minimal Local Web Chat Application (`/` + Hold-to-Unseal Spoiler Curtain)
+- Built a zero-build-step, dependency-free **HTML5 + CSS Custom Property + Vanilla ES Module Web UI** served directly by FastAPI at `GET /` and `/static/*` ([web/__init__.py](../src/wof_assistant/web/__init__.py), [index.html](../src/wof_assistant/web/static/index.html), [styles.css](../src/wof_assistant/web/static/styles.css), [app.js](../src/wof_assistant/web/static/app.js), [app.py](../src/wof_assistant/api/app.py)):
+  - **Extensible Theme Token Engine:** Dark Mode (`dark` — NightWing Obsidian) default persisted in `localStorage` before first paint, plus Light Mode (`light` — SandWing Parchment) and two dragon-tribe palettes (`seawing`, `rainwing`) wired purely through `[data-theme="..."]` CSS variables.
+  - **Profile & Book-Picker `<dialog>` Modal + Private Threads Drawer:** Switch profiles, clone protected `[preset]` profiles into `[custom]` profiles, toggle individual books or full groups across all 34 publications, and manage isolated per-profile chat threads (with mobile slide-over drawer support on phones).
+  - **Live `ReadableStream` SSE Chat + Combined Hold-to-Unseal & Re-Blur Spoiler Curtain:** Streams tokens live from `POST /chat/stream`, renders `[Book, Chapter]` citation chips and multi-turn pronoun clarification cards, and implements the **5-state Frosted Spoiler Curtain** (per-book toggle pills + `1.1s` press-and-hold progress seal preventing accidental mobile taps + 1-click `Re-Blur Curtain` / `Unblur Curtain` privacy toggle) using 100% XSS-safe DOM APIs (`0` `innerHTML` assignments), verified by 4 tests in [test_web_ui.py](../tests/test_web_ui.py) (**68/68 passing tests, 0 warnings**).
 
 ```mermaid
 flowchart LR
@@ -226,8 +232,12 @@ flowchart LR
 - [api/schemas.py](../src/wof_assistant/api/schemas.py) — Pydantic v2 REST & SSE request/response contracts
 - [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
 - [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
+- [web/__init__.py](../src/wof_assistant/web/__init__.py) — Static asset directory locator (`STATIC_DIR`, `INDEX_HTML_PATH`)
+- [web/static/index.html](../src/wof_assistant/web/static/index.html) — Phase 4 semantic HTML5 app shell, theme preloader, and native `<dialog>` modals
+- [web/static/styles.css](../src/wof_assistant/web/static/styles.css) — Extensible `[data-theme]` CSS Custom Property engine (`dark`, `light`, `seawing`, `rainwing`), responsive mobile drawer, and frosted curtain transitions
+- [web/static/app.js](../src/wof_assistant/web/static/app.js) — XSS-safe ES module client (`ReadableStream` SSE parser, profile CRUD/cloning, private threads, and 1.1s Hold-to-Unseal + Re-Blur Spoiler Curtain)
 
-### Automated Test Suite (`tests/` — 64 Tests)
+### Automated Test Suite (`tests/` — 68 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -237,6 +247,7 @@ flowchart LR
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 - [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
 - [test_redteam.py](../tests/test_redteam.py) — 16 tests *(Dec 30)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) + live bench CLI `inspect` offline FTS5 fallback covering preset immutability & self-healing, downgrade history/transcript redaction, per-profile private threads, common-word/singular-tribe/possessive/royal anchor precision, multi-turn pronoun carry-forward & ambiguity clarification, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, vector dimension resyncing, `user_id`/slug/`preset_key`/NUL/dimension validators, case-insensitive `wof-sync` guards, zero SSE ghost threads, and SQLite WAL concurrency
+- [test_web_ui.py](../tests/test_web_ui.py) — 4 tests *(Dec 30)*: `GET /` HTML5 shell (`data-theme="dark"` default + `<dialog>` modals), `/static/styles.css` extensible theme tokens & curtain classes, `/static/app.js` Hold-to-Unseal + Re-Blur logic & zero-`innerHTML` XSS invariant, and OpenAPI schema cleanliness
 
 ---
 
@@ -246,12 +257,13 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (64 tests, 0 warnings)
+# Run the full offline test suite (68 tests, 0 warnings)
 pytest -v
 
-# Start the FastAPI server locally (or use --host 0.0.0.0 for LAN/mobile Wi-Fi testing)
-python -m wof_assistant.api.main --reload
-# Open Swagger UI: http://127.0.0.1:8000/docs
+# Start the Local Web Chat App + FastAPI server (use --host 0.0.0.0 for LAN/mobile Wi-Fi)
+python -m wof_assistant.api.main --host 0.0.0.0 --port 8000 --reload
+# Open Web Chat UI: http://127.0.0.1:8000/
+# Open Swagger UI:  http://127.0.0.1:8000/docs
 
 # Launch the interactive terminal CLI
 python -m wof_assistant.cli

@@ -19,7 +19,7 @@ wof-lore-assistant/
 ## Documentation
 
 - [Architecture & 6-Phase Learning Roadmap](docs/roadmap_and_architecture.md)
-- [Project Snapshot (Phase 0 & Phase 1)](docs/project_snapshot.md)
+- [Project Snapshot (Phases 0–4)](docs/project_snapshot.md)
 
 ## Quick Start (Windows PowerShell)
 
@@ -40,10 +40,12 @@ wof-lore-assistant/
    ```powershell
    python -m wof_assistant.cli
    ```
-5. **Launch the Phase 3 FastAPI Backend Server (REST + SSE Streaming):**
+5. **Launch the Local Web Chat App & FastAPI Server (REST + SSE Streaming):**
    ```powershell
-   python -m wof_assistant.api.main
-   # Open interactive Swagger/OpenAPI docs in your browser:
+   python -m wof_assistant.api.main --host 0.0.0.0 --port 8000 --reload
+   # Open the Web Chat App in your browser (or via LAN IP on your phone):
+   # http://127.0.0.1:8000/
+   # Interactive Swagger/OpenAPI docs remain available at:
    # http://127.0.0.1:8000/docs
    ```
 
@@ -67,6 +69,6 @@ You can sync cleanly between PCs either in **Antigravity chat** or from **any te
 - [x] **Phase 1:** Full *Wings of Fire* book catalog (Books 1–16+, Legends, Winglets, Guide, Graphic Novels), SQLite + FTS5 database, deterministic Spoiler Shield, and one-time opt-in spoiler reveal
 - [x] **Phase 2:** Pluggable Gemini/Ollama providers, SQLite float32 vector store with exact cosine similarity, Hybrid Search (BM25 + Vector RRF), and Spoiler-Safe RAG with inline citations
 - [x] **Phase 3:** Mobile-ready FastAPI backend with REST profile CRUD, conversation persistence, multi-turn one-time spoiler isolation, and SSE streaming chat (`/docs`)
-- [ ] **Phase 4:** Minimal local web chat UI with interactive Spoiler Shield controls
+- [x] **Phase 4:** Minimal local web chat UI with Dark/Light/Tribe theme tokens, profile book-picker modal, private threads, and Frosted Hold-to-Unseal + Re-Blur Spoiler Curtain (`/`)
 - [ ] **Phase 5:** Automated evaluation harness (lore accuracy & 0% spoiler-leak tests)
 - [ ] **Phase 6:** React + TypeScript frontend upgrade & mobile path
