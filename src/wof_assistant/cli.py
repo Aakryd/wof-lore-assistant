@@ -278,6 +278,15 @@ def main() -> None:
 
         active_user = _pick_or_create_user(conn, catalog)
         while True:
+            try:
+                active_user = get_user(conn, active_user.id)
+            except KeyError:
+                print(
+                    "\nNotice: Your active custom profile was deleted externally; "
+                    "please choose a profile to continue."
+                )
+                active_user = _pick_or_create_user(conn, catalog)
+
             desc = _resolve_profile_description(active_user, catalog)
             count = len(active_user.unlocked_book_ids)
             noun = "book" if count == 1 else "books"
@@ -364,6 +373,8 @@ def main() -> None:
                         print("\n" + format_search_result(revealed_hits))
                     elif answer.lower() in {"y", "yes"}:
                         print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
+    except (KeyboardInterrupt, EOFError):
+        print("\nExiting Wings of Fire Lore Assistant. Goodbye!")
     finally:
         conn.close()
 
@@ -462,9 +473,14 @@ def _create_custom_profile_wizard(
     print("\n--- Create Custom Reader Profile ---")
     display_name = ""
     while not display_name:
-        display_name = input("Profile display name (e.g. 'Dakota - Main Arcs'): ").strip()
+        display_name = (
+            input("Profile display name (e.g. 'Dakota - Main Arcs'): ")
+            .replace("\x00", "")
+            .strip()[:80]
+        )
 
-    slug = _SLUG_RE.sub("_", display_name.lower()).strip("_") or "custom"
+    raw_slug = _SLUG_RE.sub("_", display_name.lower()).strip("_") or "custom"
+    slug = raw_slug[:48].rstrip("_") or "custom"
     existing_ids = {u.id for u in list_users(conn)}
     user_id = f"custom_{slug}"
     suffix = 2

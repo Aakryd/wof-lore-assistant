@@ -124,12 +124,20 @@ def get_connection(
     *,
     check_same_thread: bool = True,
 ) -> sqlite3.Connection:
-    """Open a SQLite connection with foreign keys and dict-like Row access enabled."""
-    if str(db_path) != ":memory:":
+    """Open a SQLite connection with foreign keys, WAL concurrency, and Row access enabled."""
+    is_memory = str(db_path) == ":memory:"
+    if not is_memory:
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path), check_same_thread=check_same_thread)
+    conn = sqlite3.connect(
+        str(db_path),
+        timeout=10.0,
+        check_same_thread=check_same_thread,
+    )
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    if not is_memory:
+        conn.execute("PRAGMA journal_mode = WAL;")
     return conn
 
 

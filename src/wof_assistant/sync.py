@@ -18,8 +18,21 @@ from pathlib import Path
 
 from wof_assistant.config import find_project_root
 
-_FORBIDDEN_EXACT = frozenset({".env", ".env.local"})
-_FORBIDDEN_SUFFIXES = (".db", ".db-journal", ".db-wal")
+_ALLOWED_ENV_TEMPLATES = frozenset({".env.example", ".env.sample", ".env.template"})
+_FORBIDDEN_SUFFIXES = (
+    ".db",
+    ".db-journal",
+    ".db-wal",
+    ".db-shm",
+    ".sqlite",
+    ".sqlite3",
+    ".sqlite-wal",
+    ".sqlite-shm",
+    ".pem",
+    ".key",
+    ".pfx",
+    ".p12",
+)
 _FORBIDDEN_PARTS = frozenset({".venv", "venv"})
 
 
@@ -48,10 +61,20 @@ def find_forbidden_staged_files(staged_paths: Sequence[str]) -> list[str]:
     for raw in staged_paths:
         norm = raw.replace("\\", "/").strip("/")
         p = Path(norm)
+        name_lower = p.name.lower()
+        parts_lower = {part.lower() for part in p.parts}
+
+        is_secret_env = name_lower == ".env" or (
+            name_lower.startswith(".env.") and name_lower not in _ALLOWED_ENV_TEMPLATES
+        )
+        is_secret_json = name_lower.endswith(".json") and (
+            "service-account" in name_lower or "credentials" in name_lower
+        )
         if (
-            p.name in _FORBIDDEN_EXACT
-            or p.name.endswith(_FORBIDDEN_SUFFIXES)
-            or any(part in _FORBIDDEN_PARTS for part in p.parts)
+            is_secret_env
+            or is_secret_json
+            or name_lower.endswith(_FORBIDDEN_SUFFIXES)
+            or any(part in _FORBIDDEN_PARTS for part in parts_lower)
         ):
             violations.append(raw)
     return violations

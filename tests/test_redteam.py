@@ -26,14 +26,17 @@ from wof_assistant.config import load_settings
 from wof_assistant.db import get_connection
 from wof_assistant.hybrid_search import hybrid_search_lore
 from wof_assistant.ingest import bootstrap_database
-from wof_assistant.models import LLMServiceError, PresetProfileError
+from wof_assistant.models import ConfigurationError, LLMServiceError, PresetProfileError
 from wof_assistant.providers import (
     GeminiEmbeddingProvider,
     GeminiLLMClient,
     LocalHashEmbeddingProvider,
+    OllamaEmbeddingProvider,
+    OllamaLLMClient,
 )
 from wof_assistant.repository import get_user, update_user_progress
 from wof_assistant.search import extract_entity_anchors, search_lore
+from wof_assistant.sync import find_forbidden_staged_files
 from wof_assistant.vectors import sync_embeddings
 
 
@@ -483,3 +486,295 @@ def test_c5_non_positive_search_limits_return_empty_hits() -> None:
             assert hyb.hits == ()
     finally:
         conn.close()
+
+
+# ============================================================================
+# Round 2 Deep Chaos, Concurrency & Multi-Turn Regression Suite (R2-S1..R2-C8)
+# ============================================================================
+
+
+def test_r2_s1_multiturn_pronoun_followups_carry_obvious_entity_or_request_clarification(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+
+    # 1. Obvious 1-entity antecedent ("Sunny" -> "Who are her parents?"):
+    # Carries forward "Sunny" so Book 1 Sunny is retrieved AND Book 5 spoiler warning fires!
+    llm.chunks = ("Sunny is small and golden [The Dragonet Prophecy, Ch. 1-5].",)
+    t1 = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "Tell me about Sunny"},
+    ).json()
+    sunny_cid = t1["conversation_id"]
+
+    t2 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": sunny_cid,
+            "question": "Who are her parents?",
+        },
+    ).json()
+    assert t2["llm_called"] is True
+    assert t2["spoiler_warning"] is not None
+    assert "main_05" in [b["id"] for b in t2["spoiler_warning"]["locked_books"]]
+
+    # 2. Obvious 1-entity antecedent ("Who is Umber?" -> "What happens to him later?"):
+    # Warns ONLY Umber's locked books (main_06, main_16)—not unrelated books matching "later"!
+    llm.chunks = ("Umber is Clay's brother [The Dragonet Prophecy, Prologue & Ch. 1-24].",)
+    u1 = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "Who is Umber?"},
+    ).json()
+    u2 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": u1["conversation_id"],
+            "question": "What happens to him later?",
+        },
+    ).json()
+    assert u2["spoiler_warning"] is not None
+    assert [b["id"] for b in u2["spoiler_warning"]["locked_books"]] == ["main_06", "main_16"]
+
+    # 3. Ambiguous multi-entity antecedent ("Clay and Peril escape Queen Scarlet" -> "her"):
+    # Must NOT guess; requests clarification naming the candidate entities!
+    llm.chunks = ("Peril helped Clay escape Scarlet [The Dragonet Prophecy, Ch. 11-23].",)
+    m1 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "question": "How did Clay and Peril escape Queen Scarlet?",
+        },
+    ).json()
+    m2 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": m1["conversation_id"],
+            "question": "What happens to her later?",
+        },
+    ).json()
+    assert m2["llm_called"] is False
+    assert m2["retrieval_mode"] == "clarification_needed"
+    assert "clarify" in m2["answer"].lower()
+    assert "Peril" in m2["answer"] and "Queen Scarlet" in m2["answer"]
+
+    # 4. Zero safe antecedent (new chat starting with a bare pronoun, OR right after a
+    # filtered-out one-time spoiler override): requests clarification cleanly!
+    fresh_pronoun = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "Who are her parents?"},
+    ).json()
+    assert fresh_pronoun["llm_called"] is False
+    assert fresh_pronoun["retrieval_mode"] == "clarification_needed"
+    assert "clarify" in fresh_pronoun["answer"].lower()
+
+
+def test_r2_s2_and_s4_singular_tribes_possessive_tags_and_meta_word_peeks() -> None:
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+
+        # Singular tribe "HiveWing" alongside unlocked "Clay" extracts both anchors & warns Book 11
+        anchors = extract_entity_anchors(conn, "Does Clay ever meet a HiveWing?")
+        assert "clay" in anchors
+        assert "hivewing" in anchors
+        res = search_lore(conn, catalog, "Does Clay ever meet a HiveWing?", "reader_book1")
+        assert res.spoiler_warning is not None
+        locked = [b.id for b in res.spoiler_warning.locked_books]
+        assert "main_11" in locked
+
+        # Possessive tag "Darkstalker's Scroll" matches when "'s" is stripped consistently
+        scroll_anchors = extract_entity_anchors(conn, "What happened to Darkstalker's Scroll?")
+        assert "darkstalker scroll" in scroll_anchors
+
+        # R2-S4: Unanchored character "Whirlpool" still warns main_02 even with "in Book 2"
+        whirlpool = search_lore(
+            conn,
+            catalog,
+            "What happened to Whirlpool in Book 2?",
+            "reader_book1",
+        )
+        assert whirlpool.spoiler_warning is not None
+        assert [b.id for b in whirlpool.spoiler_warning.locked_books] == ["main_02"]
+    finally:
+        conn.close()
+
+
+def test_r2_s3_strict_mode_scrubs_all_override_metadata_side_channels(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+    created = client.post(
+        "/users",
+        json={"display_name": "Strict Scrubber", "preset_key": "book_1"},
+    ).json()
+    uid = created["id"]
+
+    llm.chunks = ("Darkstalker becomes Peacemaker [Darkness of Dragons, Ch. 1-29].",)
+    chat = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "question": "Tell me about Peacemaker",
+            "override_book_ids": ["main_10"],
+        },
+    ).json()
+    cid = chat["conversation_id"]
+
+    # Switch profile to STRICT mode and fetch conversation transcript
+    client.put(f"/users/{uid}", json={"spoiler_mode": "strict"})
+    detail = client.get(f"/conversations/{cid}", params={"user_id": uid}).json()
+    asst_msg = detail["messages"][1]
+
+    assert asst_msg["is_redacted"] is True
+    assert "Peacemaker" not in asst_msg["content"]
+    assert asst_msg["citations"] == []
+    assert asst_msg["spoiler_warning"] is None
+    assert asst_msg["overridden_book_ids"] == []
+    assert asst_msg["used_spoiler_override"] is False
+    assert asst_msg["contains_locked_spoilers"] is False
+
+
+def test_r2_c1_vector_dimension_changes_reembed_without_dimension_mismatch_crash() -> None:
+    class VariableDimEmbedder:
+        def __init__(self, dims: int) -> None:
+            self._dims = dims
+
+        @property
+        def model_name(self) -> str:
+            return "ollama:nomic-embed-text"
+
+        @property
+        def dimensions(self) -> int:
+            return self._dims
+
+        def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+            return [[1.0] * self._dims for _ in texts]
+
+        def embed_query(self, text: str) -> list[float]:
+            return [1.0] * self._dims
+
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+
+        emb_768 = VariableDimEmbedder(768)
+        embedded_1, _ = sync_embeddings(conn, emb_768)
+        assert embedded_1 == 23
+
+        # Changing dimensions under the same model_name must trigger re-embedding, not skip!
+        emb_256 = VariableDimEmbedder(256)
+        embedded_2, skipped_2 = sync_embeddings(conn, emb_256)
+        assert embedded_2 == 23
+        assert skipped_2 == 0
+
+        res = hybrid_search_lore(conn, catalog, "Tell me about Clay", "reader_book1", emb_256)
+        assert len(res.hits) >= 1
+    finally:
+        conn.close()
+
+
+def test_r2_c2_c3_c7_long_display_names_preset_conflicts_and_nul_descriptions(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, _ = redteam_env
+
+    # R2-C2: Valid 72-char display_name auto-generates a <=64-char user_id cleanly (201)
+    long_name = "DragonetOfDestiny_" * 4  # 72 chars
+    res_long = client.post("/users", json={"display_name": long_name})
+    assert res_long.status_code == 201
+    assert len(res_long.json()["id"]) <= 64
+
+    # R2-C3: Bogus unlocked_book_ids alongside preset_key is rejected with 422 (never 201!)
+    fake_with_preset = client.post(
+        "/users",
+        json={
+            "display_name": "Preset Fake",
+            "preset_key": "book_1",
+            "unlocked_book_ids": ["COMPLETELY_FAKE_BOOK_999"],
+        },
+    )
+    assert fake_with_preset.status_code == 422
+
+    # Conflicting preset_key + non-empty unlocked_book_ids is rejected on both POST and PUT
+    conflict_post = client.post(
+        "/users",
+        json={
+            "display_name": "Conflict Post",
+            "preset_key": "book_1",
+            "unlocked_book_ids": ["main_01", "main_02"],
+        },
+    )
+    assert conflict_post.status_code == 422
+
+    uid = res_long.json()["id"]
+    conflict_put = client.put(
+        f"/users/{uid}",
+        json={"preset_key": "book_1", "unlocked_book_ids": ["main_01", "main_02"]},
+    )
+    assert conflict_put.status_code == 422
+
+    # R2-C7: NUL bytes in description are stripped cleanly on PUT /users/{id}
+    nul_put = client.put(f"/users/{uid}", json={"description": "Clean\x00Dragon"})
+    assert nul_put.status_code == 200
+    assert nul_put.json()["description"] == "CleanDragon"
+
+
+def test_r2_c4_c5_c6_c8_config_dims_ollama_faults_sync_guard_and_sqlite_wal(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: object,
+) -> None:
+    import tempfile
+    import urllib.request
+    from pathlib import Path
+    from unittest.mock import MagicMock, patch
+
+    # R2-C4: Invalid WOF_EMBEDDING_DIMENSIONS raises ConfigurationError
+    for bad_dim in ("abc", "0", "-768", "", "99999"):
+        monkeypatch.setenv("WOF_EMBEDDING_DIMENSIONS", bad_dim)
+        with pytest.raises(ConfigurationError):
+            load_settings(load_env_file=False)
+    monkeypatch.delenv("WOF_EMBEDDING_DIMENSIONS", raising=False)
+
+    # R2-C5: Ollama HTML non-JSON & empty embeddings raise LLMServiceError
+    html_resp = MagicMock()
+    html_resp.__enter__.return_value = html_resp
+    html_resp.read.return_value = b"<html>502 Bad Gateway</html>"
+    with patch.object(urllib.request, "urlopen", return_value=html_resp):
+        with pytest.raises(LLMServiceError):
+            OllamaLLMClient().generate("sys", "usr")
+
+    empty_emb_resp = MagicMock()
+    empty_emb_resp.__enter__.return_value = empty_emb_resp
+    empty_emb_resp.read.return_value = b'{"embeddings": []}'
+    with patch.object(urllib.request, "urlopen", return_value=empty_emb_resp):
+        with pytest.raises(LLMServiceError):
+            OllamaEmbeddingProvider().embed_query("Clay")
+
+    # R2-C6: Case-insensitive & extended secret/DB paths blocked by wof-sync
+    sneaky = [
+        ".ENV",
+        ".env.production",
+        "data/backup.sqlite3",
+        "secrets/service-account.json",
+        "cert.pem",
+        "private.key",
+    ]
+    assert find_forbidden_staged_files(sneaky) == sneaky
+    assert find_forbidden_staged_files([".env.example", "README.md"]) == []
+
+    # R2-C8: File-backed SQLite enables WAL journal mode & busy_timeout
+    with tempfile.TemporaryDirectory() as tmpdir:
+        db_file = Path(tmpdir) / "wal_check.db"
+        conn = get_connection(db_file)
+        try:
+            mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
+            busy = conn.execute("PRAGMA busy_timeout;").fetchone()[0]
+            assert str(mode).lower() == "wal"
+            assert int(busy) == 5000
+        finally:
+            conn.close()

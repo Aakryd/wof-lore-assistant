@@ -90,6 +90,7 @@ def sync_embeddings(
             le.content,
             le.entity_tags_text,
             emb.model_name AS existing_model,
+            emb.dimensions AS existing_dimensions,
             emb.content_hash AS existing_hash
         FROM lore_entries AS le
         LEFT JOIN lore_embeddings AS emb ON emb.entry_id = le.id
@@ -107,6 +108,7 @@ def sync_embeddings(
         content_hash = compute_content_hash(text)
         if (
             row["existing_model"] == embedder.model_name
+            and row["existing_dimensions"] == embedder.dimensions
             and row["existing_hash"] == content_hash
         ):
             skipped += 1
@@ -164,6 +166,7 @@ def vector_search_allowed(
         return ()
 
     unit_query = l2_normalize(query_vector)
+    query_dim = len(unit_query)
     placeholders = ", ".join("?" for _ in allowed_book_ids)
     sql = f"""
         SELECT
@@ -177,13 +180,16 @@ def vector_search_allowed(
         FROM lore_entries AS le
         JOIN lore_embeddings AS emb ON emb.entry_id = le.id
         WHERE emb.model_name = ?
+          AND emb.dimensions = ?
           AND le.book_id IN ({placeholders})
     """
-    rows = conn.execute(sql, [model_name, *sorted(allowed_book_ids)]).fetchall()
+    rows = conn.execute(sql, [model_name, query_dim, *sorted(allowed_book_ids)]).fetchall()
 
     scored: list[LoreHit] = []
     for row in rows:
         doc_vec = unpack_vector(row["vector_blob"])
+        if len(doc_vec) != query_dim:
+            continue
         score = dot_product(unit_query, doc_vec)
         if score < min_score:
             continue
@@ -223,6 +229,7 @@ def vector_peek_locked_books(
     exceeds `min_spoiler_similarity`.
     """
     unit_query = l2_normalize(query_vector)
+    query_dim = len(unit_query)
     if excluded_book_ids:
         placeholders = ", ".join("?" for _ in excluded_book_ids)
         sql = f"""
@@ -230,22 +237,26 @@ def vector_peek_locked_books(
             FROM lore_entries AS le
             JOIN lore_embeddings AS emb ON emb.entry_id = le.id
             WHERE emb.model_name = ?
+              AND emb.dimensions = ?
               AND le.book_id NOT IN ({placeholders})
         """
-        params: list[object] = [model_name, *sorted(excluded_book_ids)]
+        params: list[object] = [model_name, query_dim, *sorted(excluded_book_ids)]
     else:
         sql = """
             SELECT le.book_id, emb.vector_blob
             FROM lore_entries AS le
             JOIN lore_embeddings AS emb ON emb.entry_id = le.id
             WHERE emb.model_name = ?
+              AND emb.dimensions = ?
         """
-        params = [model_name]
+        params = [model_name, query_dim]
 
     rows = conn.execute(sql, params).fetchall()
     counts: dict[str, int] = {}
     for row in rows:
         doc_vec = unpack_vector(row["vector_blob"])
+        if len(doc_vec) != query_dim:
+            continue
         if dot_product(unit_query, doc_vec) >= min_spoiler_similarity:
             book_id = str(row["book_id"])
             counts[book_id] = counts.get(book_id, 0) + 1

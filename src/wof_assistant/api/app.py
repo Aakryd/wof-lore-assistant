@@ -312,7 +312,8 @@ def _register_routes(app: FastAPI) -> None:
                     )
                 target_id = clean_id
             else:
-                slug = _SLUG_RE.sub("_", payload.display_name.lower()).strip("_") or "reader"
+                raw_slug = _SLUG_RE.sub("_", payload.display_name.lower()).strip("_") or "reader"
+                slug = raw_slug[:48].rstrip("_") or "reader"
                 target_id = f"custom_{slug}"
                 suffix = 2
                 while target_id in existing_ids:
@@ -323,7 +324,7 @@ def _register_routes(app: FastAPI) -> None:
                 ctx.catalog,
                 base_ids=set(),
                 preset_key=payload.preset_key,
-                explicit_ids=payload.unlocked_book_ids if payload.preset_key is None else None,
+                explicit_ids=payload.unlocked_book_ids,
                 add_ids=payload.add_book_ids,
                 remove_ids=payload.remove_book_ids,
             )
@@ -716,7 +717,8 @@ def _resolve_requested_books(
     remove_ids: list[str],
 ) -> set[str]:
     # 1. Validate every raw caller-supplied book_id BEFORE set arithmetic so typos
-    # in `remove_ids` (or cancelled-out add+remove pairs) never slip past silently.
+    # in `remove_ids`, `unlocked_book_ids` alongside `preset_key`, or cancelled-out
+    # add+remove pairs never slip past silently.
     for group in (explicit_ids or [], add_ids, remove_ids):
         for bid in group:
             if bid not in catalog:
@@ -724,6 +726,15 @@ def _resolve_requested_books(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=f"Unknown book_id: {bid!r}",
                 )
+
+    if preset_key is not None and explicit_ids:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "Cannot specify both preset_key and non-empty unlocked_book_ids; "
+                "use add_book_ids or remove_book_ids to customize a preset."
+            ),
+        )
 
     overlap = sorted(set(add_ids) & set(remove_ids))
     if overlap:
@@ -982,17 +993,18 @@ def _to_message_schema(
         if user.spoiler_mode is SpoilerMode.STRICT
         else _to_warning_schema(msg.spoiler_warning)
     )
+    strict_scrub = should_redact and user.spoiler_mode is SpoilerMode.STRICT
 
     return ChatMessageSchema(
         id=msg.id,
         conversation_id=msg.conversation_id,
         role=msg.role,
         content=content,
-        citations=[] if (should_redact and user.spoiler_mode is SpoilerMode.STRICT) else citations_out,
+        citations=[] if strict_scrub else citations_out,
         spoiler_warning=warning_schema,
-        used_spoiler_override=msg.used_spoiler_override,
-        overridden_book_ids=list(msg.overridden_book_ids),
-        contains_locked_spoilers=contains_locked,
+        used_spoiler_override=False if strict_scrub else msg.used_spoiler_override,
+        overridden_book_ids=[] if strict_scrub else list(msg.overridden_book_ids),
+        contains_locked_spoilers=False if strict_scrub else contains_locked,
         is_redacted=should_redact,
         degraded_error=msg.degraded_error,
         created_at=msg.created_at,

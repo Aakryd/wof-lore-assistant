@@ -185,7 +185,7 @@ def update_user_progress(
         if description is not None:
             conn.execute(
                 "UPDATE users SET description = ? WHERE id = ?",
-                (description.strip(), user_id),
+                (description.replace("\x00", "").strip(), user_id),
             )
         conn.execute("DELETE FROM user_unlocked_books WHERE user_id = ?", (user_id,))
         conn.executemany(

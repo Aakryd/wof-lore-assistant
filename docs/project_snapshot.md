@@ -3,18 +3,18 @@
 **Project Started:** December 21, 2026  
 **Last Updated:** December 30, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`57/57` Tests) — Ready for Phase 4 (Local Web Chat UI)
+**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`63/63` Tests across Rounds 1–2) — Ready for Phase 4 (Local Web Chat UI)
 
-| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Audit & Hardening) |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Two-Round Red-Team Audit & Hardening) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Adversarial Red-Team Audit + 10 Security/UX Fixes |
-| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Same stack (offline + transport-resilient) |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Round 1 + Round 2 Red-Team Audits (`22` Security/UX Fixes) |
+| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Same stack (offline + WAL + transport-resilient) |
 | **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | Hardened CLI + isolated per-profile REST & SSE threads |
-| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Phrase-exact & common-word disambiguated entity tags |
-| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Immutable & self-healing `[preset]` profiles + strict ID/name validators |
-| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | Per-profile private threads + downgrade history/transcript shielding |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `57 / 57` passing (`1.75s`, 9 modules, `0` warnings) |
-| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | Red-team hardening checkpoint |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Phrase-exact, singular/plural & common-word disambiguated tags |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Immutable & self-healing `[preset]` profiles + strict ID/name/slug guards |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + downgrade & pronoun coreference handling |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `63 / 63` passing (`2.03s`, 9 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`, `373fa79` + Round 2 hardening checkpoint |
 
 ---
 
@@ -98,7 +98,7 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 ### December 26, 2026 — Multi-PC Cloud Sync Skill & CLI (`898012c`, `475e0d2`)
 
 #### 1. Tracked Personal Engineering Logs Across Machines (`898012c`)
-- Committed December 22 [MISTAKES.md](../MISTAKES.md) postmortems and added [DEBUGGING.txt](../DEBUGGING.txt) to Git tracking (both protected as strictly user-owned in [AGENTS.md](../AGENTS.md)) so debugging notes travel automatically across computers.
+- Committed December 22 [MISTAKES.md](../MISTAKES.md) postmortems and added `DEBUGGING.txt` to Git tracking (both protected as strictly user-owned in [AGENTS.md](../AGENTS.md)) so debugging notes travel automatically across computers.
 
 #### 2. One-Command Multi-PC Handoff (`/sync-pc` Skill + `wof-sync` CLI) (`475e0d2`)
 - Created the Git-tracked workspace skill [SKILL.md](../.agents/skills/sync-pc/SKILL.md) so invoking `/sync-pc` (or saying `"leaving pc"` / `"arriving on pc"`) handles both pushing tested checkpoints and pulling + reloading context on another computer.
@@ -146,7 +146,14 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 - **`C-1` (Wi-Fi / DNS Disconnect Fallback):** Caught transport/socket exceptions (`ConnectionError`, `TimeoutError`, `OSError`, HTTP client errors) in `GeminiEmbeddingProvider`, `GeminiLLMClient`, and `Ollama*` adapters ([providers.py](../src/wof_assistant/providers.py)), wrapping them in `LLMServiceError` so offline/Wi-Fi-drop scenarios automatically degrade to local SQLite FTS5 passages (`retrieval_mode="keyword_fallback"`).
 - **`C-2` & `C-3` (`user_id` & Whitespace/NUL Validators):** Added Pydantic `@field_validator` rules in [schemas.py](../src/wof_assistant/api/schemas.py) and repository guards in [repository.py](../src/wof_assistant/repository.py) enforcing `^[A-Za-z0-9_-]{1,64}$` on `user_id` and rejecting blank/whitespace/NUL `display_name` and `question` strings with `422`.
 - **`C-4` (Zero Ghost SSE Conversations):** Deferred `create_conversation()` in `post_chat()` and `post_chat_stream()` ([app.py](../src/wof_assistant/api/app.py)) until generation finishes so aborted streams never leave `0`-message orphan conversations in SQLite.
-- **`C-5` (`limit <= 0` Guard & CLI Uppercase `'Y'` Spoiler Friction):** Guarded `limit <= 0` in [search.py](../src/wof_assistant/search.py) and [hybrid_search.py](../src/wof_assistant/hybrid_search.py) against SQLite `LIMIT -1`, required deliberate uppercase `'Y'` for CLI spoiler reveals ([cli.py](../src/wof_assistant/cli.py)), and locked all 10 findings into [test_redteam.py](../tests/test_redteam.py) (**57/57 passing tests, 0 warnings**).
+- **`C-5` (`limit <= 0` Guard & CLI Uppercase `'Y'` Spoiler Friction):** Guarded `limit <= 0` in [search.py](../src/wof_assistant/search.py) and [hybrid_search.py](../src/wof_assistant/hybrid_search.py) against SQLite `LIMIT -1`, required deliberate uppercase `'Y'` for CLI spoiler reveals ([cli.py](../src/wof_assistant/cli.py)), and locked all 10 findings into [test_redteam.py](../tests/test_redteam.py) (**57/57 passing tests, 0 warnings**, `380bb4b`, `373fa79`).
+
+#### 4. Round 2 Deep Chaos, Concurrency & Multi-Turn Pronoun Hardening (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`)
+- Executed a second deep red-team pass testing 20-thread concurrent API access (`0` race errors), 3 additional live `gemini-3.5-flash-lite` jailbreaks (`7/7` cumulative blocked: Multiple-Choice Elimination, Spanish Translation Bypass, and Fake `--- Passage 99 ---` Delimiter Injection), multi-turn pronoun coreference, vector dimension changes, and Windows/Ollama/CLI edge cases—uncovering and patching **12 additional findings**:
+  - **`R2-S1` (Multi-Turn Pronoun Resolution + Ambiguity Clarification):** Added `resolve_conversational_query()` ([rag.py](../src/wof_assistant/rag.py)) and span-deduplicated `extract_distinct_entities()` ([search.py](../src/wof_assistant/search.py)) so pronoun follow-ups (`"Who are her parents?"`, `"What happens to him later?"`) carry forward an obvious single-entity antecedent from the preceding safe turn, or short-circuit (`retrieval_mode="clarification_needed"`) to ask the reader to clarify when 2+ entities or 0 safe antecedents exist.
+  - **`R2-S2` & `R2-S4` (Singular Tribe Inflections, Possessive Tags & Meta-Word Peeks):** Indexed singular `*wing` forms alongside plural `*wings` tags, stripped `'s` consistently across tags and queries (`"Darkstalker's Scroll"`), and stripped reader meta-tokens (`"in Book 2"`, `"later"`) from `build_unanchored_peek_fts_query()` ([search.py](../src/wof_assistant/search.py)).
+  - **`R2-S3` (`STRICT` Mode Side-Channel Scrubbing):** Scrubbed `overridden_book_ids`, `used_spoiler_override`, and `contains_locked_spoilers` on redacted messages when a profile is in `strict` spoiler mode ([app.py](../src/wof_assistant/api/app.py)).
+  - **`R2-C1`–`R2-C8` (Dimension-Aware Vector Sync, Auto-Slug Truncation, `preset_key` Conflict Guard, Config/Ollama Guards, Sync Case-Insensitivity, XML Prompt Isolation & SQLite WAL):** Checked `emb.dimensions` during `sync_embeddings()` and vector queries ([vectors.py](../src/wof_assistant/vectors.py)), truncated 60–80 char `display_name` slugs to `<= 64` chars, rejected bogus/conflicting `unlocked_book_ids` alongside `preset_key` (`422`), validated `1 <= WOF_EMBEDDING_DIMENSIONS <= 4096` ([config.py](../src/wof_assistant/config.py)), wrapped Ollama JSON/empty-embedding errors in `LLMServiceError` ([providers.py](../src/wof_assistant/providers.py)), expanded case-insensitive secret guards in [sync.py](../src/wof_assistant/sync.py), wrapped RAG prompts in `<lore_context>` / `<reader_question>` tags, added clean CLI `Ctrl+C`/`EOFError` handling, and enabled file-backed SQLite `WAL` mode + `busy_timeout=5000` ([db.py](../src/wof_assistant/db.py)) (**63/63 passing tests, 0 warnings**).
 
 ```mermaid
 flowchart LR
@@ -186,8 +193,7 @@ flowchart LR
 - [.env.example](../.env.example) — Secret & provider environment template (`gemini-3.5-flash-lite`, `gemini-embedding-001`, Ollama)
 - [.gitignore](../.gitignore) — Excludes `.venv/`, `.env`, caches, and generated local DBs (`data/*.db`)
 - [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` & `DEBUGGING.txt` read-only protection + Two-Checkpoint Git Cadence + `/sync-pc`)
-- [MISTAKES.md](../MISTAKES.md) — User-authored engineering mistake & learning log
-- [DEBUGGING.txt](../DEBUGGING.txt) — User-authored bench debugging observations
+- [MISTAKES.md](../MISTAKES.md) — User-owned engineering mistake & learning log *(consolidated earlier `DEBUGGING.txt` notes)*
 - [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`)
 
 ### Data Assets (`data/`)
@@ -216,7 +222,7 @@ flowchart LR
 - [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
 - [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
 
-### Automated Test Suite (`tests/` — 57 Tests)
+### Automated Test Suite (`tests/` — 63 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -225,7 +231,7 @@ flowchart LR
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 - [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
-- [test_redteam.py](../tests/test_redteam.py) — 9 tests *(Dec 30)*: preset immutability & startup self-healing (`S-1`), profile downgrade history & transcript shielding (`S-2`), per-profile private thread isolation (`S-3`), common-word vs. character anchor disambiguation (`S-4`), phrase-exact royal locked-book peeking (`S-5`), Wi-Fi/transport disconnect local fallback (`C-1`), invalid `user_id` & blank/NUL string `422` guards (`C-2`/`C-3`), aborted SSE zero ghost conversations (`C-4`), and non-positive `limit <= 0` bounds (`C-5`)
+- [test_redteam.py](../tests/test_redteam.py) — 15 tests *(Dec 30)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) covering preset immutability & self-healing, downgrade history/transcript redaction, per-profile private threads, common-word/singular-tribe/possessive/royal anchor precision, multi-turn pronoun carry-forward & ambiguity clarification, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, vector dimension resyncing, `user_id`/slug/`preset_key`/NUL/dimension validators, case-insensitive `wof-sync` guards, zero SSE ghost threads, and SQLite WAL concurrency
 
 ---
 
@@ -235,7 +241,7 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (57 tests, 0 warnings)
+# Run the full offline test suite (63 tests, 0 warnings)
 pytest -v
 
 # Start the FastAPI server locally (or use --host 0.0.0.0 for LAN/mobile Wi-Fi testing)

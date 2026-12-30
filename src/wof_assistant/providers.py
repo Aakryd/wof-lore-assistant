@@ -234,8 +234,10 @@ class OllamaEmbeddingProvider:
         payload = {"model": self._model, "input": list(texts)}
         data = _post_json(f"{self._base_url}/api/embed", payload)
         embeddings = data.get("embeddings")
-        if not embeddings:
-            raise RuntimeError(f"Ollama /api/embed returned no embeddings: {data}")
+        if not isinstance(embeddings, list) or not embeddings or not embeddings[0]:
+            raise LLMServiceError(
+                f"Ollama /api/embed returned no embeddings: {data}"
+            )
         self._dimensions = len(embeddings[0])
         return [[float(x) for x in vec] for vec in embeddings]
 
@@ -314,6 +316,10 @@ class OllamaLLMClient:
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise LLMServiceError(
                 f"Could not reach local Ollama server at {url}. Is Ollama running?"
+            ) from exc
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise LLMServiceError(
+                f"Malformed JSON stream from local Ollama server at {url}: {exc}"
             ) from exc
 
 
@@ -426,4 +432,8 @@ def _post_json(url: str, payload: dict[str, object], timeout: float = 60.0) -> d
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise LLMServiceError(
             f"Could not reach local Ollama server at {url}. Is Ollama running?"
+        ) from exc
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise LLMServiceError(
+            f"Malformed JSON response from local Ollama server at {url}: {exc}"
         ) from exc

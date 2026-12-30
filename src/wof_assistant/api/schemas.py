@@ -87,6 +87,13 @@ class CreateUserRequest(BaseModel):
             )
         return cleaned
 
+    @field_validator("description")
+    @classmethod
+    def _validate_create_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.replace("\x00", "").strip()
+
 
 class UpdateUserRequest(BaseModel):
     unlocked_book_ids: list[str] | None = None
@@ -95,6 +102,13 @@ class UpdateUserRequest(BaseModel):
     remove_book_ids: list[str] = Field(default_factory=list)
     spoiler_mode: SpoilerMode | None = None
     description: str | None = Field(default=None, max_length=200)
+
+    @field_validator("description")
+    @classmethod
+    def _validate_update_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.replace("\x00", "").strip()
 
 
 class CitationSchema(BaseModel):

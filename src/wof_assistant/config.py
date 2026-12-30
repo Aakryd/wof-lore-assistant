@@ -13,6 +13,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from wof_assistant.models import ConfigurationError
+
 
 class LLMProvider(str, Enum):
     """Supported model backends.
@@ -78,6 +80,18 @@ def load_settings(env_file: Path | None = None, *, load_env_file: bool = True) -
             f"Unsupported WOF_LLM_PROVIDER={raw_provider!r}. Choose one of: {valid}"
         ) from exc
 
+    raw_dims = os.getenv("WOF_EMBEDDING_DIMENSIONS", "768").strip()
+    try:
+        embedding_dimensions = int(raw_dims)
+    except ValueError as exc:
+        raise ConfigurationError(
+            f"Invalid WOF_EMBEDDING_DIMENSIONS={raw_dims!r}; expected an integer between 1 and 4096."
+        ) from exc
+    if not (1 <= embedding_dimensions <= 4096):
+        raise ConfigurationError(
+            f"WOF_EMBEDDING_DIMENSIONS={embedding_dimensions} out of bounds; expected 1..4096."
+        )
+
     data_dir_raw = Path(os.getenv("WOF_DATA_DIR", "data"))
     db_path_raw = Path(os.getenv("WOF_DB_PATH", "data/wof_lore.db"))
 
@@ -97,7 +111,7 @@ def load_settings(env_file: Path | None = None, *, load_env_file: bool = True) -
         ollama_embedding_model=os.getenv(
             "WOF_OLLAMA_EMBEDDING_MODEL", "nomic-embed-text"
         ),
-        embedding_dimensions=int(os.getenv("WOF_EMBEDDING_DIMENSIONS", "768")),
+        embedding_dimensions=embedding_dimensions,
         data_dir=data_dir,
         db_path=db_path,
         log_level=os.getenv("WOF_LOG_LEVEL", "INFO").upper(),

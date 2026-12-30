@@ -73,6 +73,34 @@ _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
 # or introduced with an explicit character-query phrase ("who is blue").
 _AMBIGUOUS_PROPER_NAME_TAGS = frozenset({"blue", "freedom", "hope", "leaf", "sky"})
 
+# Reader meta-reference tokens ("in Book 2", "later in Arc 3") stripped when
+# building unanchored boolean-AND spoiler peeks so non-tagged character names
+# like "Whirlpool" still match their locked passage text.
+_PEEK_META_TOKENS = frozenset(
+    {
+        "arc",
+        "arcs",
+        "book",
+        "books",
+        "chapter",
+        "chapters",
+        "end",
+        "first",
+        "gn",
+        "later",
+        "legend",
+        "legends",
+        "next",
+        "novel",
+        "novels",
+        "part",
+        "series",
+        "story",
+        "winglet",
+        "winglets",
+    }
+)
+
 # Conversational filler words, pronouns, and generic auxiliaries stripped so
 # natural questions like "What caused Turtle to have a fight with his sister?"
 # focus on content-bearing terms instead of matching "his" across every book.
@@ -278,6 +306,45 @@ def build_anchor_peek_fts_query(anchors: Sequence[str]) -> str:
     return " OR ".join(clauses)
 
 
+def build_unanchored_peek_fts_query(raw_query: str) -> str:
+    """Build a boolean-AND FTS5 query for unanchored locked-book spoiler peeks.
+
+    Strips reader meta-words like 'Book 2' or 'later' so questions about untagged
+    characters (e.g., 'What happened to Whirlpool in Book 2?') still flag their
+    locked book without matching generic words across 10+ unrelated books.
+    """
+    cleaned = _POSSESSIVE_RE.sub("", raw_query)
+    tokens = [tok.lower() for tok in _TOKEN_RE.findall(cleaned)]
+    if not tokens:
+        return ""
+
+    meaningful = [tok for tok in tokens if tok not in _STOP_WORDS]
+    core = [
+        tok
+        for tok in meaningful
+        if tok not in _PEEK_META_TOKENS and not tok.isdigit()
+    ]
+    selected = core or meaningful or tokens
+    unique_tokens = list(dict.fromkeys(selected))
+    return " AND ".join(f'"{tok}"' for tok in unique_tokens)
+
+
+def _anchor_regex_pattern(anchor: str) -> str:
+    """Build a word-boundary regex allowing singular/plural '*wing(s)' inflections."""
+    if anchor.endswith("wings") and len(anchor) >= 6:
+        return rf"\b{re.escape(anchor[:-1])}s?\b"
+    if anchor.endswith("wing") and len(anchor) >= 5:
+        return rf"\b{re.escape(anchor)}s?\b"
+    return rf"\b{re.escape(anchor)}\b"
+
+
+def _canonical_entity_key(anchor: str) -> str:
+    core = _ROYAL_PREFIX_RE.sub("", anchor.strip().lower()).strip() or anchor.strip().lower()
+    if core.endswith("wings") and len(core) >= 6:
+        return core[:-1]
+    return core
+
+
 def extract_entity_anchors(conn: sqlite3.Connection, raw_query: str) -> tuple[str, ...]:
     """Identify canonical Wings of Fire entity tags explicitly mentioned in `raw_query`.
 
@@ -292,10 +359,18 @@ def extract_entity_anchors(conn: sqlite3.Connection, raw_query: str) -> tuple[st
     candidates: set[str] = set()
     for row in rows:
         for raw_tag in json.loads(row["entity_tags_json"]):
-            tag = str(raw_tag).strip().lower()
+            raw_lower = str(raw_tag).strip().lower()
+            if raw_lower in _NON_ANCHOR_DESCRIPTIVE_TAGS:
+                continue
+            tag = _POSSESSIVE_RE.sub("", raw_lower).strip()
             if len(tag) < 3 or tag in _NON_ANCHOR_DESCRIPTIVE_TAGS:
                 continue
             candidates.add(tag)
+
+            # Support singular dragon tribe forms ("HiveWings" -> "hivewing").
+            if tag.endswith("wings") and len(tag) >= 6:
+                candidates.add(tag[:-1])
+
             # Also recognize stripped royal short-names ("Queen Thorn" -> "thorn").
             short_royal = _ROYAL_PREFIX_RE.sub("", tag).strip()
             if (
@@ -319,14 +394,54 @@ def extract_entity_anchors(conn: sqlite3.Connection, raw_query: str) -> tuple[st
     return tuple(matched)
 
 
+def extract_distinct_entities(conn: sqlite3.Connection, raw_text: str) -> tuple[str, ...]:
+    """Return distinct human-readable entity mentions in `raw_text` without overlap duplicates.
+
+    Merges overlapping spans (e.g. 'Scarlet' inside 'Queen Scarlet' or 'Darkstalker'
+    inside 'Darkstalker\\'s Scroll') and singular/plural tribe forms so callers can
+    tell whether a prior turn had exactly 1 obvious subject vs. 2+ competing entities.
+    """
+    anchors = extract_entity_anchors(conn, raw_text)
+    if not anchors:
+        return ()
+
+    cleaned = _POSSESSIVE_RE.sub("", raw_text)
+    cleaned_lower = cleaned.lower()
+
+    spans: list[tuple[int, int, str]] = []
+    for anchor in anchors:
+        for m in re.finditer(rf"\b{re.escape(anchor)}\b", cleaned_lower):
+            surface = cleaned[m.start() : m.end()].strip()
+            spans.append((m.start(), m.end(), surface))
+
+    # Prefer longer enclosing spans first (e.g. 'Queen Scarlet' over 'Scarlet').
+    spans.sort(key=lambda item: (item[0], -(item[1] - item[0])))
+    kept: list[tuple[int, int, str]] = []
+    for start, end, surface in spans:
+        if any(start >= ks and end <= ke for ks, ke, _ in kept):
+            continue
+        kept.append((start, end, surface))
+
+    distinct: list[str] = []
+    seen_keys: set[str] = set()
+    for _, _, surface in kept:
+        key = _canonical_entity_key(surface)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        label = surface if any(ch.isupper() for ch in surface) else surface.title()
+        distinct.append(label)
+
+    return tuple(distinct)
+
+
 def hit_matches_anchors(hit: LoreHit, anchors: tuple[str, ...]) -> bool:
     """Return True if `anchors` is empty or `hit` mentions at least one anchor."""
     if not anchors:
         return True
-    haystack = (
-        f"{hit.entry.title} {' '.join(hit.entry.entity_tags)} {hit.entry.content}"
-    ).lower()
-    return any(re.search(rf"\b{re.escape(anchor)}\b", haystack) for anchor in anchors)
+    raw_haystack = f"{hit.entry.title} {' '.join(hit.entry.entity_tags)} {hit.entry.content}"
+    haystack = _POSSESSIVE_RE.sub("", raw_haystack).lower()
+    return any(re.search(_anchor_regex_pattern(anchor), haystack) for anchor in anchors)
 
 
 def search_lore(
@@ -396,7 +511,7 @@ def search_lore(
         peek_fts_query = (
             build_anchor_peek_fts_query(anchors)
             if anchors
-            else build_fts_query(query, operator="AND")
+            else build_unanchored_peek_fts_query(query)
         )
         if peek_fts_query:
             spoiler_warning = _peek_locked_books(
