@@ -199,6 +199,7 @@ flowchart LR
 - [AGENTS.md](../AGENTS.md) — Workspace rules (`MISTAKES.md` & `DEBUGGING.txt` read-only protection + Two-Checkpoint Git Cadence + `/sync-pc`)
 - [MISTAKES.md](../MISTAKES.md) — User-owned engineering mistake & learning log *(consolidated earlier `DEBUGGING.txt` notes)*
 - [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`)
+- [.agents/skills/mistakes/SKILL.md](../.agents/skills/mistakes/SKILL.md) — Interactive `MISTAKES.md` write-lock controller (`/mistakes`: one-time update, toggle ON, toggle OFF)
 
 ### Data Assets (`data/`)
 - [books.json](../data/catalog/books.json) — 34 canonical *Wings of Fire* publications (Arcs 1–4, Legends, Winglets #1–#5, Guide, Graphic Novels)

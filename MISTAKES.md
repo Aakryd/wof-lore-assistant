@@ -234,4 +234,15 @@ Root cause → Fix / Regression test.**
 * **Root cause:** Happy-path environment/JSON parsing, Linux-style case-sensitive filename checks on Windows, missing NUL-byte validator on `description`, and default SQLite connection pragmas.
 * **Fix & Test:** Enforced `1 <= WOF_EMBEDDING_DIMENSIONS <= 4096` (`ConfigurationError`), wrapped Ollama JSON/empty-vector faults in `LLMServiceError`, normalized `find_forbidden_staged_files()` to lowercase with expanded secret/DB patterns, stripped `\x00` on `description`, added `<lore_context>` / `<reader_question>` structural tags, caught `(KeyboardInterrupt, EOFError)` in `cli.py`, and enabled `PRAGMA journal_mode = WAL;` + `busy_timeout = 5000` on file-backed SQLite DBs; verified by `test_r2_c4_c5_c6_c8_config_dims_ollama_faults_sync_guard_and_sqlite_wal` (`tests/test_redteam.py`).
 
+---
+
+## 2026-12-30 — CLI `inspect` mode crashed offline despite local SQLite vector cache (+ WAL `.db-shm` gitignore)
+* **Layer:** CLI Retrieval Mode & Vector Coordinate Space (`cli.py`, `providers.py`, `.gitignore`)
+* **What happened:** After shutting off Wi-Fi on the local machine (with all 23 Gemini embeddings already cached in `data/wof_lore.db`), asking `"Why is clay fireproof?"` in CLI `inspect` mode crashed with `LLMServiceError: Gemini embedding network/transport error (ConnectError): [Errno 11001] getaddrinfo failed`. In addition, enabling SQLite `WAL` mode created an untracked `data/wof_lore.db-shm` file.
+* **Root cause:**
+  1. **Vector-space coupling:** Even though the 23 document vectors were cached locally, computing cosine similarity ($\cos\theta = \mathbf{q} \cdot \mathbf{d}$) against 768-dim `gemini-embedding-001` vectors requires embedding the *new query string* $\mathbf{q}$ with that exact same cloud neural model (a local hash vector lives in an incompatible coordinate space).
+  2. **Layer bypass:** FastAPI `/chat` and CLI `rag` mode routed retrieval through `_retrieve_for_rag()` (which caught `LLMServiceError` and fell back to local SQLite FTS5 `search_lore()`), whereas CLI `inspect` mode (`cli.py` line 357) called `hybrid_search_lore()` directly with no `try / except LLMServiceError` fallback—and `.gitignore` listed `.db-wal` without WAL's companion `.db-shm` shared-memory index file.
+* **Fix & Test:** Added `_cli_retrieve_lore()` in `cli.py` so both initial `inspect` searches and uppercase-`'Y'` spoiler reveals automatically degrade to 100% local SQLite FTS5 keyword search when offline, and added `data/*.db-shm` / `data/*.sqlite*` to `.gitignore`; verified by `test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off` (`tests/test_redteam.py`).
+
+
 

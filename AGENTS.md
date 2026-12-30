@@ -6,8 +6,8 @@ description: Project-specific agent guardrails for the Wings of Fire Lore Assist
 
 ## User-Owned Files (`MISTAKES.md` & `DEBUGGING.txt`)
 - **Initial creation allowed (only if missing):** When starting a new project that does not yet have a `MISTAKES.md`, you may create `MISTAKES.md` automatically using the user's base template customized for that project's layers.
-- **Strictly read-only once created:** Once `MISTAKES.md` or `DEBUGGING.txt` exists, **never** edit, overwrite, append to, delete, or otherwise modify them.
-- Both `MISTAKES.md` and `DEBUGGING.txt` are tracked in Git so they sync across the user's computers—always include the user's own edits to them when committing/pushing changes, while never altering their contents yourself.
+- **Protected by default (`READ_ONLY`), controllable via `/mistakes`:** Once `MISTAKES.md` exists, follow the active lock mode in `~/.gemini/config/rules/mistakes-log.md` (`READ_ONLY` by default—never modify `MISTAKES.md` unless the user invokes `/mistakes` to run a **one-time** update, **toggles ON** `AGENT_WRITABLE` mode, or gives an explicit override in chat; **toggle OFF** restores `READ_ONLY`). Never delete or overwrite existing user-written entries.
+- `MISTAKES.md` is tracked in Git so it syncs across the user's computers—always include updates to it when committing/pushing changes.
 
 ## Git & GitHub Cadence
 - **Checkpoint 1 — After Phase Build & Automated Tests:** Once a main phase is implemented and `pytest` passes, create a clean commit and push to `origin/main`.
