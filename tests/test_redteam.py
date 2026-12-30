@@ -21,7 +21,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from wof_assistant.api.app import create_app
-from wof_assistant.cli import _edit_profile_wizard, ensure_demo_users
+from wof_assistant.cli import _cli_retrieve_lore, _edit_profile_wizard, ensure_demo_users, format_search_result
 from wof_assistant.config import load_settings
 from wof_assistant.db import get_connection
 from wof_assistant.hybrid_search import hybrid_search_lore
@@ -778,3 +778,56 @@ def test_r2_c4_c5_c6_c8_config_dims_ollama_faults_sync_guard_and_sqlite_wal(
             assert int(busy) == 5000
         finally:
             conn.close()
+
+
+def test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off() -> None:
+    """Reproduces live CLI bench catch: cached Gemini DB + Wi-Fi off in inspect mode."""
+    embed_provider = GeminiEmbeddingProvider.__new__(GeminiEmbeddingProvider)
+
+    class OfflineModels:
+        def embed_content(self, **kwargs: object) -> object:
+            raise ConnectionError("[Errno 11001] getaddrinfo failed")
+
+    class OfflineClient:
+        models = OfflineModels()
+
+    embed_provider._client = OfflineClient()  # type: ignore[assignment]
+    embed_provider._model = "gemini-embedding-001"
+    embed_provider._dimensions = 768
+
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+
+        # Initial CLI inspect query with Wi-Fi off degrades to local SQLite FTS5
+        res, notice = _cli_retrieve_lore(
+            conn,
+            catalog,
+            "Tell me about Sunny",
+            "reader_book1",
+            embed_provider,
+        )
+        assert notice is not None
+        assert "getaddrinfo failed" in notice
+        assert len(res.hits) == 1
+        assert res.hits[0].entry.book_id == "main_01"
+        assert res.spoiler_warning is not None
+        assert "main_05" in [b.id for b in res.spoiler_warning.locked_books]
+
+        rendered = format_search_result(res, notice=notice)
+        assert "Falling back to 100% local SQLite FTS5 keyword search" in rendered
+
+        # One-time uppercase 'Y' spoiler reveal in CLI inspect mode also works offline!
+        revealed, rev_notice = _cli_retrieve_lore(
+            conn,
+            catalog,
+            "Tell me about Sunny",
+            "reader_book1",
+            embed_provider,
+            override_book_ids=["main_05"],
+        )
+        assert rev_notice is not None
+        assert any(h.entry.book_id == "main_05" and h.is_spoiler for h in revealed.hits)
+    finally:
+        conn.close()

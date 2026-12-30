@@ -3,7 +3,7 @@
 **Project Started:** December 21, 2026  
 **Last Updated:** December 30, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`63/63` Tests across Rounds 1–2) — Ready for Phase 4 (Local Web Chat UI)
+**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`64/64` Tests across Rounds 1–2 + Live Bench) — Ready for Phase 4 (Local Web Chat UI)
 
 | Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Two-Round Red-Team Audit & Hardening) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -13,7 +13,7 @@
 | **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Phrase-exact, singular/plural & common-word disambiguated tags |
 | **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Immutable & self-healing `[preset]` profiles + strict ID/name/slug guards |
 | **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + downgrade & pronoun coreference handling |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `63 / 63` passing (`2.03s`, 9 modules, `0` warnings) |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `64 / 64` passing (`2.56s`, 9 modules, `0` warnings) |
 | **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`, `373fa79` + Round 2 hardening checkpoint |
 
 ---
@@ -153,7 +153,11 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - **`R2-S1` (Multi-Turn Pronoun Resolution + Ambiguity Clarification):** Added `resolve_conversational_query()` ([rag.py](../src/wof_assistant/rag.py)) and span-deduplicated `extract_distinct_entities()` ([search.py](../src/wof_assistant/search.py)) so pronoun follow-ups (`"Who are her parents?"`, `"What happens to him later?"`) carry forward an obvious single-entity antecedent from the preceding safe turn, or short-circuit (`retrieval_mode="clarification_needed"`) to ask the reader to clarify when 2+ entities or 0 safe antecedents exist.
   - **`R2-S2` & `R2-S4` (Singular Tribe Inflections, Possessive Tags & Meta-Word Peeks):** Indexed singular `*wing` forms alongside plural `*wings` tags, stripped `'s` consistently across tags and queries (`"Darkstalker's Scroll"`), and stripped reader meta-tokens (`"in Book 2"`, `"later"`) from `build_unanchored_peek_fts_query()` ([search.py](../src/wof_assistant/search.py)).
   - **`R2-S3` (`STRICT` Mode Side-Channel Scrubbing):** Scrubbed `overridden_book_ids`, `used_spoiler_override`, and `contains_locked_spoilers` on redacted messages when a profile is in `strict` spoiler mode ([app.py](../src/wof_assistant/api/app.py)).
-  - **`R2-C1`–`R2-C8` (Dimension-Aware Vector Sync, Auto-Slug Truncation, `preset_key` Conflict Guard, Config/Ollama Guards, Sync Case-Insensitivity, XML Prompt Isolation & SQLite WAL):** Checked `emb.dimensions` during `sync_embeddings()` and vector queries ([vectors.py](../src/wof_assistant/vectors.py)), truncated 60–80 char `display_name` slugs to `<= 64` chars, rejected bogus/conflicting `unlocked_book_ids` alongside `preset_key` (`422`), validated `1 <= WOF_EMBEDDING_DIMENSIONS <= 4096` ([config.py](../src/wof_assistant/config.py)), wrapped Ollama JSON/empty-embedding errors in `LLMServiceError` ([providers.py](../src/wof_assistant/providers.py)), expanded case-insensitive secret guards in [sync.py](../src/wof_assistant/sync.py), wrapped RAG prompts in `<lore_context>` / `<reader_question>` tags, added clean CLI `Ctrl+C`/`EOFError` handling, and enabled file-backed SQLite `WAL` mode + `busy_timeout=5000` ([db.py](../src/wof_assistant/db.py)) (**63/63 passing tests, 0 warnings**).
+  - **`R2-C1`–`R2-C8` (Dimension-Aware Vector Sync, Auto-Slug Truncation, `preset_key` Conflict Guard, Config/Ollama Guards, Sync Case-Insensitivity, XML Prompt Isolation & SQLite WAL):** Checked `emb.dimensions` during `sync_embeddings()` and vector queries ([vectors.py](../src/wof_assistant/vectors.py)), truncated 60–80 char `display_name` slugs to `<= 64` chars, rejected bogus/conflicting `unlocked_book_ids` alongside `preset_key` (`422`), validated `1 <= WOF_EMBEDDING_DIMENSIONS <= 4096` ([config.py](../src/wof_assistant/config.py)), wrapped Ollama JSON/empty-embedding errors in `LLMServiceError` ([providers.py](../src/wof_assistant/providers.py)), expanded case-insensitive secret guards in [sync.py](../src/wof_assistant/sync.py), wrapped RAG prompts in `<lore_context>` / `<reader_question>` tags, added clean CLI `Ctrl+C`/`EOFError` handling, and enabled file-backed SQLite `WAL` mode + `busy_timeout=5000` ([db.py](../src/wof_assistant/db.py)) (**63/63 passing tests, 0 warnings**, `20f7cbe`, `eb834ad`).
+
+#### 5. Live Bench Wi-Fi Disconnect Fix — CLI `inspect` Mode Offline FTS5 Fallback
+- Hands-on offline bench testing (`Wi-Fi` shut off with 23 Gemini vectors already cached in local `data/wof_lore.db`) revealed that while FastAPI `/chat` and CLI `rag` mode caught `LLMServiceError` (`ConnectError`) via `_retrieve_for_rag()`, CLI `inspect` mode ([cli.py](../src/wof_assistant/cli.py)) called `hybrid_search_lore()` directly—raising an uncaught `LLMServiceError` when `GeminiEmbeddingProvider.embed_query()` tried to embed the new user question in Google's cloud vector space.
+- Added `_cli_retrieve_lore()` in [cli.py](../src/wof_assistant/cli.py) wrapping both initial `inspect`-mode queries and uppercase-`'Y'` spoiler reveals with automatic offline fallback to 100% local SQLite FTS5 BM25 keyword search (`search_lore()`), locked in by `test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off` ([test_redteam.py](../tests/test_redteam.py)) (**64/64 passing tests, 0 warnings**).
 
 ```mermaid
 flowchart LR
@@ -222,7 +226,7 @@ flowchart LR
 - [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
 - [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
 
-### Automated Test Suite (`tests/` — 63 Tests)
+### Automated Test Suite (`tests/` — 64 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -231,7 +235,7 @@ flowchart LR
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 - [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
-- [test_redteam.py](../tests/test_redteam.py) — 15 tests *(Dec 30)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) covering preset immutability & self-healing, downgrade history/transcript redaction, per-profile private threads, common-word/singular-tribe/possessive/royal anchor precision, multi-turn pronoun carry-forward & ambiguity clarification, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, vector dimension resyncing, `user_id`/slug/`preset_key`/NUL/dimension validators, case-insensitive `wof-sync` guards, zero SSE ghost threads, and SQLite WAL concurrency
+- [test_redteam.py](../tests/test_redteam.py) — 16 tests *(Dec 30)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) + live bench CLI `inspect` offline FTS5 fallback covering preset immutability & self-healing, downgrade history/transcript redaction, per-profile private threads, common-word/singular-tribe/possessive/royal anchor precision, multi-turn pronoun carry-forward & ambiguity clarification, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, vector dimension resyncing, `user_id`/slug/`preset_key`/NUL/dimension validators, case-insensitive `wof-sync` guards, zero SSE ghost threads, and SQLite WAL concurrency
 
 ---
 
@@ -241,7 +245,7 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (63 tests, 0 warnings)
+# Run the full offline test suite (64 tests, 0 warnings)
 pytest -v
 
 # Start the FastAPI server locally (or use --host 0.0.0.0 for LAN/mobile Wi-Fi testing)

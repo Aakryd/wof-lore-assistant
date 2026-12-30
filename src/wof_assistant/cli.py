@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Iterable
 
 from wof_assistant.catalog import BookCatalog
 from wof_assistant.config import load_settings
@@ -47,6 +48,7 @@ from wof_assistant.repository import (
     list_users,
     update_user_progress,
 )
+from wof_assistant.search import search_lore
 from wof_assistant.vectors import sync_embeddings
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -142,9 +144,46 @@ def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[Us
     return list_users(conn)
 
 
-def format_search_result(result: SearchResult) -> str:
+def _cli_retrieve_lore(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    query: str,
+    user_id: str,
+    embedder: EmbeddingProvider,
+    *,
+    override_book_ids: Iterable[str] | None = None,
+) -> tuple[SearchResult, str | None]:
+    """Run hybrid retrieval in CLI inspect mode with automatic offline FTS5 fallback."""
+    try:
+        result = hybrid_search_lore(
+            conn,
+            catalog,
+            query,
+            user_id,
+            embedder,
+            override_book_ids=override_book_ids,
+        )
+        return result, None
+    except LLMServiceError as exc:
+        fallback = search_lore(
+            conn,
+            catalog,
+            query,
+            user_id,
+            override_book_ids=override_book_ids,
+        )
+        notice = (
+            f"[Notice: {exc}]\n"
+            "Falling back to 100% local SQLite FTS5 keyword search while offline:"
+        )
+        return fallback, notice
+
+
+def format_search_result(result: SearchResult, *, notice: str | None = None) -> str:
     """Format raw retrieval hits cleanly for inspection/debugging."""
     lines: list[str] = []
+    if notice:
+        lines.append(notice)
     if result.used_spoiler_override:
         lines.append("=== [SPOILER OVERRIDE ACTIVE FOR THIS QUERY ONLY] ===")
 
@@ -354,15 +393,21 @@ def main() -> None:
                     elif answer.lower() in {"y", "yes"}:
                         print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
             else:
-                result = hybrid_search_lore(conn, catalog, query, active_user.id, embedder)
-                print("\n" + format_search_result(result))
+                result, offline_notice = _cli_retrieve_lore(
+                    conn,
+                    catalog,
+                    query,
+                    active_user.id,
+                    embedder,
+                )
+                print("\n" + format_search_result(result, notice=offline_notice))
                 if result.spoiler_warning is not None:
                     answer = input(
                         "\nType uppercase 'Y' to reveal spoilers from those locked book(s) for THIS question only [n]: "
                     ).strip()
                     if answer == "Y":
                         locked_ids = [b.id for b in result.spoiler_warning.locked_books]
-                        revealed_hits = hybrid_search_lore(
+                        revealed_hits, reveal_notice = _cli_retrieve_lore(
                             conn,
                             catalog,
                             query,
@@ -370,7 +415,13 @@ def main() -> None:
                             embedder,
                             override_book_ids=locked_ids,
                         )
-                        print("\n" + format_search_result(revealed_hits))
+                        print(
+                            "\n"
+                            + format_search_result(
+                                revealed_hits,
+                                notice=reveal_notice,
+                            )
+                        )
                     elif answer.lower() in {"y", "yes"}:
                         print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
     except (KeyboardInterrupt, EOFError):
