@@ -177,3 +177,61 @@ Root cause → Fix / Regression test.**
 * **Root cause:** `_prepare_chat_turn()` inserted a new `conversations` row *before* SSE streaming completed; Python search functions trusted callers not to pass `limit <= 0` when bypassing FastAPI's `ge=1` validator; CLI spoiler confirmation used `.lower() in {"y", "yes"}`.
 * **Fix & Test:** Deferred `create_conversation()` until generation finishes, guarded `limit <= 0` in `search_lore()` / `hybrid_search_lore()` / `reciprocal_rank_fusion()`, and required uppercase `'Y'` for CLI spoiler reveals; verified by `test_c4_aborted_sse_stream_does_not_leave_ghost_conversation` and `test_c5_non_positive_search_limits_return_empty_hits` (`tests/test_redteam.py`).
 
+---
+
+## 2026-12-30 — `[R2-S1]` Multi-turn pronoun follow-ups (`"Who are her parents?"`) lost entity context
+* **Layer:** Multi-Turn Conversational Retrieval (`rag.py`, `search.py`)
+* **What happened:** Asking `"Tell me about Sunny"` on Turn 1 warned `main_05`, whereas following up on Turn 2 with `"Who are her parents?"` emitted **zero** Book 5 spoiler warning; asking `"Who is Umber?"` (`['main_06', 'main_16']`) followed by `"What happens to him later?"` forgot `"Umber"` and falsely warned *Winglets: Assassin* and *Legends: Darkstalker* on the word `"later"`.
+* **Root cause:** Retrieval was stateless across turns—`_retrieve_for_rag()` passed only the latest raw `question` string to `hybrid_search_lore()`, so pronoun-only follow-ups had no entity anchor (and blindly guessing when 2+ entities appeared in Turn 1 would risk fetching the wrong character).
+* **Fix & Test:** Added span-deduplicated `extract_distinct_entities()` (`search.py`) and `resolve_conversational_query()` (`rag.py`): when a follow-up uses personal pronouns (`he`, `him`, `his`, `she`, `her`, `they`, `them`, `their`) with no explicit entity, it carries forward the subject if the preceding safe turn named **1 obvious entity**, or short-circuits (`retrieval_mode="clarification_needed"`, `llm_called=False`) asking the user to clarify when 2+ entities or 0 safe antecedents exist; verified by `test_r2_s1_multiturn_pronoun_followups_carry_obvious_entity_or_request_clarification` (`tests/test_redteam.py`).
+
+---
+
+## 2026-12-30 — `[R2-S2 & R2-S4]` Singular tribe inflections, possessive tags, & `"in Book 2"` meta-words missed spoiler peeks
+* **Layer:** Entity Anchoring & Unanchored FTS5 Peeks (`search.py`)
+* **What happened:**
+  1. `"Does Clay ever meet a HiveWing?"` anchored only on `"clay"` and missed `"HiveWing"` (no Book 11 warning).
+  2. `"Darkstalker's Scroll"` could *never* match as a full tag in `extract_entity_anchors()`.
+  3. `"Who is Whirlpool?"` flagged `main_02`, whereas `"What happened to Whirlpool in Book 2?"` missed `main_02` completely.
+* **Root cause:** `starter_lore.json` stored plural tribe tags (`"HiveWings"`), while regex matching didn't generate singular `*wing` forms; `_POSSESSIVE_RE` stripped `'s` from `raw_query` (`"darkstalker scroll"`) without stripping `'s` from `raw_tag` (`"darkstalker's scroll"`); and unanchored `AND` peeks required reader meta-words (`"book"`, `"2"`, `"later"`) to appear inside in-universe passage text.
+* **Fix & Test:** Indexed singular `*wing` candidates alongside plural `*wings` tags, stripped `'s` symmetrically on both tags and queries, and added `build_unanchored_peek_fts_query()` to strip meta-reference tokens and digits before `AND` peeking; verified by `test_r2_s2_and_s4_singular_tribes_possessive_tags_and_meta_word_peeks` (`tests/test_redteam.py`).
+
+---
+
+## 2026-12-30 — `[R2-S3]` `STRICT` mode transcript redaction still leaked override metadata side-channels
+* **Layer:** API Response Serialization (`api/app.py` → `_to_message_schema`)
+* **What happened:** After using a one-time spoiler override for `main_10` and later switching that profile to `strict` mode, `GET /conversations/{id}` hid `content` and `citations`, yet still returned `overridden_book_ids: ["main_10"]`, `used_spoiler_override: true`, and `contains_locked_spoilers: true`.
+* **Root cause:** `_to_message_schema()` conditionally cleared `citations` and `spoiler_warning` in `STRICT` mode while passing `msg.overridden_book_ids`, `msg.used_spoiler_override`, and `contains_locked` straight through to `ChatMessageSchema`.
+* **Fix & Test:** Scrubbed `overridden_book_ids=[]`, `used_spoiler_override=False`, and `contains_locked_spoilers=False` whenever `should_redact and user.spoiler_mode is SpoilerMode.STRICT`; verified by `test_r2_s3_strict_mode_scrubs_all_override_metadata_side_channels` (`tests/test_redteam.py`).
+
+---
+
+## 2026-12-30 — `[R2-C1]` Changing `WOF_EMBEDDING_DIMENSIONS` skipped re-embedding and crashed search (`500`)
+* **Layer:** Vector Store Incremental Sync (`vectors.py`, `providers.py`)
+* **What happened:** When using an embedder whose `model_name` did not embed dimensionality (such as `OllamaEmbeddingProvider` `"ollama:nomic-embed-text"`), changing `WOF_EMBEDDING_DIMENSIONS` from `768` to `256` caused `sync_embeddings()` to skip all 23 entries (`skipped=23`) and then crash `hybrid_search_lore()` with `ValueError: Vector dimension mismatch: 256 vs 768`.
+* **Root cause:** `sync_embeddings()` checked `existing_model == embedder.model_name` and `existing_hash == content_hash`, omitting `existing_dimensions == embedder.dimensions`, and vector queries did not filter on `emb.dimensions`.
+* **Fix & Test:** Added `existing_dimensions == embedder.dimensions` to `sync_embeddings()` and filtered `AND emb.dimensions = ?` (plus length guards) in `vector_search_allowed()` and `vector_peek_locked_books()`; verified by `test_r2_c1_vector_dimension_changes_reembed_without_dimension_mismatch_crash` (`tests/test_redteam.py`).
+
+---
+
+## 2026-12-30 — `[R2-C2 & R2-C3]` 60–80 char `display_name` auto-slug overflow & `preset_key` + `unlocked_book_ids` loophole
+* **Layer:** Profile Creation & Update Validation (`api/app.py`, `cli.py`)
+* **What happened:**
+  1. Sending a valid 72-character `display_name` (within `CreateUserRequest`'s `max_length=80`) with no `user_id` failed with `422: user_id must be 1-64 characters...` (and crashed `cli.py` `/new` with `ValueError`).
+  2. Calling `POST /users` with both `"preset_key": "book_1"` and `"unlocked_book_ids": ["COMPLETELY_FAKE_BOOK_999"]` returned `201 Created` instead of `422`, while `PUT /users/{id}` with both fields silently dropped `unlocked_book_ids`.
+* **Root cause:** Auto-slug generation prepended `"custom_"` to an untruncated 80-char slug (`87 > 64`), and `post_user()` passed `explicit_ids=None` whenever `preset_key` was set—bypassing catalog validation on `unlocked_book_ids`.
+* **Fix & Test:** Truncated auto-generated slugs to 48 chars (`custom_<slug[:48]>`), validated `unlocked_book_ids` unconditionally before set math, and rejected conflicting `preset_key` + non-empty `unlocked_book_ids` payloads with `422`; verified by `test_r2_c2_c3_c7_long_display_names_preset_conflicts_and_nul_descriptions` (`tests/test_redteam.py`).
+
+---
+
+## 2026-12-30 — `[R2-C4..C8]` `.env` dimension bounds, Ollama HTML errors, Windows `.ENV` sync guard, NUL descriptions, & SQLite WAL
+* **Layer:** Config, Providers, Git Sync Guard, Prompt Hygiene, CLI & SQLite Concurrency (`config.py`, `providers.py`, `sync.py`, `rag.py`, `api/schemas.py`, `cli.py`, `db.py`)
+* **What happened:**
+  1. Invalid `WOF_EMBEDDING_DIMENSIONS` values (`"abc"`, `"0"`, `"-768"`) crashed with raw `int()` errors or accepted `<= 0`.
+  2. Non-JSON HTML proxy responses or `{"embeddings": []}` from local Ollama raised `JSONDecodeError` / `RuntimeError` instead of `LLMServiceError`.
+  3. `find_forbidden_staged_files()` used case-sensitive matching, missing Windows `.ENV`, `.env.production`, `.sqlite3`, `.pem`, and `.key`.
+  4. `UpdateUserRequest.description` allowed raw `\x00` bytes; `cli.py` printed raw tracebacks on `Ctrl+C` / `EOFError`; and file-backed SQLite used default journal locking instead of `WAL`.
+* **Root cause:** Happy-path environment/JSON parsing, Linux-style case-sensitive filename checks on Windows, missing NUL-byte validator on `description`, and default SQLite connection pragmas.
+* **Fix & Test:** Enforced `1 <= WOF_EMBEDDING_DIMENSIONS <= 4096` (`ConfigurationError`), wrapped Ollama JSON/empty-vector faults in `LLMServiceError`, normalized `find_forbidden_staged_files()` to lowercase with expanded secret/DB patterns, stripped `\x00` on `description`, added `<lore_context>` / `<reader_question>` structural tags, caught `(KeyboardInterrupt, EOFError)` in `cli.py`, and enabled `PRAGMA journal_mode = WAL;` + `busy_timeout = 5000` on file-backed SQLite DBs; verified by `test_r2_c4_c5_c6_c8_config_dims_ollama_faults_sync_guard_and_sqlite_wal` (`tests/test_redteam.py`).
+
+
