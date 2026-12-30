@@ -119,17 +119,24 @@ def ensure_demo_users(conn: sqlite3.Connection, catalog: BookCatalog) -> list[Us
                 description=description,
             )
         else:
-            # Keep preset metadata (`is_preset`, clean display name & description) up to date.
+            # Self-heal preset metadata, spoiler mode, and canonical book sets on startup
+            # so built-in preset profiles always match their advertised reading horizon.
             with conn:
                 conn.execute(
                     """
                     UPDATE users
                     SET is_preset = 1,
                         display_name = ?,
-                        description = CASE WHEN description = '' THEN ? ELSE description END
+                        description = ?,
+                        spoiler_mode = ?
                     WHERE id = ?
                     """,
-                    (display_name, description, user_id),
+                    (display_name, description, mode.value, user_id),
+                )
+                conn.execute("DELETE FROM user_unlocked_books WHERE user_id = ?", (user_id,))
+                conn.executemany(
+                    "INSERT INTO user_unlocked_books (user_id, book_id) VALUES (?, ?)",
+                    [(user_id, book_id) for book_id in sorted(book_ids)],
                 )
 
     return list_users(conn)
@@ -321,9 +328,9 @@ def main() -> None:
                 print("\n" + format_rag_response(response))
                 if response.spoiler_warning is not None:
                     answer = input(
-                        "\nReveal spoilers from those locked book(s) for THIS question only? [y/N]: "
-                    ).strip().lower()
-                    if answer in {"y", "yes"}:
+                        "\nType uppercase 'Y' to reveal spoilers from those locked book(s) for THIS question only [n]: "
+                    ).strip()
+                    if answer == "Y":
                         locked_ids = [b.id for b in response.spoiler_warning.locked_books]
                         revealed = ask_lore_assistant(
                             conn,
@@ -335,14 +342,16 @@ def main() -> None:
                             override_book_ids=locked_ids,
                         )
                         print("\n" + format_rag_response(revealed))
+                    elif answer.lower() in {"y", "yes"}:
+                        print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
             else:
                 result = hybrid_search_lore(conn, catalog, query, active_user.id, embedder)
                 print("\n" + format_search_result(result))
                 if result.spoiler_warning is not None:
                     answer = input(
-                        "\nReveal spoilers from those locked book(s) for THIS question only? [y/N]: "
-                    ).strip().lower()
-                    if answer in {"y", "yes"}:
+                        "\nType uppercase 'Y' to reveal spoilers from those locked book(s) for THIS question only [n]: "
+                    ).strip()
+                    if answer == "Y":
                         locked_ids = [b.id for b in result.spoiler_warning.locked_books]
                         revealed_hits = hybrid_search_lore(
                             conn,
@@ -353,6 +362,8 @@ def main() -> None:
                             override_book_ids=locked_ids,
                         )
                         print("\n" + format_search_result(revealed_hits))
+                    elif answer.lower() in {"y", "yes"}:
+                        print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
     finally:
         conn.close()
 
@@ -492,6 +503,13 @@ def _edit_profile_wizard(
     catalog: BookCatalog,
     profile: UserProfile,
 ) -> UserProfile:
+    if profile.is_preset:
+        print(
+            f"\nPreset profile '{profile.display_name}' is built-in and cannot be modified. "
+            "Use '/new' to create a custom reader profile instead."
+        )
+        return profile
+
     print(f"\n--- Edit Profile: {profile.display_name} ---")
     replace = input("Reset from a preset first? [y/N]: ").strip().lower()
     if replace in {"y", "yes"}:

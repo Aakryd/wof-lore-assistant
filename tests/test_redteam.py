@@ -1,0 +1,485 @@
+"""Regression tests for all 10 Phase 3 Red-Team & Spoiler Security Audit findings.
+
+Covers:
+- S-1: Built-in `[preset]` profile immutability (`403` / `PresetProfileError`) & startup self-healing
+- S-2: Profile downgrade history leak prevention (RAG prompt exclusion + transcript redaction)
+- S-3: Per-profile private conversation threads (`user_id` required + `403` cross-profile block)
+- S-4: Disambiguating common English words ("hope", "sky", "blue", "leaf", "freedom") from character tags
+- S-5: Phrase-exact locked-book peeking for multi-word royal anchors ("Queen Scarlet", "Prince Mulberry")
+- C-1: Wi-Fi / DNS / socket drop wrapping into `LLMServiceError` with local-passage fallback
+- C-2: Rejecting URL-breaking slash / traversal `user_id` values (`422`)
+- C-3: Rejecting whitespace-only / NUL-byte `display_name` and `question` payloads (`422`)
+- C-4: Zero `0`-message ghost conversations when an SSE `/chat/stream` client disconnects early
+- C-5: Non-positive `limit <= 0` bounds in `search_lore` / `hybrid_search_lore` and CLI uppercase `'Y'`
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+
+import pytest
+from fastapi.testclient import TestClient
+
+from wof_assistant.api.app import create_app
+from wof_assistant.cli import _edit_profile_wizard, ensure_demo_users
+from wof_assistant.config import load_settings
+from wof_assistant.db import get_connection
+from wof_assistant.hybrid_search import hybrid_search_lore
+from wof_assistant.ingest import bootstrap_database
+from wof_assistant.models import LLMServiceError, PresetProfileError
+from wof_assistant.providers import (
+    GeminiEmbeddingProvider,
+    GeminiLLMClient,
+    LocalHashEmbeddingProvider,
+)
+from wof_assistant.repository import get_user, update_user_progress
+from wof_assistant.search import extract_entity_anchors, search_lore
+from wof_assistant.vectors import sync_embeddings
+
+
+class RecordingMockLLM:
+    def __init__(
+        self,
+        chunks: tuple[str, ...] = (
+            "Grounded answer ",
+            "[The Dragonet Prophecy, Ch. 1-5].",
+        ),
+    ) -> None:
+        self.chunks = chunks
+        self.calls: list[tuple[str, str]] = []
+
+    @property
+    def model_name(self) -> str:
+        return "mock:redteam"
+
+    def generate(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float = 0.2,
+    ) -> str:
+        self.calls.append((system_prompt, user_prompt))
+        return "".join(self.chunks)
+
+    def generate_stream(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float = 0.2,
+    ) -> Iterator[str]:
+        self.calls.append((system_prompt, user_prompt))
+        yield from self.chunks
+
+
+@pytest.fixture()
+def redteam_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[tuple[TestClient, RecordingMockLLM]]:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    settings = load_settings(load_env_file=False)
+    conn = get_connection(":memory:", check_same_thread=False)
+    llm = RecordingMockLLM()
+    embedder = LocalHashEmbeddingProvider(dimensions=128)
+    app = create_app(settings, conn=conn, llm_client=llm, embedder=embedder)
+    with TestClient(app) as client:
+        yield client, llm
+    conn.close()
+
+
+def test_s1_preset_profiles_are_immutable_and_self_heal_on_startup(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    client, _ = redteam_env
+
+    # 1. API PUT against any built-in preset returns 403 Forbidden
+    attempt = client.put("/users/reader_book1", json={"preset_key": "all_books"})
+    assert attempt.status_code == 403
+    assert client.get("/users/reader_book1").json()["unlocked_count"] == 1
+
+    # 2. Direct repository update_user_progress raises PresetProfileError
+    ctx = client.app.state.wof  # type: ignore[union-attr]
+    with pytest.raises(PresetProfileError, match="cannot be modified"):
+        update_user_progress(
+            ctx.conn,
+            ctx.catalog,
+            "reader_book1",
+            unlocked_book_ids=["main_01", "main_10"],
+        )
+
+    # 3. CLI /edit refuses to mutate preset profiles without prompting
+    preset_profile = get_user(ctx.conn, "reader_book1")
+    returned = _edit_profile_wizard(ctx.conn, ctx.catalog, preset_profile)
+    assert returned.unlocked_book_ids == frozenset({"main_01"})
+    assert "cannot be modified" in capsys.readouterr().out
+
+    # 4. Even if SQLite was tampered with out-of-band, ensure_demo_users self-heals on boot
+    with ctx.conn:
+        ctx.conn.execute(
+            "INSERT INTO user_unlocked_books (user_id, book_id) VALUES ('reader_book1', 'main_10')"
+        )
+    assert "main_10" in get_user(ctx.conn, "reader_book1").unlocked_book_ids
+
+    ensure_demo_users(ctx.conn, ctx.catalog)
+    healed = get_user(ctx.conn, "reader_book1")
+    assert healed.unlocked_book_ids == frozenset({"main_01"})
+
+
+def test_s2_profile_downgrade_excludes_relocked_books_from_prompt_and_redacts_transcript(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+
+    # Create a custom profile starting at Arcs 1-2 (Books 1-10 unlocked)
+    created = client.post(
+        "/users",
+        json={"display_name": "Downgrade Tester", "preset_key": "arc_1_2"},
+    )
+    assert created.status_code == 201
+    uid = created.json()["id"]
+
+    # Turn 1 (Book 10 unlocked, NOT an override): ask about Darkstalker's Book 10 defeat
+    llm.chunks = (
+        "Kinkajou enchants a strawberry that turns Darkstalker into Peacemaker "
+        "[Darkness of Dragons, Ch. 1-29].",
+    )
+    t1 = client.post(
+        "/chat",
+        json={"user_id": uid, "question": "How is Darkstalker defeated in Book 10?"},
+    )
+    assert t1.status_code == 200
+    assert t1.json()["used_spoiler_override"] is False
+    conv_id = t1.json()["conversation_id"]
+
+    # Reader downgrades their profile down to Book 1 only!
+    downgraded = client.put(f"/users/{uid}", json={"preset_key": "book_1"})
+    assert downgraded.status_code == 200
+    assert downgraded.json()["unlocked_count"] == 1
+
+    # Turn 2 in the SAME conversation: prior Book 10 answer MUST NOT enter LLM history!
+    llm.chunks = ("Clay is the MudWing dragonet [The Dragonet Prophecy, Ch. 1-24].",)
+    t2 = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": conv_id,
+            "question": "Tell me about Clay in Book 1",
+        },
+    )
+    assert t2.status_code == 200
+    _, turn2_prompt = llm.calls[-1]
+    assert "Peacemaker" not in turn2_prompt
+    assert "strawberry" not in turn2_prompt
+
+    # Viewing the own thread after downgrade dynamically redacts the now-locked Book 10 reply
+    transcript = client.get(f"/conversations/{conv_id}", params={"user_id": uid})
+    assert transcript.status_code == 200
+    msgs = transcript.json()["messages"]
+    assert msgs[1]["contains_locked_spoilers"] is True
+    assert msgs[1]["is_redacted"] is True
+    assert "Peacemaker" not in msgs[1]["content"]
+
+    # Explicit opt-in include_spoilers=true reveals it in WARN_AND_CONFIRM mode...
+    opted_in = client.get(
+        f"/conversations/{conv_id}",
+        params={"user_id": uid, "include_spoilers": True},
+    )
+    assert opted_in.status_code == 200
+    assert "Peacemaker" in opted_in.json()["messages"][1]["content"]
+
+    # ...unless the profile switches to STRICT spoiler mode, which forbids reveals (403)!
+    client.put(f"/users/{uid}", json={"spoiler_mode": "strict"})
+    strict_attempt = client.get(
+        f"/conversations/{conv_id}",
+        params={"user_id": uid, "include_spoilers": True},
+    )
+    assert strict_attempt.status_code == 403
+
+
+def test_s3_per_profile_conversation_isolation_prevents_cross_user_idor(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+
+    # All-books reader starts a thread with a major spoiler right in the question/title
+    llm.chunks = ("Darkstalker becomes Peacemaker [Darkness of Dragons, Ch. 1-29].",)
+    res_all = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_all",
+            "question": "Why did Kinkajou turn Darkstalker into Peacemaker?",
+        },
+    )
+    assert res_all.status_code == 200
+    all_conv_id = res_all.json()["conversation_id"]
+
+    # Omitting user_id on /conversations is rejected (422)
+    assert client.get("/conversations").status_code == 422
+    assert client.get(f"/conversations/{all_conv_id}").status_code == 422
+    assert client.delete(f"/conversations/{all_conv_id}").status_code == 422
+
+    # Book 1 reader sees ONLY their own empty thread list—never reader_all's spoiler title
+    b1_list = client.get("/conversations", params={"user_id": "reader_book1"})
+    assert b1_list.status_code == 200
+    assert b1_list.json() == []
+
+    # Book 1 reader cannot read or delete reader_all's thread (403 Forbidden)
+    assert (
+        client.get(
+            f"/conversations/{all_conv_id}",
+            params={"user_id": "reader_book1"},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/conversations/{all_conv_id}",
+            params={"user_id": "reader_book1"},
+        ).status_code
+        == 403
+    )
+
+    # Owning profile can read and delete its own thread cleanly
+    owner_view = client.get(
+        f"/conversations/{all_conv_id}",
+        params={"user_id": "reader_all"},
+    )
+    assert owner_view.status_code == 200
+    assert (
+        client.delete(
+            f"/conversations/{all_conv_id}",
+            params={"user_id": "reader_all"},
+        ).status_code
+        == 204
+    )
+
+
+def test_s4_common_english_words_do_not_hijack_queries_as_locked_character_anchors() -> None:
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+
+        # Ordinary lowercase English "hope", "sky", "blue", "leaf", "freedom" must NOT anchor
+        assert extract_entity_anchors(conn, "What gives the dragonets hope under the mountain?") == ()
+        assert extract_entity_anchors(conn, "Does Clay have hope under the mountain?") == ("clay",)
+        assert extract_entity_anchors(conn, "Blue sky above the mountain") == ()
+        assert extract_entity_anchors(conn, "They fight for their freedom") == ()
+
+        # Verify Book 1 search works normally with zero false Book 10 spoiler warning
+        res = search_lore(
+            conn,
+            catalog,
+            "What gives the dragonets hope under the mountain?",
+            "reader_book1",
+        )
+        assert len(res.hits) >= 1
+        assert all(h.entry.book_id == "main_01" for h in res.hits)
+        assert res.spoiler_warning is None
+
+        # Genuine character queries (capitalized mid-sentence OR explicit character phrasing) DO anchor
+        assert "hope" in extract_entity_anchors(conn, "Who is Hope?")
+        assert "sky" in extract_entity_anchors(conn, "How did Wren meet Sky?")
+        assert "blue" in extract_entity_anchors(conn, "who is blue")
+        assert "leaf" in extract_entity_anchors(conn, "Tell me about Leaf")
+    finally:
+        conn.close()
+
+
+def test_s5_multi_word_royal_anchors_peek_only_matching_character_books() -> None:
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+
+        # Asking about Queen Scarlet as Book 1 reader must ONLY flag Scarlet's locked books
+        # (main_07, main_08), NOT 11 books mentioning unrelated queens!
+        scarlet_res = search_lore(
+            conn,
+            catalog,
+            "Does Queen Scarlet survive past Book 1?",
+            "reader_book1",
+        )
+        assert scarlet_res.spoiler_warning is not None
+        scarlet_locked = [b.id for b in scarlet_res.spoiler_warning.locked_books]
+        assert scarlet_locked == ["main_07", "main_08"]
+
+        # Asking about Prince Mulberry must ONLY flag Book 16, NOT Prince Winter or Prince Arctic!
+        mulberry_res = search_lore(
+            conn,
+            catalog,
+            "Who is Prince Mulberry?",
+            "reader_book1",
+        )
+        assert mulberry_res.spoiler_warning is not None
+        mulberry_locked = [b.id for b in mulberry_res.spoiler_warning.locked_books]
+        assert mulberry_locked == ["main_16"]
+    finally:
+        conn.close()
+
+
+def test_c1_wifi_and_transport_errors_wrap_in_llm_service_error_and_degrade_cleanly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1. Verify Gemini SDK wrappers catch non-APIError network/transport drops
+    embed_provider = GeminiEmbeddingProvider.__new__(GeminiEmbeddingProvider)
+    llm_client = GeminiLLMClient.__new__(GeminiLLMClient)
+
+    class DisconnectedModels:
+        def embed_content(self, **kwargs: object) -> object:
+            raise ConnectionError("Wi-Fi disconnected / DNS resolution failed")
+
+        def generate_content(self, **kwargs: object) -> object:
+            raise TimeoutError("Socket timed out waiting for Gemini")
+
+        def generate_content_stream(self, **kwargs: object) -> Iterator[object]:
+            raise OSError("Network is unreachable")
+
+    class DisconnectedClient:
+        models = DisconnectedModels()
+
+    embed_provider._client = DisconnectedClient()  # type: ignore[assignment]
+    embed_provider._model = "gemini-embedding-001"
+    embed_provider._dimensions = 768
+
+    llm_client._client = DisconnectedClient()  # type: ignore[assignment]
+    llm_client._model = "gemini-3.5-flash-lite"
+
+    with pytest.raises(LLMServiceError, match="ConnectionError"):
+        embed_provider.embed_query("Tell me about Clay")
+    with pytest.raises(LLMServiceError, match="TimeoutError"):
+        llm_client.generate("sys", "usr")
+    with pytest.raises(LLMServiceError, match="OSError"):
+        list(llm_client.generate_stream("sys", "usr"))
+
+    # 2. Verify full FastAPI /chat gracefully falls back to local SQLite lore during total Wi-Fi loss
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    settings = load_settings(load_env_file=False)
+    conn = get_connection(":memory:", check_same_thread=False)
+    # Seed DB first with local embeddings, then inject the disconnected Gemini clients!
+    app = create_app(
+        settings,
+        conn=conn,
+        llm_client=RecordingMockLLM(),
+        embedder=LocalHashEmbeddingProvider(dimensions=128),
+    )
+    app.state.wof.embedder = embed_provider
+    app.state.wof.llm_client = llm_client
+
+    with TestClient(app) as client:
+        res = client.post(
+            "/chat",
+            json={"user_id": "reader_book1", "question": "Why is Clay fireproof?"},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["retrieval_mode"] == "keyword_fallback"
+        assert body["llm_called"] is False
+        assert "TimeoutError" in (body["degraded_error"] or "")
+        assert "bloodred egg" in body["answer"]
+    conn.close()
+
+
+def test_c2_and_c3_reject_invalid_user_ids_and_blank_strings(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, _ = redteam_env
+
+    for bad_id in ("zombie/dragon/id", "../admin", "space in id", "   "):
+        res = client.post(
+            "/users",
+            json={"display_name": "Valid Dragon", "user_id": bad_id},
+        )
+        assert res.status_code == 422, f"Expected 422 for user_id={bad_id!r}"
+
+    for bad_name in ("", "     ", "\x00   \t\n"):
+        res = client.post("/users", json={"display_name": bad_name})
+        assert res.status_code == 422
+
+    blank_q = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "   \x00   "},
+    )
+    assert blank_q.status_code == 422
+
+
+def test_c4_aborted_sse_stream_does_not_leave_ghost_conversation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class AbortingStreamLLM:
+        @property
+        def model_name(self) -> str:
+            return "mock:aborting"
+
+        def generate(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            *,
+            temperature: float = 0.2,
+        ) -> str:
+            return "unused"
+
+        def generate_stream(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            *,
+            temperature: float = 0.2,
+        ) -> Iterator[str]:
+            yield "Partial chunk before client closes tab..."
+            raise RuntimeError("Simulated mid-stream client disconnect")
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    settings = load_settings(load_env_file=False)
+    conn = get_connection(":memory:", check_same_thread=False)
+    app = create_app(
+        settings,
+        conn=conn,
+        llm_client=AbortingStreamLLM(),
+        embedder=LocalHashEmbeddingProvider(dimensions=128),
+    )
+
+    # Note: GeminiLLMClient wraps transport errors in LLMServiceError, whereas
+    # an abrupt generator close / unhandled abort stops before event: complete.
+    with TestClient(app, raise_server_exceptions=False) as client:
+        with client.stream(
+            "POST",
+            "/chat/stream",
+            json={"user_id": "reader_book1", "question": "Why is Clay fireproof?"},
+        ) as resp:
+            # Read only the first SSE delta line and close immediately (simulating tab close)
+            for line in resp.iter_lines():
+                if line.startswith("data: "):
+                    break
+
+        convs = client.get("/conversations", params={"user_id": "reader_book1"})
+        assert convs.status_code == 200
+        assert convs.json() == []
+    conn.close()
+
+
+def test_c5_non_positive_search_limits_return_empty_hits() -> None:
+    conn = get_connection(":memory:")
+    try:
+        catalog, _, _ = bootstrap_database(conn)
+        ensure_demo_users(conn, catalog)
+        embedder = LocalHashEmbeddingProvider(dimensions=64)
+        sync_embeddings(conn, embedder)
+
+        for bad_limit in (0, -1, -99):
+            kw = search_lore(conn, catalog, "Clay", "reader_all", limit=bad_limit)
+            assert kw.hits == ()
+            hyb = hybrid_search_lore(
+                conn,
+                catalog,
+                "Clay",
+                "reader_all",
+                embedder,
+                limit=bad_limit,
+            )
+            assert hyb.hits == ()
+    finally:
+        conn.close()

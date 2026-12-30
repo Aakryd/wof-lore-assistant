@@ -237,7 +237,10 @@ def test_chat_multi_turn_persistence_and_one_time_override_history_isolation(
     assert "Stonemover" not in turn3_user_prompt  # Turn 2 spoiler excluded!
 
     # Verify full persisted conversation history (6 messages = 3 turns)
-    detail = client.get(f"/conversations/{conv_id}")
+    detail = client.get(
+        f"/conversations/{conv_id}",
+        params={"user_id": "reader_book1"},
+    )
     assert detail.status_code == 200
     msgs = detail.json()["messages"]
     assert len(msgs) == 6
@@ -292,9 +295,21 @@ def test_chat_short_circuit_strict_403_and_conversation_ownership(
     )
     assert strict_stream.status_code == 403
 
-    # Deleting conversation cascades cleanly
-    assert client.delete(f"/conversations/{conv_id}").status_code == 204
-    assert client.get(f"/conversations/{conv_id}").status_code == 404
+    # Deleting conversation cascades cleanly for its owning profile
+    assert (
+        client.delete(
+            f"/conversations/{conv_id}",
+            params={"user_id": "reader_book1"},
+        ).status_code
+        == 204
+    )
+    assert (
+        client.get(
+            f"/conversations/{conv_id}",
+            params={"user_id": "reader_book1"},
+        ).status_code
+        == 404
+    )
 
 
 def test_chat_sse_streaming_endpoint(
@@ -330,7 +345,10 @@ def test_chat_sse_streaming_endpoint(
     conv_id = str(complete_payload["conversation_id"])
 
     # Streamed exchange is persisted in SQLite
-    saved = client.get(f"/conversations/{conv_id}")
+    saved = client.get(
+        f"/conversations/{conv_id}",
+        params={"user_id": "reader_book1"},
+    )
     assert saved.status_code == 200
     assert len(saved.json()["messages"]) == 2
 

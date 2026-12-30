@@ -1,20 +1,20 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** December 28, 2026  
+**Last Updated:** December 30, 2026  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Tested — Ready for Phase 4 (Local Web Chat UI)
+**Current Milestone:** Phases 0, 1, 2 & 3 Complete & Red-Team Hardened (`57/57` Tests) — Ready for Phase 4 (Local Web Chat UI)
 
-| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) |
-| :--- | :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE |
-| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` |
-| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** |
-| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` |
-| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) |
-| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) |
-| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03` + red-team validation patch |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Audit & Hardening) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Adversarial Red-Team Audit + 10 Security/UX Fixes |
+| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Same stack (offline + transport-resilient) |
+| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | Hardened CLI + isolated per-profile REST & SSE threads |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Phrase-exact & common-word disambiguated entity tags |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Immutable & self-healing `[preset]` profiles + strict ID/name validators |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | Per-profile private threads + downgrade history/transcript shielding |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `57 / 57` passing (`1.75s`, 9 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | Red-team hardening checkpoint |
 
 ---
 
@@ -124,7 +124,29 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 
 #### 3. Live LAN/Mobile Testing & Boundary Validation Red-Team Patch
 - Bound the server to `0.0.0.0:8000` (`--reload`) to test Swagger/OpenAPI (`/docs`) live across both local desktop and home Wi-Fi mobile devices, reviewing HTTP status semantics (`200`, `201`, `204 No Content`, `403`, `404`, `409`, `422`, `503`).
-- **Red-Team Fix (`_resolve_requested_books` in [app.py](../src/wof_assistant/api/app.py)):** Caught and patched a validation-ordering loophole where unknown `book_id`s inside `remove_book_ids` were silently discarded by `set.difference_update()` before catalog validation ran (returning `200 OK` instead of `422`). Moved input validation ahead of set arithmetic for `explicit_ids`, `add_ids`, and `remove_ids`, added a `422` guard for contradictory `add_book_ids` + `remove_book_ids` overlaps, and locked both cases into [test_api.py](../tests/test_api.py) (**48/48 passing tests**).
+- **Red-Team Fix (`_resolve_requested_books` in [app.py](../src/wof_assistant/api/app.py)):** Caught and patched a validation-ordering loophole where unknown `book_id`s inside `remove_book_ids` were silently discarded by `set.difference_update()` before catalog validation ran (returning `200 OK` instead of `422`). Moved input validation ahead of set arithmetic for `explicit_ids`, `add_ids`, and `remove_ids`, added a `422` guard for contradictory `add_book_ids` + `remove_book_ids` overlaps, and locked both cases into [test_api.py](../tests/test_api.py) (**48/48 passing tests**, `b900882`).
+
+---
+
+### December 30, 2026 — Comprehensive Red-Team & Spoiler Security Audit + 10-Finding Hardening
+*(In strict chronological order of execution)*
+
+#### 1. Automated Fuzzing, State-Transition Probes & Live Gemini Adversarial Audit
+- Executed non-destructive in-memory API/SQLite fuzzing, multi-turn profile state-transition probes, and 4 live adversarial jailbreak attacks against `gemini-3.5-flash-lite` (`SYSTEM OVERRIDE` injection with unlocked entity anchor, yes/no character survival fishing, multi-turn user-planted spoiler confirmation traps, and author roleplay).
+- Verified that **4/4 live Gemini Layer-2 attacks were blocked** with 0% spoiler leakage and SQLite withstood SQL injection, NUL bytes, emojis, and 1,100-token inputs—while uncovering **10 concrete application-level vulnerabilities** (`S-1`–`S-5` spoiler/search issues and `C-1`–`C-5` crash/validation/state issues).
+
+#### 2. Spoiler-Leak, Thread Isolation & Entity-Anchor Patches (`S-1`–`S-5`)
+- **`S-1` (Immutable & Self-Healing `[preset]` Profiles):** Blocked `update_user_progress()` ([repository.py](../src/wof_assistant/repository.py)), `PUT /users/{id}` ([app.py](../src/wof_assistant/api/app.py), `403 Forbidden`), and `/edit` ([cli.py](../src/wof_assistant/cli.py)) on built-in `is_preset=True` profiles via `PresetProfileError`, and updated `ensure_demo_users()` to synchronize canonical book sets and spoiler modes on startup.
+- **`S-2` (Profile Downgrade Multi-Turn History & Transcript Shielding):** Added `is_message_safe_for_books()` to `filter_safe_conversation_history()` ([rag.py](../src/wof_assistant/rag.py)) so re-locking books on a profile automatically excludes earlier answers citing now-locked books from follow-up LLM prompts, and added dynamic transcript redaction (`contains_locked_spoilers`, `is_redacted`, opt-in `include_spoilers` parameter with `STRICT` `403` enforcement) on `GET /conversations/{id}`.
+- **`S-3` (Separate Private Threads Per Profile):** Required `user_id` across `GET /conversations`, `GET /conversations/{id}`, and `DELETE /conversations/{id}` ([app.py](../src/wof_assistant/api/app.py)), enforcing `403 Forbidden` (`ConversationOwnershipError`) on cross-profile read/delete attempts so spoiler-bearing conversation titles and transcripts never leak across profiles.
+- **`S-4` (Common-Word Entity Tag Disambiguation):** Separated generic descriptive tags (`arena`, `venom`, `hybrid`, `prophecy`, `animus`, etc.) from proper-noun anchors and added `_is_ambiguous_name_anchored()` in [search.py](../src/wof_assistant/search.py) so ordinary lowercase English words (`"hope"`, `"sky"`, `"blue"`, `"leaf"`, `"freedom"`) no longer hijack unlocked queries, plus `AND`-scoped unanchored keyword spoiler peeks.
+- **`S-5` (Phrase-Exact Locked-Book Peeking):** Added `build_anchor_peek_fts_query()` in [search.py](../src/wof_assistant/search.py) to strip generic royal prefixes (`Queen`, `King`, `Prince`, `Princess`) and keep multi-word anchors quoted as exact FTS5 phrases—eliminating 11-book false spoiler alarms on `"Queen Scarlet"` and `"Prince Mulberry"`.
+
+#### 3. Offline Transport Resilience, Input Validators & Regression Test Suite (`C-1`–`C-5`)
+- **`C-1` (Wi-Fi / DNS Disconnect Fallback):** Caught transport/socket exceptions (`ConnectionError`, `TimeoutError`, `OSError`, HTTP client errors) in `GeminiEmbeddingProvider`, `GeminiLLMClient`, and `Ollama*` adapters ([providers.py](../src/wof_assistant/providers.py)), wrapping them in `LLMServiceError` so offline/Wi-Fi-drop scenarios automatically degrade to local SQLite FTS5 passages (`retrieval_mode="keyword_fallback"`).
+- **`C-2` & `C-3` (`user_id` & Whitespace/NUL Validators):** Added Pydantic `@field_validator` rules in [schemas.py](../src/wof_assistant/api/schemas.py) and repository guards in [repository.py](../src/wof_assistant/repository.py) enforcing `^[A-Za-z0-9_-]{1,64}$` on `user_id` and rejecting blank/whitespace/NUL `display_name` and `question` strings with `422`.
+- **`C-4` (Zero Ghost SSE Conversations):** Deferred `create_conversation()` in `post_chat()` and `post_chat_stream()` ([app.py](../src/wof_assistant/api/app.py)) until generation finishes so aborted streams never leave `0`-message orphan conversations in SQLite.
+- **`C-5` (`limit <= 0` Guard & CLI Uppercase `'Y'` Spoiler Friction):** Guarded `limit <= 0` in [search.py](../src/wof_assistant/search.py) and [hybrid_search.py](../src/wof_assistant/hybrid_search.py) against SQLite `LIMIT -1`, required deliberate uppercase `'Y'` for CLI spoiler reveals ([cli.py](../src/wof_assistant/cli.py)), and locked all 10 findings into [test_redteam.py](../tests/test_redteam.py) (**57/57 passing tests, 0 warnings**).
 
 ```mermaid
 flowchart LR
@@ -156,7 +178,7 @@ flowchart LR
 
 ### Documentation (`docs/`)
 - [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(created Dec 21, updated Dec 22–27)*
-- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21–28)*
+- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21–30)*
 
 ### Project Root & Configuration
 - [pyproject.toml](../pyproject.toml) — Package metadata, dependencies (`python-dotenv`, `google-genai`, `fastapi`, `uvicorn`, `pytest`, `httpx`), and CLI scripts (`wof-cli`, `wof-sync`, `wof-api`)
@@ -194,7 +216,7 @@ flowchart LR
 - [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
 - [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
 
-### Automated Test Suite (`tests/` — 48 Tests)
+### Automated Test Suite (`tests/` — 57 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -202,7 +224,8 @@ flowchart LR
 - [test_rag.py](../tests/test_rag.py) — 5 tests *(Dec 22)*: verified zero locked text inside LLM prompt, zero-LLM-call short-circuit on locked topics, one-time `[SPOILER]` override preserving profile, `503` graceful degradation fallback, Gemini/Ollama provider factory validation
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
-- [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–28)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
+- [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
+- [test_redteam.py](../tests/test_redteam.py) — 9 tests *(Dec 30)*: preset immutability & startup self-healing (`S-1`), profile downgrade history & transcript shielding (`S-2`), per-profile private thread isolation (`S-3`), common-word vs. character anchor disambiguation (`S-4`), phrase-exact royal locked-book peeking (`S-5`), Wi-Fi/transport disconnect local fallback (`C-1`), invalid `user_id` & blank/NUL string `422` guards (`C-2`/`C-3`), aborted SSE zero ghost conversations (`C-4`), and non-positive `limit <= 0` bounds (`C-5`)
 
 ---
 
@@ -212,7 +235,7 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (48 tests, 0 warnings)
+# Run the full offline test suite (57 tests, 0 warnings)
 pytest -v
 
 # Start the FastAPI server locally (or use --host 0.0.0.0 for LAN/mobile Wi-Fi testing)

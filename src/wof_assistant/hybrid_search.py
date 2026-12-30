@@ -41,6 +41,8 @@ def reciprocal_rank_fusion(
     limit: int = 5,
 ) -> tuple[LoreHit, ...]:
     """Fuse multiple ranked LoreHit lists into one deduplicated ranking using RRF."""
+    if limit <= 0:
+        return ()
     rrf_scores: dict[str, float] = {}
     best_hit: dict[str, LoreHit] = {}
 
@@ -104,8 +106,13 @@ def hybrid_search_lore(
             f"User {user_id!r} is in STRICT spoiler mode; spoiler overrides are disabled."
         )
 
-    if not query.strip():
-        return SearchResult(query=query, hits=(), spoiler_warning=None)
+    if limit <= 0 or not query.strip():
+        return SearchResult(
+            query=query,
+            hits=(),
+            spoiler_warning=None,
+            used_spoiler_override=is_override_request,
+        )
 
     # 1. Keyword (BM25) retrieval + keyword locked-book peek
     keyword_result = search_lore(

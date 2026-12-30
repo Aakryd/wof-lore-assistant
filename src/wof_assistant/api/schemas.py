@@ -6,9 +6,13 @@ interactive OpenAPI docs (`/docs`), and the Phase 6 React / mobile clients.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+import re
+
+from pydantic import BaseModel, Field, field_validator
 
 from wof_assistant.models import SeriesGroup, SpoilerMode
+
+_USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 class HealthResponse(BaseModel):
@@ -55,13 +59,33 @@ class UserProfileSchema(BaseModel):
 
 class CreateUserRequest(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=80)
-    user_id: str | None = Field(default=None, max_length=80)
+    user_id: str | None = Field(default=None, max_length=64)
     preset_key: str | None = None
     unlocked_book_ids: list[str] = Field(default_factory=list)
     add_book_ids: list[str] = Field(default_factory=list)
     remove_book_ids: list[str] = Field(default_factory=list)
     spoiler_mode: SpoilerMode = SpoilerMode.WARN_AND_CONFIRM
     description: str | None = Field(default=None, max_length=200)
+
+    @field_validator("display_name")
+    @classmethod
+    def _validate_display_name(cls, value: str) -> str:
+        cleaned = value.replace("\x00", "").strip()
+        if not cleaned:
+            raise ValueError("display_name cannot be blank or whitespace-only.")
+        return cleaned
+
+    @field_validator("user_id")
+    @classmethod
+    def _validate_user_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.replace("\x00", "").strip()
+        if not _USER_ID_RE.fullmatch(cleaned):
+            raise ValueError(
+                "user_id must be 1-64 characters using only letters, numbers, underscores, or hyphens."
+            )
+        return cleaned
 
 
 class UpdateUserRequest(BaseModel):
@@ -95,6 +119,22 @@ class ChatRequest(BaseModel):
     override_book_ids: list[str] = Field(default_factory=list)
     limit: int = Field(default=5, ge=1, le=15)
 
+    @field_validator("user_id")
+    @classmethod
+    def _validate_chat_user_id(cls, value: str) -> str:
+        cleaned = value.replace("\x00", "").strip()
+        if not cleaned:
+            raise ValueError("user_id cannot be blank.")
+        return cleaned
+
+    @field_validator("question")
+    @classmethod
+    def _validate_question(cls, value: str) -> str:
+        cleaned = value.replace("\x00", "").strip()
+        if not cleaned:
+            raise ValueError("question cannot be blank.")
+        return cleaned
+
 
 class ChatResponse(BaseModel):
     conversation_id: str
@@ -120,6 +160,8 @@ class ChatMessageSchema(BaseModel):
     spoiler_warning: SpoilerWarningSchema | None = None
     used_spoiler_override: bool
     overridden_book_ids: list[str]
+    contains_locked_spoilers: bool = False
+    is_redacted: bool = False
     degraded_error: str | None = None
     created_at: str
 

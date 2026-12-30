@@ -7,6 +7,7 @@ Separating SQL queries into a dedicated repository module keeps business logic
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import uuid
 from collections.abc import Iterable
@@ -22,6 +23,8 @@ from wof_assistant.models import (
     SpoilerWarning,
     UserProfile,
 )
+
+_USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 def sync_catalog(conn: sqlite3.Connection, catalog: BookCatalog) -> int:
@@ -76,6 +79,15 @@ def create_user(
     description: str = "",
 ) -> UserProfile:
     """Create a new user profile with their initial unlocked book set."""
+    clean_id = user_id.strip()
+    if not _USER_ID_RE.fullmatch(clean_id):
+        raise ValueError(
+            "user_id must be 1-64 characters using only letters, numbers, underscores, or hyphens."
+        )
+    clean_name = display_name.replace("\x00", "").strip()
+    if not clean_name:
+        raise ValueError("display_name cannot be blank.")
+
     validated_ids = _validate_book_ids(catalog, unlocked_book_ids)
     with conn:
         conn.execute(
@@ -84,9 +96,9 @@ def create_user(
             VALUES (?, ?, ?, ?, ?)
             """,
             (
-                user_id,
-                display_name,
-                description.strip(),
+                clean_id,
+                clean_name,
+                description.replace("\x00", "").strip(),
                 spoiler_mode.value,
                 1 if is_preset else 0,
             ),
@@ -96,9 +108,9 @@ def create_user(
             INSERT INTO user_unlocked_books (user_id, book_id)
             VALUES (?, ?)
             """,
-            [(user_id, book_id) for book_id in sorted(validated_ids)],
+            [(clean_id, book_id) for book_id in sorted(validated_ids)],
         )
-    return get_user(conn, user_id)
+    return get_user(conn, clean_id)
 
 
 def get_user(conn: sqlite3.Connection, user_id: str) -> UserProfile:
@@ -153,9 +165,16 @@ def update_user_progress(
     *,
     description: str | None = None,
 ) -> UserProfile:
-    """Replace a user's unlocked book set (and optionally their spoiler mode / description)."""
-    # Ensure user exists before modifying.
-    get_user(conn, user_id)
+    """Replace a custom user's unlocked book set (and optionally their spoiler mode / description).
+
+    Raises:
+        PresetProfileError: If `user_id` refers to a protected built-in preset profile.
+    """
+    current = get_user(conn, user_id)
+    if current.is_preset:
+        raise PresetProfileError(
+            f"Preset profile {user_id!r} is built-in and cannot be modified."
+        )
     validated_ids = _validate_book_ids(catalog, unlocked_book_ids)
     with conn:
         if spoiler_mode is not None:

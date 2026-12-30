@@ -370,6 +370,12 @@ def _register_routes(app: FastAPI) -> None:
                     detail=f"Unknown user_id: {user_id!r}",
                 ) from exc
 
+            if current.is_preset:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Preset profile {user_id!r} is built-in and cannot be modified.",
+                )
+
             selected_books = _resolve_requested_books(
                 ctx.catalog,
                 base_ids=set(current.unlocked_book_ids),
@@ -401,6 +407,11 @@ def _register_routes(app: FastAPI) -> None:
                     spoiler_mode=payload.spoiler_mode,
                     description=new_desc,
                 )
+            except PresetProfileError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=str(exc),
+                ) from exc
             except ValueError as exc:
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -444,7 +455,7 @@ def _register_routes(app: FastAPI) -> None:
             )
 
         with ctx.lock:
-            user, conv, safe_history = _prepare_chat_turn(ctx, payload, question)
+            user, conv, safe_history = _prepare_chat_turn(ctx, payload)
 
             try:
                 rag_resp = ask_lore_assistant(
@@ -465,14 +476,19 @@ def _register_routes(app: FastAPI) -> None:
                     detail=str(exc),
                 ) from exc
 
+            active_conv = conv or create_conversation(
+                ctx.conn,
+                user.id,
+                title=question[:80],
+            )
             user_msg, assistant_msg = _persist_chat_turn(
                 ctx,
-                conv.id,
+                active_conv.id,
                 question,
                 rag_resp,
             )
 
-        return _to_chat_response(conv.id, user_msg.id, assistant_msg.id, rag_resp)
+        return _to_chat_response(active_conv.id, user_msg.id, assistant_msg.id, rag_resp)
 
     @app.post("/chat/stream", tags=["Chat"])
     def post_chat_stream(payload: ChatRequest, request: Request) -> StreamingResponse:
@@ -485,9 +501,11 @@ def _register_routes(app: FastAPI) -> None:
             )
 
         # Validate user, conversation ownership, override book IDs, and STRICT policy
-        # BEFORE starting the HTTP 200 SSE stream so clients get clean 403/404/422 errors.
+        # BEFORE starting the HTTP 200 SSE stream so clients get clean 403/404/422 errors,
+        # while deferring new Conversation row creation until completion so an aborted
+        # stream never leaves a 0-message ghost conversation in SQLite.
         with ctx.lock:
-            user, conv, safe_history = _prepare_chat_turn(ctx, payload, question)
+            user, conv, safe_history = _prepare_chat_turn(ctx, payload)
 
         def event_stream() -> Iterator[str]:
             final_rag: RAGResponse | None = None
@@ -512,14 +530,19 @@ def _register_routes(app: FastAPI) -> None:
                         final_rag = event["response"]  # type: ignore[assignment]
 
                 if final_rag is not None:
+                    active_conv = conv or create_conversation(
+                        ctx.conn,
+                        user.id,
+                        title=question[:80],
+                    )
                     user_msg, assistant_msg = _persist_chat_turn(
                         ctx,
-                        conv.id,
+                        active_conv.id,
                         question,
                         final_rag,
                     )
                     complete_schema = _to_chat_response(
-                        conv.id,
+                        active_conv.id,
                         user_msg.id,
                         assistant_msg.id,
                         final_rag,
@@ -543,19 +566,24 @@ def _register_routes(app: FastAPI) -> None:
     )
     def get_conversations(
         request: Request,
-        user_id: str | None = Query(default=None),
+        user_id: str = Query(..., min_length=1),
     ) -> list[ConversationSchema]:
         ctx = _ctx(request)
+        clean_uid = user_id.strip()
+        if not clean_uid:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="user_id cannot be blank.",
+            )
         with ctx.lock:
-            if user_id is not None:
-                try:
-                    get_user(ctx.conn, user_id)
-                except KeyError as exc:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"Unknown user_id: {user_id!r}",
-                    ) from exc
-            convs = list_conversations(ctx.conn, user_id=user_id)
+            try:
+                get_user(ctx.conn, clean_uid)
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Unknown user_id: {clean_uid!r}",
+                ) from exc
+            convs = list_conversations(ctx.conn, user_id=clean_uid)
         return [_to_conversation_schema(c) for c in convs]
 
     @app.get(
@@ -566,17 +594,52 @@ def _register_routes(app: FastAPI) -> None:
     def get_conversation_detail(
         conversation_id: str,
         request: Request,
+        user_id: str = Query(..., min_length=1),
+        include_spoilers: bool = Query(default=False),
     ) -> ConversationDetailSchema:
         ctx = _ctx(request)
+        clean_uid = user_id.strip()
+        if not clean_uid:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="user_id cannot be blank.",
+            )
         with ctx.lock:
             try:
+                user = get_user(ctx.conn, clean_uid)
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Unknown user_id: {clean_uid!r}",
+                ) from exc
+
+            if include_spoilers and user.spoiler_mode is SpoilerMode.STRICT:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"User {user.id!r} is in STRICT spoiler mode; spoiler reveals are disabled.",
+                )
+
+            try:
                 conv = get_conversation(ctx.conn, conversation_id)
-                msgs = list_messages(ctx.conn, ctx.catalog, conversation_id)
             except KeyError as exc:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Unknown conversation_id: {conversation_id!r}",
                 ) from exc
+
+            if conv.user_id != user.id:
+                err = ConversationOwnershipError(
+                    f"Conversation {conv.id!r} belongs to another reader profile."
+                )
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=str(err),
+                )
+
+            msgs = list_messages(ctx.conn, ctx.catalog, conversation_id)
+            base_unlocked = ctx.catalog.resolve_effective_unlocked_ids(
+                user.unlocked_book_ids
+            )
 
         return ConversationDetailSchema(
             id=conv.id,
@@ -584,7 +647,15 @@ def _register_routes(app: FastAPI) -> None:
             title=conv.title,
             created_at=conv.created_at,
             updated_at=conv.updated_at,
-            messages=[_to_message_schema(m) for m in msgs],
+            messages=[
+                _to_message_schema(
+                    m,
+                    user=user,
+                    base_unlocked=base_unlocked,
+                    include_spoilers=include_spoilers,
+                )
+                for m in msgs
+            ],
         )
 
     @app.delete(
@@ -593,15 +664,45 @@ def _register_routes(app: FastAPI) -> None:
         response_class=Response,
         tags=["Conversations"],
     )
-    def remove_conversation(conversation_id: str, request: Request) -> Response:
+    def remove_conversation(
+        conversation_id: str,
+        request: Request,
+        user_id: str = Query(..., min_length=1),
+    ) -> Response:
         ctx = _ctx(request)
-        with ctx.lock:
-            deleted = delete_conversation(ctx.conn, conversation_id)
-        if not deleted:
+        clean_uid = user_id.strip()
+        if not clean_uid:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Unknown conversation_id: {conversation_id!r}",
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="user_id cannot be blank.",
             )
+        with ctx.lock:
+            try:
+                user = get_user(ctx.conn, clean_uid)
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Unknown user_id: {clean_uid!r}",
+                ) from exc
+
+            try:
+                conv = get_conversation(ctx.conn, conversation_id)
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Unknown conversation_id: {conversation_id!r}",
+                ) from exc
+
+            if conv.user_id != user.id:
+                err = ConversationOwnershipError(
+                    f"Conversation {conv.id!r} belongs to another reader profile."
+                )
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=str(err),
+                )
+
+            delete_conversation(ctx.conn, conversation_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -656,8 +757,7 @@ def _resolve_requested_books(
 def _prepare_chat_turn(
     ctx: AppContext,
     payload: ChatRequest,
-    question: str,
-) -> tuple[UserProfile, Conversation, list[tuple[str, str]]]:
+) -> tuple[UserProfile, Conversation | None, list[tuple[str, str]]]:
     try:
         user = get_user(ctx.conn, payload.user_id)
     except KeyError as exc:
@@ -681,6 +781,7 @@ def _prepare_chat_turn(
             detail=f"User {user.id!r} is in STRICT spoiler mode; spoiler overrides are disabled.",
         )
 
+    conv: Conversation | None
     if payload.conversation_id is not None:
         try:
             conv = get_conversation(ctx.conn, payload.conversation_id)
@@ -699,7 +800,7 @@ def _prepare_chat_turn(
             )
         prior_messages = list_messages(ctx.conn, ctx.catalog, conv.id)
     else:
-        conv = create_conversation(ctx.conn, user.id, title=question[:80])
+        conv = None
         prior_messages = []
 
     base_unlocked = ctx.catalog.resolve_effective_unlocked_ids(user.unlocked_book_ids)
@@ -821,16 +922,78 @@ def _to_chat_response(
     )
 
 
-def _to_message_schema(msg: ChatMessage) -> ChatMessageSchema:
+def _to_message_schema(
+    msg: ChatMessage,
+    *,
+    user: UserProfile,
+    base_unlocked: frozenset[str],
+    include_spoilers: bool = False,
+) -> ChatMessageSchema:
+    locked_cited_titles: list[str] = []
+    citations_out: list[CitationSchema] = []
+    for c in msg.citations:
+        currently_locked = c.book_id not in base_unlocked
+        if currently_locked and c.book_title not in locked_cited_titles:
+            locked_cited_titles.append(c.book_title)
+        citations_out.append(
+            CitationSchema(
+                entry_id=c.entry_id,
+                book_id=c.book_id,
+                book_title=c.book_title,
+                chapter=c.chapter,
+                title=c.title,
+                is_spoiler=c.is_spoiler or currently_locked,
+            )
+        )
+
+    has_locked_override = any(bid not in base_unlocked for bid in msg.overridden_book_ids)
+    contains_locked = bool(locked_cited_titles) or has_locked_override
+
+    # Dynamic self-shielding when viewing a profile's own past thread:
+    # - In STRICT mode, redact ANY message whose cited/overridden books are now locked
+    #   (and suppress locked-book warnings).
+    # - In WARN_AND_CONFIRM mode, keep explicitly accepted one-time reveals visible,
+    #   but redact prior non-override replies whose cited books were subsequently
+    #   re-locked by a profile downgrade unless `include_spoilers=true` is passed.
+    should_redact = False
+    if msg.role == "assistant" and contains_locked and not include_spoilers:
+        if user.spoiler_mode is SpoilerMode.STRICT:
+            should_redact = True
+        elif not msg.used_spoiler_override:
+            should_redact = True
+
+    if should_redact:
+        if user.spoiler_mode is SpoilerMode.STRICT or not locked_cited_titles:
+            content = (
+                "[Hidden by Spoiler Shield: this earlier reply cites books that are "
+                "currently locked for this profile.]"
+            )
+        else:
+            joined = ", ".join(locked_cited_titles)
+            content = (
+                f"[Hidden by Spoiler Shield: this earlier reply cites now-locked "
+                f"book(s) ({joined}). Pass include_spoilers=true to view.]"
+            )
+    else:
+        content = msg.content
+
+    warning_schema = (
+        None
+        if user.spoiler_mode is SpoilerMode.STRICT
+        else _to_warning_schema(msg.spoiler_warning)
+    )
+
     return ChatMessageSchema(
         id=msg.id,
         conversation_id=msg.conversation_id,
         role=msg.role,
-        content=msg.content,
-        citations=[_to_citation_schema(c) for c in msg.citations],
-        spoiler_warning=_to_warning_schema(msg.spoiler_warning),
+        content=content,
+        citations=[] if (should_redact and user.spoiler_mode is SpoilerMode.STRICT) else citations_out,
+        spoiler_warning=warning_schema,
         used_spoiler_override=msg.used_spoiler_override,
         overridden_book_ids=list(msg.overridden_book_ids),
+        contains_locked_spoilers=contains_locked,
+        is_redacted=should_redact,
         degraded_error=msg.degraded_error,
         created_at=msg.created_at,
     )

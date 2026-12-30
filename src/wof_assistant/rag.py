@@ -33,6 +33,30 @@ from wof_assistant.providers import EmbeddingProvider, LLMClient
 from wof_assistant.search import search_lore
 
 
+def is_message_safe_for_books(
+    assistant_msg: ChatMessage,
+    allowed_book_ids: frozenset[str],
+) -> bool:
+    """Return True only if `assistant_msg` cites and reveals books inside `allowed_book_ids`.
+
+    Protects both:
+    - One-time spoiler overrides (`used_spoiler_override=True`) from bleeding
+      into subsequent normal spoiler-safe turns.
+    - Profile downgrades (where a user previously had Book 10 unlocked, got a
+      non-override Book 10 answer, and later re-locked their profile to Book 1).
+    """
+    cited_books = frozenset(c.book_id for c in assistant_msg.citations)
+    if not cited_books.issubset(allowed_book_ids):
+        return False
+
+    if assistant_msg.used_spoiler_override:
+        revealed = frozenset(assistant_msg.overridden_book_ids)
+        if not revealed or not revealed.issubset(allowed_book_ids):
+            return False
+
+    return True
+
+
 def filter_safe_conversation_history(
     messages: Sequence[ChatMessage],
     allowed_book_ids: frozenset[str],
@@ -42,9 +66,12 @@ def filter_safe_conversation_history(
     """Extract recent `(role, content)` turns safe for the current book horizon.
 
     Crucial multi-turn security invariant:
-    If Turn 1 used a one-time spoiler override (e.g., peeking at Book 5), and
-    Turn 2 returns to normal spoiler-safe mode (Book 1 only), Turn 1's spoiler
-    exchange is EXCLUDED from Turn 2's prompt so spoilers never bleed forward.
+    - If Turn 1 used a one-time spoiler override (e.g., peeking at Book 5), and
+      Turn 2 returns to normal spoiler-safe mode (Book 1 only), Turn 1's spoiler
+      exchange is EXCLUDED from Turn 2's prompt.
+    - If Turn 1 cited a book that was unlocked at the time (e.g., Book 10) and
+      the reader subsequently downgraded their profile (re-locking Book 10),
+      Turn 1's now-locked exchange is ALSO excluded from Turn 2's prompt.
     """
     exchanges: list[tuple[ChatMessage, ChatMessage]] = []
     pending_user: ChatMessage | None = None
@@ -56,15 +83,11 @@ def filter_safe_conversation_history(
             exchanges.append((pending_user, msg))
             pending_user = None
 
-    safe_pairs: list[tuple[ChatMessage, ChatMessage]] = []
-    for user_msg, assistant_msg in exchanges:
-        if assistant_msg.used_spoiler_override:
-            revealed = frozenset(assistant_msg.overridden_book_ids)
-            # Only keep an override turn if all of its revealed books are
-            # currently allowed on THIS turn (or if no locked books were revealed).
-            if not revealed or not revealed.issubset(allowed_book_ids):
-                continue
-        safe_pairs.append((user_msg, assistant_msg))
+    safe_pairs: list[tuple[ChatMessage, ChatMessage]] = [
+        (user_msg, assistant_msg)
+        for user_msg, assistant_msg in exchanges
+        if is_message_safe_for_books(assistant_msg, allowed_book_ids)
+    ]
 
     trimmed = safe_pairs[-max_turns:] if max_turns > 0 else []
     history: list[tuple[str, str]] = []

@@ -111,6 +111,12 @@ class GeminiEmbeddingProvider:
                 f"Gemini embedding service error (HTTP {code}): {msg}",
                 status_code=code if isinstance(code, int) else None,
             ) from exc
+        except LLMServiceError:
+            raise
+        except Exception as exc:
+            raise LLMServiceError(
+                f"Gemini embedding network/transport error ({type(exc).__name__}): {exc}",
+            ) from exc
 
         if not response.embeddings:
             raise LLMServiceError("Gemini embed_content returned no embeddings.")
@@ -155,6 +161,12 @@ class GeminiLLMClient:
                 f"Gemini model temporarily unavailable (HTTP {code}): {msg}",
                 status_code=code if isinstance(code, int) else None,
             ) from exc
+        except LLMServiceError:
+            raise
+        except Exception as exc:
+            raise LLMServiceError(
+                f"Gemini network/transport error ({type(exc).__name__}): {exc}",
+            ) from exc
 
         return (response.text or "").strip()
 
@@ -186,6 +198,12 @@ class GeminiLLMClient:
             raise LLMServiceError(
                 f"Gemini model temporarily unavailable (HTTP {code}): {msg}",
                 status_code=code if isinstance(code, int) else None,
+            ) from exc
+        except LLMServiceError:
+            raise
+        except Exception as exc:
+            raise LLMServiceError(
+                f"Gemini network/transport error ({type(exc).__name__}): {exc}",
             ) from exc
 
 
@@ -293,7 +311,7 @@ class OllamaLLMClient:
                     chunk = str(item.get("message", {}).get("content", ""))
                     if chunk:
                         yield chunk
-        except urllib.error.URLError as exc:
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise LLMServiceError(
                 f"Could not reach local Ollama server at {url}. Is Ollama running?"
             ) from exc
@@ -405,7 +423,7 @@ def _post_json(url: str, payload: dict[str, object], timeout: float = 60.0) -> d
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.URLError as exc:
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise LLMServiceError(
             f"Could not reach local Ollama server at {url}. Is Ollama running?"
         ) from exc
