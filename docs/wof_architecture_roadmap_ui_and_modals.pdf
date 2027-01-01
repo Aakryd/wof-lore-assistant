@@ -13,7 +13,7 @@ endobj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
 endobj
 5 0 obj
-<< /Length 12479 >>
+<< /Length 12509 >>
 stream
 q
 1.00 w
@@ -158,13 +158,13 @@ BT /F1 6.90 Tf 455.00 661.60 Td (pronoun & offline guards) Tj ET
 Q
 q
 1.10 w
-1.000 0.970 0.890 rg
-0.850 0.550 0.150 RG
+0.910 0.980 0.940 rg
+0.180 0.560 0.360 RG
 26.00 576.00 180.00 60.00 re B
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 32.00 619.10 Td (PHASE 4 [ACTIVE]) Tj ET
+BT /F2 7.30 Tf 32.00 619.10 Td (PHASE 4 [DONE - v0.4.1]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -180,42 +180,42 @@ BT /F1 6.90 Tf 32.00 590.60 Td (<dialog> modals & Hold+Blur Curtain) Tj ET
 Q
 q
 1.20 w
-0.850 0.550 0.150 RG
+0.180 0.560 0.360 RG
 206.00 606.00 m 214.00 606.00 l S
 Q
 q
-0.850 0.550 0.150 rg
+0.180 0.560 0.360 rg
 214.00 606.00 m 209.61 603.21 l 209.61 608.79 l f
 Q
 q
 1.10 w
-0.950 0.960 0.990 rg
-0.380 0.450 0.600 RG
+1.000 0.970 0.890 rg
+0.850 0.550 0.150 RG
 214.00 576.00 180.00 60.00 re B
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 220.00 619.10 Td (PHASE 5 [NEXT]) Tj ET
+BT /F2 7.30 Tf 220.00 619.10 Td (PHASE 5 [NEXT - v0.5.0]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 609.60 Td (Evals & 34-Book Lore) Tj ET
+BT /F1 6.90 Tf 220.00 609.60 Td (Evals, Lore & Help/\(i\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 600.10 Td (Golden eval benchmark, Recall@K,) Tj ET
+BT /F1 6.90 Tf 220.00 600.10 Td (34-book summaries, Golden Evals,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 590.60 Td (faithfulness & 0% leak scorecard) Tj ET
+BT /F1 6.90 Tf 220.00 590.60 Td (Help/\(i\) UX & IP compliance) Tj ET
 Q
 q
 1.20 w
-0.380 0.450 0.600 RG
+0.850 0.550 0.150 RG
 394.00 606.00 m 402.00 606.00 l S
 Q
 q
-0.380 0.450 0.600 rg
+0.850 0.550 0.150 rg
 402.00 606.00 m 397.61 603.21 l 397.61 608.79 l f
 Q
 q
@@ -226,19 +226,19 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 408.00 619.10 Td (PHASE 6 [PLANNED]) Tj ET
+BT /F2 7.30 Tf 408.00 619.10 Td (PHASE 6 [v1.0 / v1.x]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 609.60 Td (React + TS & Mobile) Tj ET
+BT /F1 6.90 Tf 408.00 609.60 Td (React+TS & Compendium) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 600.10 Td (Vite React + TypeScript v2,) Tj ET
+BT /F1 6.90 Tf 408.00 600.10 Td (React+TS, Dragon Traits/Abilities) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 590.60 Td (PWA / React Native & pgvector) Tj ET
+BT /F1 6.90 Tf 408.00 590.60 Td (Tab \(Prototype\) & Mobile PWA) Tj ET
 Q
 q
 0.90 w
@@ -3019,20 +3019,20 @@ xref
 0000000214 00000 n 
 0000000309 00000 n 
 0000000400 00000 n 
-0000012932 00000 n 
-0000013078 00000 n 
-0000024790 00000 n 
-0000024936 00000 n 
-0000036111 00000 n 
-0000036258 00000 n 
-0000045638 00000 n 
-0000045786 00000 n 
-0000055865 00000 n 
-0000056013 00000 n 
-0000064077 00000 n 
-0000064225 00000 n 
+0000012962 00000 n 
+0000013108 00000 n 
+0000024820 00000 n 
+0000024966 00000 n 
+0000036141 00000 n 
+0000036288 00000 n 
+0000045668 00000 n 
+0000045816 00000 n 
+0000055895 00000 n 
+0000056043 00000 n 
+0000064107 00000 n 
+0000064255 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-64275
+64305
 %%EOF

@@ -13,7 +13,7 @@
 | **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `28` API & red-team tests passing |
 | **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing (`75` total) |
 | **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books), UI polish & red-teaming | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
-| **Phase 6** | React + TypeScript UI (v2), PWA / React Native mobile & cloud deploy | **Planned** | Cross-platform web & mobile client |
+| **Phase 6 (`v1.0` / `v1.x`)** | React + TypeScript UI (v2), **Dragon Compendium Tab** (user prototype), PWA/mobile & cloud | **Planned** | Cross-platform client + spoiler-gated character dossiers |
 
 ---
 
@@ -207,8 +207,6 @@ erDiagram
 
 ---
 
-### Upcoming Phases
-
 #### Phase 3 — Mobile-Ready Backend API (FastAPI) *(Done)*
 - **Built:** REST + SSE streaming service (`src/wof_assistant/api/`) with `/health`, `/books`, `/presets`, `/users` CRUD, `/chat`, `/chat/stream`, private per-profile `/conversations`, OpenAPI `/docs`, lock-free LLM streaming, and three rounds of red-team hardening (`S-1`–`S-5`, `C-1`–`C-5`, `R2-S1`–`R2-C8`).
 
@@ -233,11 +231,15 @@ erDiagram
   - **Optional Layer-3 Output Verifier:** Lightweight post-generation check scanning draft answers against locked entity/reveal fences before streaming final output.
 - **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning, progressive disclosure UX.
 
-#### Phase 6 — React + TypeScript Frontend (v2) & Mobile Expansion
+#### Phase 6 (`v1.0` Production & Post-`v1.0` Expansion) — React + TypeScript (v2), Dragon Compendium Tab & Mobile
 - **What We Build:**
-  - Upgrade the v1 vanilla JS client into a component-driven **React + TypeScript (Vite)** web app against the exact same Phase 3 FastAPI endpoints.
+  - Upgrade the v1 vanilla JS client into a component-driven **React + TypeScript (Vite)** web app against the exact same FastAPI endpoints.
+  - **Spoiler-Aware Dragon Compendium Tab (User-Prototype Driven — `v1.0` or `v1.1`):**
+    - Dedicated tab showcasing each dragon's **physical characteristics, detailed appearances** (scale palettes, eye/horn/frill features, scars, jewelry/artifacts, hybrid traits, and Graphic Novel visual-canon notes—all written as 100% original factual descriptions with zero copyrighted artwork), and **abilities/powers** (firescales, animus, 1/2/3-moon mind-reading/prophecy, flamesilk, leafspeak, Aquatic, venom, etc.).
+    - **Book-Horizon & Timeline-Gated Attributes:** Adapts dynamically to the active Reader Profile so spoilers inside physical appearances or abilities (e.g., Queen Scarlet's post-Book-1 venom scar, Starflight's Book 4 blindfold, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus reveal, or Darkstalker/Peacemaker's Book 10 transformation) remain hidden or gated behind the Hold-to-Unseal Spoiler Curtain until those books are unlocked.
+    - **Prototype Integration & Red-Team Loop:** Ingest and adapt the user's custom Compendium UI/data prototype into the FastAPI + SQLite schema, generate visual `.pdf` previews first, and stress-test/break the integration to guarantee 0% cross-tab spoiler leakage.
   - **Mobile Path:** Package as an installable **Progressive Web App (PWA)** first, with a direct path to **React Native (Expo)** reusing the TypeScript API client and state hooks—plus optional cloud deployment (FastAPI + PostgreSQL/`pgvector`).
-- **CSE Concepts:** TypeScript type safety, React components & hooks, shared API client contracts, mobile packaging & deployment.
+- **CSE Concepts:** TypeScript type safety, React components & hooks, temporal/book-versioned entity modeling, prototype integration & red-team hardening, mobile packaging & deployment.
 
 ---
 

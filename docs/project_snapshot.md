@@ -186,6 +186,7 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
   - Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
   - Add a dedicated **`Help`** tab/modal (including the fan-project copyright disclosure) plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
+- Planned **`v1.0` / Post-`v1.0` Dragon Compendium Tab (User-Prototype Driven):** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
 
 ```mermaid
 flowchart LR
@@ -201,9 +202,9 @@ flowchart LR
         API <--> UI["web/static/* (Desktop & Mobile Web UI + Hold-to-Unseal Curtain)"]
     end
 
-    subgraph Next["Queued (Phases 5-6)"]
+    subgraph Next["Queued (Phases 5-6 / v1.0+)"]
         Evals["Phase 5: Full 34-Book Lore, Golden Evals & Help/(i) UX Polish"]
-        Mobile["Phase 6: React + TypeScript v2 & Mobile App"]
+        Mobile["Phase 6 / v1.0+: React + TS, Dragon Compendium Tab & Mobile"]
     end
 
     RAG -.-> Evals
