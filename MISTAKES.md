@@ -244,5 +244,73 @@ Root cause → Fix / Regression test.**
   2. **Layer bypass:** FastAPI `/chat` and CLI `rag` mode routed retrieval through `_retrieve_for_rag()` (which caught `LLMServiceError` and fell back to local SQLite FTS5 `search_lore()`), whereas CLI `inspect` mode (`cli.py` line 357) called `hybrid_search_lore()` directly with no `try / except LLMServiceError` fallback—and `.gitignore` listed `.db-wal` without WAL's companion `.db-shm` shared-memory index file.
 * **Fix & Test:** Added `_cli_retrieve_lore()` in `cli.py` so both initial `inspect` searches and uppercase-`'Y'` spoiler reveals automatically degrade to 100% local SQLite FTS5 keyword search when offline, and added `data/*.db-shm` / `data/*.sqlite*` to `.gitignore`; verified by `test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off` (`tests/test_redteam.py`).
 
+---
 
+## 2027-01-01 — FastAPI Application Factory (`create_app`) vs. `uvicorn main:app` CLI invocation
+* **Layer:** ASGI Server Entrypoint (`api/main.py`, `api/app.py`)
+* **What happened:** Launching Uvicorn with `python -m uvicorn wof_assistant.api.main:app` failed with `ERROR: Error loading ASGI app. Attribute "app" not found in module "wof_assistant.api.main"`.
+* **Root cause:** To keep unit tests side-effect-free at import time, the FastAPI app uses the **Application Factory** pattern (`create_app()` in `api/app.py`), while `api/main.py` is a CLI launcher (`python -m wof_assistant.api.main`) rather than a module exporting a global `app` instance.
+* **Takeaway / Fix:** Run `python -m wof_assistant.api.main --host 0.0.0.0 --port 8000` (or `wof-api`), or pass `--factory` directly to Uvicorn (`uvicorn wof_assistant.api.app:create_app --factory`).
+
+---
+
+## 2027-01-01 — `[P4-B1]` Live-streamed Spoiler Curtains rendered with checked books and a permanently greyed-out `Press & Hold` button
+* **Layer:** Frontend Async Streaming Lifecycle (`web/static/app.js`, `web/static/styles.css`)
+* **What happened:** On mobile testing (`photo_2027-01-01_16-29-36.jpg`), when a Frosted Spoiler Curtain appeared after asking a question, its locked-book pills were already checked (`✓ Winglets #2: Assassin`, `✓ Legends: Darkstalker`), yet the `Press & Hold` button underneath rendered greyed out (`disabled`) and unclickable.
+* **Root cause:** `submitQuestion()` set `state.isStreaming = true` before `await streamChatTurn(...)` and only cleared `state.isStreaming = false` inside `finally`. Because `buildLockedSpoilerCurtain()` ran synchronously inside `onComplete()` *before* `streamChatTurn()` returned, `syncHoldButtonLabel()` evaluated `holdBtn.disabled = (count === 0 || state.isStreaming)` while `state.isStreaming` was still `true`—and `finally` never re-enabled `holdBtn`.
+* **Fix & Test:** Centralized streaming UI state in `setStreamingState(active)` (syncing every `.hold-seal-btn` in the DOM via `dataset.selectedCount`) and called `setStreamingState(false)` inside `onComplete()` *before* constructing `buildLockedSpoilerCurtain()`; locked in `test_static_js_enforces_hold_button_reenable_abort_guards_and_curtain_dedup` (`tests/test_web_ui.py`).
+
+---
+
+## 2027-01-01 — `[P4-B2 & P4-U2]` Mobile `<dialog>` `<select>` overflow, touch `contextmenu` hold interruption, & `<16px` input zoom
+* **Layer:** Responsive Mobile CSS & Touch Events (`web/static/styles.css`, `web/static/app.js`)
+* **What happened:**
+  1. In the Custom Profile modal on mobile (`photo_2027-01-01_16-29-32.jpg`), `#presetQuickSelect` (`"All Main Arcs 1-4 Only (Books 1-16, no Legends/Winglets/Guide) (16)"`) overflowed past the right border of the modal, and `"Select Group"` wrapped awkwardly onto two lines.
+  2. Holding `.hold-seal-btn` for `1.1s` on mobile browsers could be interrupted at `~500ms` by the OS long-press `contextmenu` / touch callout, keyboard `Space` + `Tab` lacked a `blur` cancel handler, and `<16px` mobile inputs risked iOS Safari tap auto-zoom.
+* **Root cause:** `.control-select-sm` used `width: auto` with no `max-width: 100%; min-width: 0;` inside a flex row; `.book-group-header .btn` lacked `flex-shrink: 0; white-space: nowrap;`; `.hold-seal-btn` lacked `contextmenu` `preventDefault()` and `-webkit-touch-callout: none;`; and form controls inherited `12.75px–15px` font sizes on mobile viewports.
+* **Fix & Test:** Added `max-width: 100%; min-width: 0; text-overflow: ellipsis;` across selects/buttons, `white-space: nowrap` on group toggle buttons, `contextmenu` + `blur` cancellation and `-webkit-touch-callout: none` on `.hold-seal-btn`, and `font-size: 16px` under `@media (max-width: 768px)`; verified by `test_static_css_prevents_mobile_modal_overflow_ios_zoom_and_touch_callout` (`tests/test_web_ui.py`).
+
+---
+
+## 2027-01-01 — `[P4-B3 & Round 4]` Explicit `"book 11"` scene queries missed the Spoiler Curtain while Gemini parroted Turn-1 boilerplate
+* **Layer:** Explicit Book-Reference Retrieval & Prompt History Hygiene (`search.py`, `hybrid_search.py`, `rag.py`)
+* **What happened:** On an Arcs 1–2 profile (`main_11` locked), asking `"Who is Blue and what powers does he have?"` followed by `"Who landed on the beach in the epilog of book 11?"` (`photo_2027-01-01_16-28-49.jpg`) returned **no** `Press & Hold` Spoiler Curtain, cited 5 unrelated Arc 1–2 passages, and yet Gemini still wrote `"Additional lore exists in locked book(s)."` in plain text! In addition, Round 4 fuzzing showed pure overview queries (`"What happens in Book 11?"`) returned `0` BM25 hits even after unsealing, and `"What happens in Legends: Darkstalker?"` flagged 5 books instead of 1.
+* **Root cause:**
+  1. `build_unanchored_peek_fts_query()` stripped `"book"` and `"11"` as meta-words without recording that `"book 11"` explicitly targeted locked `main_11` (*The Lost Continent*).
+  2. Unscoped vector search returned top-5 low-similarity unlocked passages (`>= 0.25`), while Turn 1's `0`-citation short-circuit notice (`"Additional lore exists in locked book(s): The Lost Continent."`) entered Turn 2's `<conversation_history>`, causing Gemini to mimic that sentence even when `spoiler_warning` was `None`.
+  3. Pure overview queries (`"What happens in Book 11?"`) had only stop/meta words (`0` FTS5 token matches), and book titles containing character names (`"Legends: Darkstalker"`) triggered cross-book character anchors.
+* **Fix & Test:** Added `extract_referenced_book_ids()`, `_strip_referenced_book_titles()`, and `_query_entries_by_books()` in `search.py` / `hybrid_search.py` to scope explicit book/arc/title queries cleanly and guarantee locked-book `SpoilerWarning` curtains, and excluded `_is_system_notice_reply()` boilerplate from LLM `<conversation_history>` in `rag.py`; verified by `test_p4_b3_explicit_locked_book_reference_flags_curtain_and_excludes_notice_parroting` (`tests/test_redteam.py`).
+
+---
+
+## 2027-01-01 — `[P4-S1, P4-U1 & P4-C1]` Cross-profile mid-stream async races, duplicate reload curtains, & truncated SSE zombie bubbles
+* **Layer:** Frontend State Machine & ReadableStream SSE Parser (`web/static/app.js`)
+* **What happened:**
+  1. Switching profiles or threads while `POST /chat/stream` or `loadConversation()` was in flight had no `AbortController` or generation guard, allowing an old profile's completing response (or a detached `requestAnimationFrame` hold timer) to write into the newly selected profile's state.
+  2. Reloading a thread where a Spoiler Curtain had already been unsealed rendered *both* a fresh locked curtain on Turn 1 and the unsealed `One-Time Spoiler Reveal` card below it.
+  3. If a network drop closed an SSE stream after HTTP `200` headers arrived but before `event: complete`, `streamChatTurn()` exited its `while` loop without throwing, leaving the bubble permanently stuck on `"streaming..."` (or the curtain stuck mid-unseal with no retry).
+* **Root cause:** Uncancelled async promises/animation frames across profile transitions, lack of look-ahead subtraction of persisted `overridden_book_ids` in `loadConversation()`, and missing `sawComplete` / trailing `TextDecoder` flush checks on stream EOF.
+* **Fix & Test:** Added `bumpViewEpoch()` + `AbortController` guards and `curtain.isConnected` frame checks, subtracted consecutive unsealed book IDs when rendering persisted warnings, and enforced trailing UTF-8 decode + `sawComplete` validation in `streamChatTurn()`; verified in `tests/test_web_ui.py`.
+
+---
+
+## 2027-01-01 — `[P4-S2, P4-S3 & P4-S4]` Redacted downgrade citation leaks, pronoun-unseal `"Winter Turning"` hijack, & stale upgrade curtains
+* **Layer:** Transcript Redaction & Conversational Coreference (`api/app.py`, `rag.py`)
+* **What happened:**
+  1. Downgrading a `warn_and_confirm` profile redacted `content` (`is_redacted: true`) on `GET /conversations/{id}`, yet still returned full `citations` (exposing spoiler entry hover titles like `"Darkstalker's Transformation into Peacemaker"`).
+  2. Asking `"Who is Moonwatcher?"` → `"What powers does she have?"` → holding to unseal Turn 2's curtain hijacked the unsealed query into `"What powers does she have? (Winter)"`.
+  3. Upgrading a profile from Book 1 to Arc 1 still displayed a locked Book 5 Spoiler Curtain when re-opening earlier threads.
+* **Root cause:** `_to_message_schema()` only cleared `citations=[]` when `strict_scrub` was true and serialized persisted `msg.spoiler_warning` without filtering `locked_books` against current `base_unlocked`; meanwhile `resolve_conversational_query()` checked only the single preceding pair, saw `0` entities in Turn 2's pronoun question, scanned Turn 2's short-circuit warning text (`"...Moon Rising, Winter Turning..."`), and extracted character tag `"Winter"` from the book title `"Winter Turning"`.
+* **Fix & Test:** Cleared `citations=[]` whenever `should_redact` is true, added `_to_filtered_warning_schema()` against `base_unlocked`, and updated `resolve_conversational_query()` to walk backward past `_is_system_notice_reply()` boilerplate until a real antecedent turn is reached; verified by `test_p4_s2_and_s4_downgrade_scrubs_redacted_citations_and_upgrade_clears_stale_warnings` and `test_p4_s3_pronoun_followup_curtain_unseal_preserves_subject_past_short_circuit_titles` (`tests/test_redteam.py`).
+
+---
+
+## 2027-01-01 — `[P4-U3, P4-C2 & Favicon]` Edit modal froze auto-descriptions, `ctx.lock` blocked concurrent reads (`711 ms`), & `/favicon.ico` `404`
+* **Layer:** Profile Modal UX, FastAPI Concurrency & Static Assets (`web/static/app.js`, `api/app.py`, `rag.py`, `web/static/favicon.*`)
+* **What happened:**
+  1. Editing a custom profile from Books 1–5 (`"Arc 1"`) up to Books 1–10 saved `10` unlocked books while leaving its description frozen on `"Arc 1"`.
+  2. While `POST /chat/stream` waited on network LLM streaming, concurrent `GET /users` or `/conversations` requests across tabs/devices blocked for the entire LLM stream duration (`~711 ms` in mock probe; `5–10s+` on live Gemini).
+  3. Mobile browser refreshes logged `"GET /favicon.ico HTTP/1.1" 404 Not Found`, and `HEAD /` returned `405 Method Not Allowed`.
+* **Root cause:** `openProfileDialog("edit")` pre-filled auto-generated descriptions into `profileDescInput` and `PUT` them back as explicit custom overrides; `post_chat_stream()` held `with ctx.lock:` across slow network LLM generation instead of only around fast SQLite operations; and `/` lacked `HEAD` + favicon routes/assets.
+* **Fix & Test:** Added `is_auto_description` to `UserProfileSchema` (keeping `profileDescInput` blank with an `"Auto: ..."` placeholder and auto-refreshing unchanged auto-descriptions in `put_user()`), narrowed `db_lock` strictly to SQLite retrieval/persistence (dropping concurrent `GET /users` latency during streaming from `711.2 ms` to `3.1 ms` with mid-stream delete `KeyError` safety), enabled `HEAD /`, and added dragon-eye `favicon.svg` + `favicon.ico` (`200 OK`); verified by `test_p4_u3_and_c2_auto_description_refresh_lockfree_streaming_and_midstream_delete` (`tests/test_redteam.py`) and `test_head_root_returns_200_ok` (`tests/test_web_ui.py`).
 
