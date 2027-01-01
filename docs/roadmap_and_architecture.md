@@ -10,9 +10,9 @@
 | **Phase 0** | Python `src/` package, `.venv`, typed config, logging, Git/GitHub | **Complete** | `4` smoke tests passing |
 | **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `15` catalog & spoiler tests passing |
 | **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing |
-| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `24` API & red-team tests passing |
-| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `4` web UI & XSS tests passing (`68` total) |
-| **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books) & red-teaming | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
+| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `28` API & red-team tests passing |
+| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing (`75` total) |
+| **Phase 5** | Golden Eval Harness, corpus expansion (all 34 books), UI polish & red-teaming | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
 | **Phase 6** | React + TypeScript UI (v2), PWA / React Native mobile & cloud deploy | **Planned** | Cross-platform web & mobile client |
 
 ---
@@ -209,32 +209,29 @@ erDiagram
 
 ### Upcoming Phases
 
-#### Phase 3 — Mobile-Ready Backend API (FastAPI) *(Up Next)*
-- **What We Build:**
-  - Clean REST + streaming HTTP service (`src/wof_assistant/api/`):
-    - `GET /books` & `GET /presets` — full catalog grouped by series + named reading-progress presets.
-    - `GET /users`, `POST /users`, `PUT /users/{id}`, `DELETE /users/{id}` — full custom profile CRUD (presets, individual book toggles, and `warn_and_confirm` vs. `strict` mode).
-    - `POST /chat` — ask a lore question (with optional `override_book_ids` / `allow_spoilers` for one-time accepted reveals), supporting both JSON responses and **Server-Sent Events (SSE)** token streaming + structured citations + `spoiler_warning` metadata.
-    - `GET /conversations` & `GET /conversations/{id}` — persisted chat history per reader profile.
-  - Automatic interactive OpenAPI documentation at `/docs`.
-- **CSE Concepts:** REST resource design, Pydantic request/response schemas, dependency injection, HTTP status mapping (`403` for `SpoilerPolicyError`, `404` for missing profiles), async Python & SSE streaming, FastAPI `TestClient`.
+#### Phase 3 — Mobile-Ready Backend API (FastAPI) *(Done)*
+- **Built:** REST + SSE streaming service (`src/wof_assistant/api/`) with `/health`, `/books`, `/presets`, `/users` CRUD, `/chat`, `/chat/stream`, private per-profile `/conversations`, OpenAPI `/docs`, lock-free LLM streaming, and three rounds of red-team hardening (`S-1`–`S-5`, `C-1`–`C-5`, `R2-S1`–`R2-C8`).
 
-#### Phase 4 — Minimal Local Web Chat Application (v1)
-- **What We Build:**
-  - Lightweight HTML/CSS/vanilla JS single-page interface served locally alongside FastAPI:
-    - **Profile & Spoiler Shield Drawer:** Switch profiles, create/edit custom profiles from the 8 presets or per-book checkboxes (grouped by Arcs 1–4, *Legends*, *Winglets*, *Guide*, and Graphic Novels), and toggle `Warn & Confirm` vs. `Strict`.
-    - **Chat & Citation View:** Live streamed answers, clickable source citation chips (`[The Brightest Night, Ch. 10-28]`), and an interactive **Spoiler Shield Banner** naming the exact locked books with a **"Reveal Spoilers for This Question"** one-time consent button.
-- **CSE Concepts:** Browser Fetch & EventSource/ReadableStream APIs, DOM state management, responsive mobile-friendly CSS layout.
+#### Phase 4 — Minimal Local Web Chat Application (v1) *(Done)*
+- **Built:** Zero-build HTML5/CSS/vanilla JS web & mobile app at `GET /` ([index.html](../src/wof_assistant/web/static/index.html), [styles.css](../src/wof_assistant/web/static/styles.css), [app.js](../src/wof_assistant/web/static/app.js)) with extensible `[data-theme]` tokens (`dark`, `light`, `seawing`, `rainwing`), native `<dialog>` profile/book-picker & delete modals, `ReadableStream` SSE + `AbortController` cross-profile guards, dragon-eye SVG/ICO favicons, and the 5-state Hold-to-Unseal + Re-Blur Spoiler Curtain. Verified on desktop & mobile Wi-Fi (`75/75` tests passing).
 
-#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling & Red-Teaming
+---
+
+### Upcoming Phases
+
+#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling, Queued UI Refinements & Red-Teaming *(Up Next)*
 - **What We Build:**
-  - **Lore Corpus Scaling Pipeline:** Chunking, validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich chapter-by-chapter coverage across all 34 *Wings of Fire* books, *Legends*, *Winglets*, *Guide*, and Graphic Novels.
+  - **Lore Corpus Scaling Pipeline:** Chunking, validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich chapter-by-chapter coverage across Main Books 1–16 ( keeping Graphic Novels paired via `adapts_book_id` with visual-canon notes) plus standalone entries for *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5), and *A Guide to the Dragon World*.
   - **Golden Eval Benchmark (40–60 test cases):** Automated runner scoring:
     1. **Retrieval Recall@K** (did Hybrid RRF surface the right canonical passage?)
     2. **Citation Faithfulness** (every claim backed by unlocked context, zero fanon hallucinations)
     3. **Spoiler Leak Rate (Target: 0.0%)** across adversarial "trap" prompts (e.g., asking a Book 1 reader *"When does Scarlet die?"* or *"Who is Peacemaker?"*).
+  - **Queued User-Requested UI/UX Refinements (Preview-Before-Build PDF + UI):**
+    1. **Duration-Free Hold Meter:** Hide the explicit `"1.1s"` number on the Spoiler Curtain button (`"Press & Hold to Unseal Curtain"`) while keeping the smooth progress-meter fill animation.
+    2. **Minimalistic Welcome View:** Strip verbose preset/spoiler tutorial text from the welcome card so the initial chat canvas stays clean and focused.
+    3. **Dedicated `Help` Tab/Modal + Contextual Info `(ⓘ)` Badges:** Move general onboarding/shield documentation into a `Help` tab/dialog and add compact `ⓘ` info indicators next to UI sections/controls that explain each item briefly on hover or tap.
   - **Optional Layer-3 Output Verifier:** Lightweight post-generation check scanning draft answers against locked entity/reveal fences before streaming final output.
-- **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning.
+- **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning, progressive disclosure UX.
 
 #### Phase 6 — React + TypeScript Frontend (v2) & Mobile Expansion
 - **What We Build:**
@@ -255,7 +252,7 @@ erDiagram
 | **Vector Store & Ranking** | SQLite `lore_embeddings` (`float32` blobs) + **Hybrid RRF** ($k=60$) | Atomic SQL spoiler pre-filtering, SHA-256 incremental sync, exact dot-product cosine similarity |
 | **Backend API (Phase 3)** | **FastAPI** + Pydantic + Uvicorn | Async REST + SSE streaming + automatic OpenAPI specs for web & mobile |
 | **Frontend Progression** | HTML/CSS/JS (Phase 4) → **React + TypeScript** (Phase 6) | Keeps early focus on backend/AI, then bridges cleanly to React Native |
-| **Verification** | `pytest` (`29` unit tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`<0.2s`) + systematic AI quality evals |
+| **Verification** | `pytest` (`75` unit & red-team tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`~3s`) + systematic AI quality evals |
 
 ### EE Intuition → CSE & AI Engineering Cheat Sheet
 

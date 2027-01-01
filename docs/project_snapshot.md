@@ -165,6 +165,24 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - **Profile & Book-Picker `<dialog>` Modal + Private Threads Drawer:** Switch profiles, clone protected `[preset]` profiles into `[custom]` profiles, toggle individual books or full groups across all 34 publications, and manage isolated per-profile chat threads (with mobile slide-over drawer support on phones).
   - **Live `ReadableStream` SSE Chat + Combined Hold-to-Unseal & Re-Blur Spoiler Curtain:** Streams tokens live from `POST /chat/stream`, renders `[Book, Chapter]` citation chips and multi-turn pronoun clarification cards, and implements the **5-state Frosted Spoiler Curtain** (per-book toggle pills + `1.1s` press-and-hold progress seal preventing accidental mobile taps + 1-click `Re-Blur Curtain` / `Unblur Curtain` privacy toggle) using 100% XSS-safe DOM APIs (`0` `innerHTML` assignments), verified by 4 tests in [test_web_ui.py](../tests/test_web_ui.py) (**68/68 passing tests, 0 warnings**).
 
+---
+
+### Day 6 — January 1, 2027 (Visual PDF Handbook Suite, Phase 4 Mobile Bench Hardening & Next-Phase UX Queue)
+
+#### 1. Viewable PDF, Word & Offline HTML Architecture/UI/Modal Documentation (`78eb15a`, `fefb6aa`)
+- Created the 6-page Master Project Handbook [wof_architecture_roadmap_ui_and_modals.pdf](wof_architecture_roadmap_ui_and_modals.pdf) plus the 4-page Phase 4 Design Spec [phase4_architecture_and_ui_preview.pdf](phase4_design/phase4_architecture_and_ui_preview.pdf), [phase4_architecture_and_ui_preview.docx](phase4_design/phase4_architecture_and_ui_preview.docx), and offline interactive mockup [phase4_ui_preview.html](phase4_design/phase4_ui_preview.html) (with `.gitattributes` binary rules so Windows Git `autocrlf` never alters PDF/DOCX/ICO byte streams).
+
+#### 2. Phase 4 Red-Team (Rounds 3–4) + Live Android Mobile Bench Hardening (`bc13437`, `37fc0c7`)
+- Patched **13 Phase 4 UI, mobile, concurrency, and retrieval findings** (`P4-S1`–`P4-C2`, user mobile screenshot catches `P4-B1`–`P4-B3`, and Round 4 book-overview fuzz catches), expanding the test suite to **75/75 passing tests (`0` warnings)**:
+  - **Mobile Live Bench Fixes:** Enabled the `Press & Hold` button immediately upon SSE completion (`setStreamingState(false)` before `buildLockedSpoilerCurtain`), constrained `<select id="presetQuickSelect">` & modal buttons within `<dialog>` bounds, suppressed mobile long-press `contextmenu` / touch callouts during holds, set `16px` mobile form inputs (preventing iOS Safari auto-zoom), and added golden dragon-eye [favicon.svg](../src/wof_assistant/web/static/favicon.svg) + [favicon.ico](../src/wof_assistant/web/static/favicon.ico) assets (`200 OK` on `/favicon.ico`).
+  - **Explicit Locked-Book Reference & Pronoun-Unseal Fixes:** Added `extract_referenced_book_ids()` in [search.py](../src/wof_assistant/search.py) so explicit references (`"book 11"`, `"Arc 4"`, `"Graphic Novel 5"`, `"Legends: Darkstalker"`) always surface their locked Spoiler Curtain and resolve broad book-overview unseals without bogus earlier-arc citations; excluded short-circuit boilerplate from LLM `<conversation_history>` and pronoun antecedent scanning ([rag.py](../src/wof_assistant/rag.py)) so unsealing `"What powers does she have?"` resolves `(Moonwatcher)` rather than `"Winter"` from `"Winter Turning"`.
+  - **Stream Race, Transcript Scrubbing & Lock-Free Concurrency:** Added `AbortController` + `viewEpoch` cross-profile stream isolation and reload curtain deduplication in [app.js](../src/wof_assistant/web/static/app.js), scrubbed citations on redacted downgrade replies + filtered stale warnings after profile upgrades in [app.py](../src/wof_assistant/api/app.py), refreshed unchanged auto-descriptions on `Edit Books`, and made SSE LLM streaming lock-free (`GET /users` during streaming dropped from `~711 ms` to `~3 ms`).
+
+#### 3. Queued User UX Refinements for Next Phase
+- Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
+- Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
+- Add a dedicated **`Help`** tab/modal plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
+
 ```mermaid
 flowchart LR
     subgraph Built["Built, Bench-Tested & Verified (Dec 21-28: Phases 0-3)"]
@@ -237,7 +255,7 @@ flowchart LR
 - [web/static/styles.css](../src/wof_assistant/web/static/styles.css) — Extensible `[data-theme]` CSS Custom Property engine (`dark`, `light`, `seawing`, `rainwing`), responsive mobile drawer, and frosted curtain transitions
 - [web/static/app.js](../src/wof_assistant/web/static/app.js) — XSS-safe ES module client (`ReadableStream` SSE parser, profile CRUD/cloning, private threads, and 1.1s Hold-to-Unseal + Re-Blur Spoiler Curtain)
 
-### Automated Test Suite (`tests/` — 68 Tests)
+### Automated Test Suite (`tests/` — 75 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
@@ -246,8 +264,8 @@ flowchart LR
 - [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 - [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
-- [test_redteam.py](../tests/test_redteam.py) — 16 tests *(Dec 30)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) + live bench CLI `inspect` offline FTS5 fallback covering preset immutability & self-healing, downgrade history/transcript redaction, per-profile private threads, common-word/singular-tribe/possessive/royal anchor precision, multi-turn pronoun carry-forward & ambiguity clarification, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, vector dimension resyncing, `user_id`/slug/`preset_key`/NUL/dimension validators, case-insensitive `wof-sync` guards, zero SSE ghost threads, and SQLite WAL concurrency
-- [test_web_ui.py](../tests/test_web_ui.py) — 4 tests *(Dec 30)*: `GET /` HTML5 shell (`data-theme="dark"` default + `<dialog>` modals), `/static/styles.css` extensible theme tokens & curtain classes, `/static/app.js` Hold-to-Unseal + Re-Blur logic & zero-`innerHTML` XSS invariant, and OpenAPI schema cleanliness
+- [test_redteam.py](../tests/test_redteam.py) — 20 tests *(Dec 30 – Jan 1)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) + Phase 4 Round 3/4 & mobile bench (`P4-B3`, `P4-S2`–`P4-S4`, `P4-U3`, `P4-C2`) covering preset immutability & self-healing, downgrade history/citation redaction & upgrade warning cleanup, per-profile private threads, explicit locked-book reference detection, pronoun-followup unseal resolution, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, auto-description refresh, lock-free SSE streaming & mid-stream delete safety, and SQLite WAL concurrency
+- [test_web_ui.py](../tests/test_web_ui.py) — 7 tests *(Dec 30 – Jan 1)*: `GET/HEAD /` HTML5 shell (`data-theme="dark"` default + `<dialog>` modals), `/favicon.ico` & `/static/favicon.svg`, `/static/styles.css` theme tokens & mobile modal overflow/callout guards, `/static/app.js` Hold-to-Unseal re-enable order, `AbortController`/`viewEpoch` guards & zero-`innerHTML` XSS invariant, and OpenAPI schema cleanliness
 
 ---
 
@@ -257,7 +275,7 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (68 tests, 0 warnings)
+# Run the full offline test suite (75 tests, 0 warnings)
 pytest -v
 
 # Start the Local Web Chat App + FastAPI server (use --host 0.0.0.0 for LAN/mobile Wi-Fi)
