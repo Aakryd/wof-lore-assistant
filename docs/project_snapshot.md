@@ -186,7 +186,9 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
   - Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
   - Add a dedicated **`Help`** tab/modal (including the fan-project copyright disclosure) plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
-- Planned **`v1.0` / Post-`v1.0` Dragon Compendium Tab (User-Prototype Driven):** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
+- Planned **`v1.0` / Post-`v1.0` Dragon Compendium Tab (User-Prototype Driven) + Hybrid Designs Explorer:**
+  - **Dragon Compendium Tab:** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
+  - **Follow-On Hybrid Designs & Trait Combinator (`v1.x`):** Built on top of the Compendium's 10-tribe anatomy/ability model to showcase both **Verified Canon Hybrids** (spoiler-gated by reveal book) and **Canon-Grounded Possible Hybrid Appearances & Abilities** (`Tribe A × Tribe B`, maternal/paternal trait inheritance, 2-wing vs. 4-wing morphology, and ability tradeoffs—keeping locked Pantalan tribes shielded until unlocked).
 
 ```mermaid
 flowchart LR
