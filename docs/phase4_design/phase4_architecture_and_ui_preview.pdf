@@ -13,7 +13,7 @@ endobj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
 endobj
 5 0 obj
-<< /Length 11114 >>
+<< /Length 10628 >>
 stream
 q
 1.00 w
@@ -27,15 +27,15 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.80 Tf 28.00 754.00 Td (Visual UI Preview: Dark Obsidian Layout, Combined #2 + #3 Hold-to-Unseal Curtain & Theme Tokens) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (Visual UI Preview: Desktop Dark Obsidian Layout, Hold-to-Unseal Curtain & Theme Tokens) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
-BT /F2 8.80 Tf 535.00 762.00 Td (Page 1 / 3) Tj ET
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 4) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
@@ -517,35 +517,13 @@ q
 0.180 0.230 0.320 rg
 BT /F1 7.60 Tf 38.00 52.00 Td (   prompts for clarification on ambiguous pronouns, and degrades gracefully to local SQLite FTS5 if Wi-Fi drops.) Tj ET
 Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 28.00 754.00 Td (Visual UI Preview: Desktop Dark Obsidian Layout, Hold-to-Unseal Curtain & Theme Tokens) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 4) Tj ET
-Q
 endstream
 endobj
 6 0 obj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 9812 >>
+<< /Length 9315 >>
 stream
 q
 1.00 w
@@ -559,7 +537,7 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
@@ -937,11 +915,11 @@ BT /F1 6.40 Tf 322.00 138.00 Td (  right to dismiss drawer) Tj ET
 Q
 q
 0.680 0.740 0.850 rg
-BT /F1 6.40 Tf 322.00 124.00 Td (* 100dvh dynamic height) Tj ET
+BT /F1 6.40 Tf 322.00 124.00 Td (* 100dvh + 16px mobile inputs) Tj ET
 Q
 q
 0.680 0.740 0.850 rg
-BT /F1 6.40 Tf 322.00 113.00 Td (  keeps composer visible) Tj ET
+BT /F1 6.40 Tf 322.00 113.00 Td (  prevent iOS viewport zoom) Tj ET
 Q
 q
 0.480 0.530 0.640 rg
@@ -961,7 +939,7 @@ BT /F1 6.80 Tf 490.00 242.00 Td (to close\)) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 9.20 Tf 26.00 194.00 Td (4. Special Chat Card Formats \(Clarification & Downgrade Shield\)) Tj ET
+BT /F2 9.20 Tf 26.00 194.00 Td (4. Special Chat Card Formats & Agent Slash Workflows) Tj ET
 Q
 q
 0.90 w
@@ -995,33 +973,11 @@ BT /F1 7.10 Tf 35.00 101.00 Td ([View Earlier Now-Locked Reply] <-> [Re-Shield R
 Q
 q
 0.140 0.250 0.450 rg
-BT /F2 7.60 Tf 35.00 80.00 Td (C. /mistakes Interactive Lock-Override Selector:) Tj ET
+BT /F2 7.60 Tf 35.00 80.00 Td (C. /mistakes & /update-docs Interactive Lock Selectors:) Tj ET
 Q
 q
 0.200 0.250 0.340 rg
-BT /F1 7.10 Tf 35.00 68.00 Td (Options: \(1\) One-Time Update | \(2\) Toggle ON | \(3\) Toggle OFF) Tj ET
-Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 28.00 754.00 Td (Visual Previews of All Modals \(<dialog>\), Mobile Slide-Over Drawer & Special UI States) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 2 / 4) Tj ET
+BT /F1 7.10 Tf 35.00 68.00 Td (One-time MISTAKES.md override unless /mistakes toggled ON) Tj ET
 Q
 endstream
 endobj
@@ -1029,7 +985,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
 endobj
 9 0 obj
-<< /Length 12026 >>
+<< /Length 11568 >>
 stream
 q
 1.00 w
@@ -1043,15 +999,15 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.80 Tf 28.00 754.00 Td (Diagram 1: End-to-End Full-Stack Request & Spoiler Shield Flowchart) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (Diagram 1: End-to-End Full-Stack Request & Spoiler Shield Flowchart) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
-BT /F2 8.80 Tf 535.00 762.00 Td (Page 2 / 3) Tj ET
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 4) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
@@ -1207,8 +1163,8 @@ q
 519.00 614.00 m 516.21 618.39 l 521.79 618.39 l f
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 519.00 614.00 m 274.00 614.00 l S
 Q
 q
@@ -1284,8 +1240,8 @@ q
 BT /F1 7.80 Tf 324.00 450.80 Td (  whose cited books were re-locked by a profile downgrade) Tj ET
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 174.00 632.00 m 166.00 632.00 l S
 Q
 q
@@ -1361,18 +1317,18 @@ q
 BT /F1 7.80 Tf 320.00 331.80 Td (* Locked lore text NEVER enters Python memory or prompts) Tj ET
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 444.00 434.00 m 444.00 413.00 l S
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 444.00 413.00 m 301.00 413.00 l S
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 301.00 413.00 m 301.00 364.00 l S
 Q
 q
@@ -1438,13 +1394,13 @@ q
 BT /F1 7.80 Tf 320.00 251.80 Td (* Builds SpoilerWarning listing exact locked book titles) Tj ET
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 380.00 318.00 m 380.00 309.00 l S
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 380.00 309.00 m 164.00 309.00 l S
 Q
 q
@@ -1511,13 +1467,13 @@ q
 164.00 222.00 m 161.21 226.39 l 166.79 226.39 l f
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 230.00 238.00 m 230.00 230.00 l S
 Q
 q
-1.20 w
-0.280 0.350 0.480 RG
+1.10 w
+0.350 0.420 0.550 RG
 230.00 230.00 m 380.00 230.00 l S
 Q
 q
@@ -1579,35 +1535,13 @@ q
 0.280 0.350 0.480 rg
 443.00 116.00 m 440.21 120.39 l 445.79 120.39 l f
 Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 28.00 754.00 Td (Diagram 1: End-to-End Full-Stack Request & Spoiler Shield Flowchart) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 4) Tj ET
-Q
 endstream
 endobj
 10 0 obj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 10008 >>
+<< /Length 9556 >>
 stream
 q
 1.00 w
@@ -1621,15 +1555,15 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.80 Tf 28.00 754.00 Td (Diagrams 2 & 3: Spoiler Curtain State Machine \(FSM\) & SSE Wire Sequence) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (Combined #2 + #3 Spoiler Curtain Finite State Machine \(FSM\) & SSE Sequence Protocol) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
-BT /F2 8.80 Tf 535.00 762.00 Td (Page 3 / 3) Tj ET
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 4 / 4) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
@@ -2089,28 +2023,6 @@ q
 0.140 0.180 0.260 rg
 BT /F1 7.10 Tf 96.00 74.00 Td (14. SSE deltas + complete -> Unblur Curtain & enable 'Re-Blur Curtain') Tj ET
 Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 28.00 754.00 Td (Diagrams 2 & 3: Spoiler Curtain State Machine \(FSM\) & SSE Wire Sequence) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 4 / 4) Tj ET
-Q
 endstream
 endobj
 12 0 obj
@@ -2127,16 +2039,16 @@ xref
 0000000214 00000 n 
 0000000309 00000 n 
 0000000386 00000 n 
-0000011553 00000 n 
-0000011699 00000 n 
-0000021563 00000 n 
-0000021709 00000 n 
-0000033788 00000 n 
-0000033935 00000 n 
-0000043997 00000 n 
-0000044145 00000 n 
+0000011067 00000 n 
+0000011213 00000 n 
+0000020580 00000 n 
+0000020726 00000 n 
+0000032347 00000 n 
+0000032494 00000 n 
+0000042103 00000 n 
+0000042251 00000 n 
 trailer
 << /Size 14 /Root 13 0 R >>
 startxref
-44195
+42301
 %%EOF

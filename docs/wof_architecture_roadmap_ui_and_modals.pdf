@@ -13,7 +13,7 @@ endobj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
 endobj
 5 0 obj
-<< /Length 13054 >>
+<< /Length 13062 >>
 stream
 q
 1.00 w
@@ -379,15 +379,15 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.50 Tf 454.00 410.45 Td (Phase 6 Clients) Tj ET
+BT /F2 7.40 Tf 454.00 410.40 Td (Phases 6-7 Clients) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 454.00 400.75 Td (React + TypeScript) Tj ET
+BT /F1 7.00 Tf 454.00 400.80 Td (React+TS & Mobile PWA) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 454.00 391.05 Td (PWA & React Native) Tj ET
+BT /F1 7.00 Tf 454.00 391.20 Td (Compendium & Hybrids) Tj ET
 Q
 q
 0.90 w
@@ -654,7 +654,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 11659 >>
+<< /Length 11650 >>
 stream
 q
 1.00 w
@@ -1198,7 +1198,7 @@ BT /F2 7.40 Tf 46.00 79.40 Td (Step 7: Stateless One-Time Override Isolation) Tj
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.00 Tf 46.00 69.80 Td (Holding the Web Curtain Seal for 1.1s \(or typing uppercase 'Y' in CLI\) re-queries with override_book_ids for THAT turn only.) Tj ET
+BT /F1 7.00 Tf 46.00 69.80 Td (Holding the Web Curtain Seal \(or typing uppercase 'Y' in CLI\) re-queries with override_book_ids for THAT turn only.) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -1228,7 +1228,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
 endobj
 9 0 obj
-<< /Length 11122 >>
+<< /Length 10633 >>
 stream
 q
 1.00 w
@@ -1242,15 +1242,15 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.80 Tf 28.00 754.00 Td (Visual UI Preview: Dark Obsidian Layout, Combined #2 + #3 Hold-to-Unseal Curtain & Theme Tokens) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (Visual UI Preview: Desktop Dark Obsidian Layout, Hold-to-Unseal Curtain & Theme Tokens) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
-BT /F2 8.80 Tf 535.00 762.00 Td (Page 1 / 3) Tj ET
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 6) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
@@ -1732,35 +1732,13 @@ q
 0.180 0.230 0.320 rg
 BT /F1 7.60 Tf 38.00 52.00 Td (   prompts for clarification on ambiguous pronouns, and degrades gracefully to local SQLite FTS5 if Wi-Fi drops.) Tj ET
 Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 26.00 754.00 Td (Web GUI Formats: Desktop 2-Column Layout, Frosted Curtain, Re-Blur & Multi-Theme Palettes) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 6) Tj ET
-Q
 endstream
 endobj
 10 0 obj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 9327 >>
+<< /Length 9320 >>
 stream
 q
 1.00 w
@@ -2152,11 +2130,11 @@ BT /F1 6.40 Tf 322.00 138.00 Td (  right to dismiss drawer) Tj ET
 Q
 q
 0.680 0.740 0.850 rg
-BT /F1 6.40 Tf 322.00 124.00 Td (* 100dvh dynamic height) Tj ET
+BT /F1 6.40 Tf 322.00 124.00 Td (* 100dvh + 16px mobile inputs) Tj ET
 Q
 q
 0.680 0.740 0.850 rg
-BT /F1 6.40 Tf 322.00 113.00 Td (  keeps composer visible) Tj ET
+BT /F1 6.40 Tf 322.00 113.00 Td (  prevent iOS viewport zoom) Tj ET
 Q
 q
 0.480 0.530 0.640 rg
@@ -2176,7 +2154,7 @@ BT /F1 6.80 Tf 490.00 242.00 Td (to close\)) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 9.20 Tf 26.00 194.00 Td (4. Special Chat Card Formats \(Clarification & Downgrade Shield\)) Tj ET
+BT /F2 9.20 Tf 26.00 194.00 Td (4. Special Chat Card Formats & Agent Slash Workflows) Tj ET
 Q
 q
 0.90 w
@@ -2210,11 +2188,11 @@ BT /F1 7.10 Tf 35.00 101.00 Td ([View Earlier Now-Locked Reply] <-> [Re-Shield R
 Q
 q
 0.140 0.250 0.450 rg
-BT /F2 7.60 Tf 35.00 80.00 Td (C. /mistakes Interactive Lock-Override Selector:) Tj ET
+BT /F2 7.60 Tf 35.00 80.00 Td (C. /mistakes & /update-docs Interactive Lock Selectors:) Tj ET
 Q
 q
 0.200 0.250 0.340 rg
-BT /F1 7.10 Tf 35.00 68.00 Td (Options: \(1\) One-Time Update | \(2\) Toggle ON | \(3\) Toggle OFF) Tj ET
+BT /F1 7.10 Tf 35.00 68.00 Td (One-time MISTAKES.md override unless /mistakes toggled ON) Tj ET
 Q
 endstream
 endobj
@@ -2222,7 +2200,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
 endobj
 13 0 obj
-<< /Length 10025 >>
+<< /Length 9561 >>
 stream
 q
 1.00 w
@@ -2236,15 +2214,15 @@ q
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 11.50 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN & ARCHITECTURE) Tj ET
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.80 Tf 28.00 754.00 Td (Diagrams 2 & 3: Spoiler Curtain State Machine \(FSM\) & SSE Wire Sequence) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (Combined #2 + #3 Spoiler Curtain Finite State Machine \(FSM\) & SSE Sequence Protocol) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
-BT /F2 8.80 Tf 535.00 762.00 Td (Page 3 / 3) Tj ET
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 5 / 6) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
@@ -2704,35 +2682,13 @@ q
 0.140 0.180 0.260 rg
 BT /F1 7.10 Tf 96.00 74.00 Td (14. SSE deltas + complete -> Unblur Curtain & enable 'Re-Blur Curtain') Tj ET
 Q
-q
-1.00 w
-0.080 0.100 0.150 rg
-0.00 740.00 612.00 52.00 re f
-Q
-q
-1.00 w
-0.880 0.620 0.240 rg
-0.00 739.50 612.00 2.50 re f
-Q
-q
-0.940 0.680 0.280 rg
-BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
-Q
-q
-0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 26.00 754.00 Td (Combined #2 + #3 Spoiler Curtain Finite State Machine \(FSM\) & SSE Sequence Protocol) Tj ET
-Q
-q
-0.880 0.620 0.240 rg
-BT /F2 8.60 Tf 534.00 762.00 Td (Page 5 / 6) Tj ET
-Q
 endstream
 endobj
 14 0 obj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 13 0 R >>
 endobj
 15 0 obj
-<< /Length 8011 >>
+<< /Length 8010 >>
 stream
 q
 1.00 w
@@ -2781,7 +2737,7 @@ BT /F3 7.40 Tf 36.00 684.00 Td (Windows PowerShell -- python -m wof_assistant.cl
 Q
 q
 0.940 0.680 0.280 rg
-BT /F3 6.60 Tf 38.00 663.00 Td (Wings of Fire Lore Assistant \(Phase 2 -- Hybrid RAG\)) Tj ET
+BT /F3 6.60 Tf 38.00 663.00 Td (Wings of Fire Lore Assistant \(v0.4.1 -- Hybrid RAG\)) Tj ET
 Q
 q
 0.680 0.760 0.880 rg
@@ -2853,7 +2809,7 @@ BT /F3 6.60 Tf 38.00 408.40 Td (\(Offline Wi-Fi Drop in either 'rag' or 'inspect
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 10.30 Tf 26.00 364.00 Td (2. Multi-PC Cloud Sync \(/sync-pc | wof-sync\) & Swagger OpenAPI \(/docs\) Workflows) Tj ET
+BT /F2 10.10 Tf 26.00 364.00 Td (2. Multi-PC Sync \(/sync-pc\), Doc Sync \(/update-docs\) & Swagger OpenAPI \(/docs\) Workflows) Tj ET
 Q
 q
 1.00 w
@@ -2869,15 +2825,15 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.50 Tf 46.00 314.30 Td (1. Leaving Computer A) Tj ET
+BT /F2 7.50 Tf 46.00 314.30 Td (1. /update-docs & /sync-pc) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 46.00 304.60 Td (Run /sync-pc or wof-sync push:) Tj ET
+BT /F1 7.10 Tf 46.00 304.60 Td (* Syncs docs, PDFs & MISTAKES) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest suite \(75/75\)) Tj ET
+BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest \(75/75\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -3020,7 +2976,7 @@ BT /F2 9.20 Tf 36.00 124.00 Td (3. Project Documentation & Viewable Artifact Map
 Q
 q
 0.200 0.180 0.140 rg
-BT /F1 7.30 Tf 36.00 108.00 Td (* docs/wof_architecture_roadmap_ui_and_modals.pdf  -->  This 6-page Master Handbook \(Roadmap, ER Schema, All UIs, Modals, FSM & CLI\)) Tj ET
+BT /F1 7.30 Tf 36.00 108.00 Td (* docs/wof_architecture_roadmap_ui_and_modals.pdf  -->  6-page Master Handbook \(7-Phase Roadmap, ER Schema, All UIs, Modals & CLI\)) Tj ET
 Q
 q
 0.200 0.180 0.140 rg
@@ -3032,7 +2988,7 @@ BT /F1 7.30 Tf 36.00 78.00 Td (* docs/phase4_design/phase4_ui_preview.html  --> 
 Q
 q
 0.200 0.180 0.140 rg
-BT /F1 7.30 Tf 36.00 63.00 Td (* docs/roadmap_and_architecture.md & docs/project_snapshot.md  -->  Markdown roadmap & chronological date-separated engineering log) Tj ET
+BT /F1 7.30 Tf 36.00 63.00 Td (* docs/roadmap_and_architecture.md & docs/project_snapshot.md  -->  Markdown 7-phase roadmap & date-separated engineering log) Tj ET
 Q
 endstream
 endobj
@@ -3050,20 +3006,20 @@ xref
 0000000214 00000 n 
 0000000309 00000 n 
 0000000400 00000 n 
-0000013507 00000 n 
-0000013653 00000 n 
-0000025365 00000 n 
-0000025511 00000 n 
-0000036686 00000 n 
-0000036833 00000 n 
-0000046213 00000 n 
-0000046361 00000 n 
-0000056440 00000 n 
-0000056588 00000 n 
-0000064652 00000 n 
-0000064800 00000 n 
+0000013515 00000 n 
+0000013661 00000 n 
+0000025364 00000 n 
+0000025510 00000 n 
+0000036196 00000 n 
+0000036343 00000 n 
+0000045716 00000 n 
+0000045864 00000 n 
+0000055478 00000 n 
+0000055626 00000 n 
+0000063689 00000 n 
+0000063837 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-64850
+63887
 %%EOF

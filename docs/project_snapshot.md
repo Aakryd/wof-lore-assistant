@@ -189,6 +189,7 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 - Defined **Phase 7 (`v1.1+` Post-`1.0` Expansions)** for all post-production features beyond `v1.0.0`:
   - **Phase 7A (`v1.1.0`) — Dragon Compendium Tab (User-Prototype Driven):** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
   - **Phase 7B (`v1.2.0+`) — Hybrid Designs & Trait Combinator:** Built on top of the Compendium's 10-tribe anatomy/ability model to showcase both **Verified Canon Hybrids** (spoiler-gated by reveal book) and **Canon-Grounded Possible Hybrid Appearances & Abilities** (`Tribe A × Tribe B`, maternal/paternal trait inheritance, 2-wing vs. 4-wing morphology, and ability tradeoffs—keeping locked Pantalan tribes shielded until unlocked).
+- Added the **`/update-docs` skill/agent** ([SKILL.md](../.agents/skills/update-docs/SKILL.md) + portable pure-Python vector PDF/DOCX builder [build_visual_docs.py](../.agents/skills/update-docs/scripts/build_visual_docs.py) + global `~/.gemini/config/skills/update-docs/SKILL.md`) to audit changes since the last doc modification, update all Markdown/PDF/DOCX docs, and coordinate with `/mistakes` (prompting for a single-time `MISTAKES.md` update when `READ_ONLY`, or auto-updating without prompting when `/mistakes` is toggled ON to `AGENT_WRITABLE`).
 
 ```mermaid
 flowchart LR
@@ -237,6 +238,7 @@ flowchart LR
 - [MISTAKES.md](../MISTAKES.md) — User-owned engineering mistake & learning log *(consolidated earlier `DEBUGGING.txt` notes)*
 - [.agents/skills/sync-pc/SKILL.md](../.agents/skills/sync-pc/SKILL.md) — Multi-PC cloud handoff skill (`/sync-pc`)
 - [.agents/skills/mistakes/SKILL.md](../.agents/skills/mistakes/SKILL.md) — Interactive `MISTAKES.md` write-lock controller (`/mistakes`: one-time update, toggle ON, toggle OFF)
+- [.agents/skills/update-docs/SKILL.md](../.agents/skills/update-docs/SKILL.md) & [build_visual_docs.py](../.agents/skills/update-docs/scripts/build_visual_docs.py) — Full documentation & visual PDF/DOCX synchronization agent (`/update-docs`) integrated with `/mistakes` lock state
 
 ### Data Assets (`data/`)
 - [books.json](../data/catalog/books.json) — 34 canonical *Wings of Fire* publications (Arcs 1–4, Legends, Winglets #1–#5, Guide, Graphic Novels)
