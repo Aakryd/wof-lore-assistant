@@ -1,9 +1,9 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** January 1, 2027  
+**Last Updated:** January 2, 2027  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Version:** `v0.4.1` (Phase-Aligned SemVer: `0.<phase>.<patch>` → `1.0.0` Final Release)  
+**Current Version:** `v0.4.1` (Phase-Aligned SemVer: Phases 1–5 → `0.1`..`0.5`, Phase 6 → `1.0.0`, Phase 7 → `1.1+` Post-`1.0`)  
 **Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`75/75` Tests Passing) — Ready for Phase 5 (Full 34-Book Original-Summary Lore Corpus, Golden Eval Harness, Progressive-Disclosure UX & Fan-Project Legal Notice)
 
 | Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Build) | Jan 1, 2027 (Session 6: PDF Handbooks + Phase 4 Mobile & Red-Team) |
@@ -186,9 +186,9 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
   - Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
   - Add a dedicated **`Help`** tab/modal (including the fan-project copyright disclosure) plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
-- Planned **`v1.0` / Post-`v1.0` Dragon Compendium Tab (User-Prototype Driven) + Hybrid Designs Explorer:**
-  - **Dragon Compendium Tab:** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
-  - **Follow-On Hybrid Designs & Trait Combinator (`v1.x`):** Built on top of the Compendium's 10-tribe anatomy/ability model to showcase both **Verified Canon Hybrids** (spoiler-gated by reveal book) and **Canon-Grounded Possible Hybrid Appearances & Abilities** (`Tribe A × Tribe B`, maternal/paternal trait inheritance, 2-wing vs. 4-wing morphology, and ability tradeoffs—keeping locked Pantalan tribes shielded until unlocked).
+- Defined **Phase 7 (`v1.1+` Post-`1.0` Expansions)** for all post-production features beyond `v1.0.0`:
+  - **Phase 7A (`v1.1.0`) — Dragon Compendium Tab (User-Prototype Driven):** Dedicated tab for detailed dragon physical characteristics, appearances, and abilities—book-horizon gated so plot-revealing traits/scars/powers (e.g. Starflight's Book 4 blindness, Sunny's Book 5 hybrid scales, Turtle's Book 9 animus magic) obey the active Reader Profile's Spoiler Shield, integrated from the user's prototype and red-teamed for zero cross-tab spoiler leaks.
+  - **Phase 7B (`v1.2.0+`) — Hybrid Designs & Trait Combinator:** Built on top of the Compendium's 10-tribe anatomy/ability model to showcase both **Verified Canon Hybrids** (spoiler-gated by reveal book) and **Canon-Grounded Possible Hybrid Appearances & Abilities** (`Tribe A × Tribe B`, maternal/paternal trait inheritance, 2-wing vs. 4-wing morphology, and ability tradeoffs—keeping locked Pantalan tribes shielded until unlocked).
 
 ```mermaid
 flowchart LR
@@ -204,14 +204,16 @@ flowchart LR
         API <--> UI["web/static/* (Desktop & Mobile Web UI + Hold-to-Unseal Curtain)"]
     end
 
-    subgraph Next["Queued (Phases 5-6 / v1.0+)"]
-        Evals["Phase 5: Full 34-Book Lore, Golden Evals & Help/(i) UX Polish"]
-        Mobile["Phase 6 / v1.0+: React + TS, Dragon Compendium Tab & Mobile"]
+    subgraph Next["Queued (Phases 5-7)"]
+        Evals["Phase 5 (v0.5.0): Full 34-Book Lore, Golden Evals & Help/(i) UX"]
+        Prod["Phase 6 (v1.0.0): React + TypeScript v2, Mobile PWA & Production Release"]
+        Post["Phase 7 (v1.1+): Dragon Compendium Tab & Hybrid Designs Explorer"]
     end
 
     RAG -.-> Evals
     UI -.-> Evals
-    API -.-> Mobile
+    API -.-> Prod
+    Prod -.-> Post
 ```
 
 ---
@@ -219,11 +221,11 @@ flowchart LR
 ## 3. Complete Annotated File Inventory
 
 ### Documentation (`docs/`)
-- [wof_architecture_roadmap_ui_and_modals.pdf](wof_architecture_roadmap_ui_and_modals.pdf) — 6-page Master Visual PDF Handbook (6-Phase Roadmap, System Architecture, 7-Table ER Schema, Spoiler/Pronoun Flowchart, Desktop & Mobile Web GUI, `<dialog>` Modal Previews, 5-State Curtain FSM, SSE Sequence, CLI/TUI & Multi-PC Sync)
+- [wof_architecture_roadmap_ui_and_modals.pdf](wof_architecture_roadmap_ui_and_modals.pdf) — 6-page Master Visual PDF Handbook (7-Phase Roadmap, System Architecture, 7-Table ER Schema, Spoiler/Pronoun Flowchart, Desktop & Mobile Web GUI, `<dialog>` Modal Previews, 5-State Curtain FSM, SSE Sequence, CLI/TUI & Multi-PC Sync)
 - [phase4_design/phase4_architecture_and_ui_preview.pdf](phase4_design/phase4_architecture_and_ui_preview.pdf) & [phase4_architecture_and_ui_preview.docx](phase4_design/phase4_architecture_and_ui_preview.docx) — 4-page Phase 4 Web UI, Modals & Flowchart Spec
 - [phase4_design/phase4_ui_preview.html](phase4_design/phase4_ui_preview.html) & [phase4_ui_architecture_and_flow.md](phase4_design/phase4_ui_architecture_and_flow.md) — 100% offline interactive HTML preview (Desktop, Mobile 390px & Modals) and design markdown
-- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(updated Jan 1 with Phase 4 completion & Phase 5 UX queue)*
-- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21, 2026 – Jan 1, 2027)*
+- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 7-phase architecture & learning roadmap *(updated Jan 2 with Phase 7 post-`1.0` expansion boundary)*
+- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21, 2026 – Jan 2, 2027)*
 
 ### Project Root & Configuration
 - [pyproject.toml](../pyproject.toml) — Package metadata, dependencies (`python-dotenv`, `google-genai`, `fastapi`, `uvicorn`, `pytest`, `httpx`), and CLI scripts (`wof-cli`, `wof-sync`, `wof-api`)

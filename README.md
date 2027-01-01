@@ -20,7 +20,7 @@ wof-lore-assistant/
 
 - [Master Architecture, Roadmap, UI/TUI & Modal Previews Handbook (PDF)](docs/wof_architecture_roadmap_ui_and_modals.pdf)
 - [Phase 4 Web UI, Modals & Flowcharts Bundle (PDF / DOCX / Offline HTML Preview)](docs/phase4_design/)
-- [Architecture & 6-Phase Learning Roadmap (Markdown)](docs/roadmap_and_architecture.md)
+- [Architecture & 7-Phase Learning Roadmap (Markdown)](docs/roadmap_and_architecture.md)
 - [Project Snapshot (Phases 0–4)](docs/project_snapshot.md)
 
 ## Quick Start (Windows PowerShell)
@@ -73,7 +73,8 @@ You can sync cleanly between PCs either in **Antigravity chat** or from **any te
 - [x] **Phase 3:** Mobile-ready FastAPI backend with REST profile CRUD, conversation persistence, multi-turn one-time spoiler isolation, and SSE streaming chat (`/docs`)
 - [x] **Phase 4:** Minimal local web chat UI with Dark/Light/Tribe theme tokens, profile book-picker modal, private threads, and Frosted Hold-to-Unseal + Re-Blur Spoiler Curtain (`/`)
 - [ ] **Phase 5:** Automated evaluation harness, original-summary lore expansion, and progressive-disclosure UI/legal disclosures (`v0.5.0`)
-- [ ] **Phase 6:** React + TypeScript frontend upgrade, mobile path, and `v1.0.0` public release
+- [ ] **Phase 6:** React + TypeScript frontend upgrade, mobile PWA/React Native path, and `v1.0.0` production release
+- [ ] **Phase 7 (Post-`1.0` / `v1.1+`):** Spoiler-aware Dragon Compendium tab (physical traits, appearances & abilities from user prototype) and Hybrid Designs explorer
 
 ## Unofficial Fan Project & Copyright Disclosure
 

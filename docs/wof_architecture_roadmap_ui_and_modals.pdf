@@ -13,7 +13,7 @@ endobj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
 endobj
 5 0 obj
-<< /Length 12500 >>
+<< /Length 13054 >>
 stream
 q
 1.00 w
@@ -31,7 +31,7 @@ BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITEC
 Q
 q
 0.760 0.800 0.890 rg
-BT /F1 8.60 Tf 26.00 754.00 Td (6-Phase Engineering Roadmap, EE-to-AI Concept Bridges & System Architecture) Tj ET
+BT /F1 8.60 Tf 26.00 754.00 Td (7-Phase Engineering Roadmap, EE-to-AI Concept Bridges & System Architecture) Tj ET
 Q
 q
 0.880 0.620 0.240 rg
@@ -39,7 +39,7 @@ BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 6) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 10.40 Tf 26.00 720.00 Td (1. Six-Phase Learning & Build Roadmap \(Current Milestone: 75 / 75 Automated Tests Passing\)) Tj ET
+BT /F2 10.20 Tf 26.00 720.00 Td (1. Seven-Phase Learning & Build Roadmap \(Current Milestone: v0.4.1 -- 75 / 75 Tests Passing\)) Tj ET
 Q
 q
 1.10 w
@@ -49,19 +49,19 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 32.00 690.10 Td (PHASE 0 [DONE]) Tj ET
+BT /F2 7.20 Tf 32.00 690.00 Td (PHASE 0 [DONE]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 680.60 Td (Dev Env & Package) Tj ET
+BT /F1 6.80 Tf 32.00 680.60 Td (Dev Env & Package) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 671.10 Td (src/ layout, .venv, Settings,) Tj ET
+BT /F1 6.80 Tf 32.00 671.20 Td (src/ layout, .venv, Settings,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 661.60 Td (logging, pytest & GitHub) Tj ET
+BT /F1 6.80 Tf 32.00 661.80 Td (logging, pytest & GitHub) Tj ET
 Q
 q
 1.20 w
@@ -80,19 +80,19 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 173.00 690.10 Td (PHASE 1 [DONE]) Tj ET
+BT /F2 7.20 Tf 173.00 690.00 Td (PHASE 1 [DONE]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 173.00 680.60 Td (Catalog & FTS5 Shield) Tj ET
+BT /F1 6.80 Tf 173.00 680.60 Td (Catalog & FTS5 Shield) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 173.00 671.10 Td (34 books, GN<->Prose map,) Tj ET
+BT /F1 6.80 Tf 173.00 671.20 Td (34 books, GN<->Prose map,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 173.00 661.60 Td (SQLite+FTS5 & 1-time reveal) Tj ET
+BT /F1 6.80 Tf 173.00 661.80 Td (SQLite+FTS5 & 1-time reveal) Tj ET
 Q
 q
 1.20 w
@@ -111,19 +111,19 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 314.00 690.10 Td (PHASE 2 [DONE]) Tj ET
+BT /F2 7.20 Tf 314.00 690.00 Td (PHASE 2 [DONE]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 314.00 680.60 Td (Vectors & Hybrid RAG) Tj ET
+BT /F1 6.80 Tf 314.00 680.60 Td (Vectors & Hybrid RAG) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 314.00 671.10 Td (float32 cosine, RRF \(k=60\),) Tj ET
+BT /F1 6.80 Tf 314.00 671.20 Td (float32 cosine, RRF \(k=60\),) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 314.00 661.60 Td (Gemini/Ollama & 8 presets) Tj ET
+BT /F1 6.80 Tf 314.00 661.80 Td (Gemini/Ollama & 8 presets) Tj ET
 Q
 q
 1.20 w
@@ -142,103 +142,134 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 455.00 690.10 Td (PHASE 3 [DONE]) Tj ET
+BT /F2 7.20 Tf 455.00 690.00 Td (PHASE 3 [DONE]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 455.00 680.60 Td (FastAPI + Red-Team) Tj ET
+BT /F1 6.80 Tf 455.00 680.60 Td (FastAPI + Red-Team) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 455.00 671.10 Td (REST + SSE, private threads,) Tj ET
+BT /F1 6.80 Tf 455.00 671.20 Td (REST + SSE, private threads,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 455.00 661.60 Td (pronoun & offline guards) Tj ET
+BT /F1 6.80 Tf 455.00 661.80 Td (pronoun & offline guards) Tj ET
 Q
 q
 1.10 w
 0.910 0.980 0.940 rg
 0.180 0.560 0.360 RG
-26.00 576.00 180.00 60.00 re B
+26.00 576.00 135.00 60.00 re B
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 32.00 619.10 Td (PHASE 4 [DONE - v0.4.1]) Tj ET
+BT /F2 7.20 Tf 32.00 619.00 Td (PHASE 4 [DONE v0.4.1]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 609.60 Td (Local Web Chat GUI) Tj ET
+BT /F1 6.80 Tf 32.00 609.60 Td (Local Web Chat GUI) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 600.10 Td (Dark/Light/Tribe CSS tokens,) Tj ET
+BT /F1 6.80 Tf 32.00 600.20 Td (Dark/Light/Tribe CSS tokens,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 32.00 590.60 Td (<dialog> modals & Hold+Blur Curtain) Tj ET
+BT /F1 6.80 Tf 32.00 590.80 Td (<dialog> & Hold+Blur Curtain) Tj ET
 Q
 q
 1.20 w
 0.180 0.560 0.360 RG
-206.00 606.00 m 214.00 606.00 l S
+161.00 606.00 m 167.00 606.00 l S
 Q
 q
 0.180 0.560 0.360 rg
-214.00 606.00 m 209.61 603.21 l 209.61 608.79 l f
+167.00 606.00 m 162.61 603.21 l 162.61 608.79 l f
 Q
 q
 1.10 w
 1.000 0.970 0.890 rg
 0.850 0.550 0.150 RG
-214.00 576.00 180.00 60.00 re B
+167.00 576.00 135.00 60.00 re B
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 220.00 619.10 Td (PHASE 5 [NEXT - v0.5.0]) Tj ET
+BT /F2 7.20 Tf 173.00 619.00 Td (PHASE 5 [NEXT v0.5.0]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 609.60 Td (Evals, Lore & Help/\(i\)) Tj ET
+BT /F1 6.80 Tf 173.00 609.60 Td (Evals, Lore & Help/\(i\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 600.10 Td (34-book summaries, Golden Evals,) Tj ET
+BT /F1 6.80 Tf 173.00 600.20 Td (34-book summaries, Evals,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 220.00 590.60 Td (Help/\(i\) UX & IP compliance) Tj ET
+BT /F1 6.80 Tf 173.00 590.80 Td (Help/\(i\) UX & IP compliance) Tj ET
 Q
 q
 1.20 w
 0.850 0.550 0.150 RG
-394.00 606.00 m 402.00 606.00 l S
+302.00 606.00 m 308.00 606.00 l S
 Q
 q
 0.850 0.550 0.150 rg
-402.00 606.00 m 397.61 603.21 l 397.61 608.79 l f
+308.00 606.00 m 303.61 603.21 l 303.61 608.79 l f
 Q
 q
 1.10 w
 0.950 0.960 0.990 rg
 0.380 0.450 0.600 RG
-402.00 576.00 180.00 60.00 re B
+308.00 576.00 135.00 60.00 re B
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.30 Tf 408.00 619.10 Td (PHASE 6 [v1.0 / v1.x]) Tj ET
+BT /F2 7.20 Tf 314.00 619.00 Td (PHASE 6 [v1.0.0]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 609.60 Td (React+TS & Compendium) Tj ET
+BT /F1 6.80 Tf 314.00 609.60 Td (React+TS & Release) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 600.10 Td (React+TS, Compendium & Hybrid) Tj ET
+BT /F1 6.80 Tf 314.00 600.20 Td (React + TypeScript v2,) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.90 Tf 408.00 590.60 Td (Designs Tabs + Mobile PWA) Tj ET
+BT /F1 6.80 Tf 314.00 590.80 Td (Mobile PWA & v1.0 release) Tj ET
+Q
+q
+1.20 w
+0.380 0.450 0.600 RG
+443.00 606.00 m 449.00 606.00 l S
+Q
+q
+0.380 0.450 0.600 rg
+449.00 606.00 m 444.61 603.21 l 444.61 608.79 l f
+Q
+q
+1.10 w
+0.950 0.960 0.990 rg
+0.380 0.450 0.600 RG
+449.00 576.00 135.00 60.00 re B
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 7.20 Tf 455.00 619.00 Td (PHASE 7 [Post-1.0]) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 6.80 Tf 455.00 609.60 Td (Compendium & Hybrids) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 6.80 Tf 455.00 600.20 Td (Dragon Traits/Abilities Tab) Tj ET
+Q
+q
+0.280 0.330 0.420 rg
+BT /F1 6.80 Tf 455.00 590.80 Td (\(Prototype\) & Hybrid Designs) Tj ET
 Q
 q
 0.90 w
@@ -3019,20 +3050,20 @@ xref
 0000000214 00000 n 
 0000000309 00000 n 
 0000000400 00000 n 
-0000012953 00000 n 
-0000013099 00000 n 
-0000024811 00000 n 
-0000024957 00000 n 
-0000036132 00000 n 
-0000036279 00000 n 
-0000045659 00000 n 
-0000045807 00000 n 
-0000055886 00000 n 
-0000056034 00000 n 
-0000064098 00000 n 
-0000064246 00000 n 
+0000013507 00000 n 
+0000013653 00000 n 
+0000025365 00000 n 
+0000025511 00000 n 
+0000036686 00000 n 
+0000036833 00000 n 
+0000046213 00000 n 
+0000046361 00000 n 
+0000056440 00000 n 
+0000056588 00000 n 
+0000064652 00000 n 
+0000064800 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-64296
+64850
 %%EOF
