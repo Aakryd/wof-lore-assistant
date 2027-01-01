@@ -13,8 +13,13 @@ description: Project-specific agent guardrails for the Wings of Fire Lore Assist
 - Always maintain full, up-to-date `.pdf` documentation inside `docs/` covering the **Roadmap**, **System Architecture & Database Schema**, **End-to-End Workflows & State Machines**, **all UI / GUI / XUI / CLI formats** (desktop, mobile drawer, terminal, themes), and **visual previews of every modal/dialog** (`#profileDialog`, `#confirmDialog`, etc.).
 - Before implementing new UI/GUI screens, modals, or major workflow changes, deliver updated `.pdf` visual previews (plus offline interactive `.html` mockups where applicable) in `docs/` and visually verify every rendered PDF page via `read_file` (`page_image`). Keep `*.pdf binary` and `*.docx binary` in `.gitattributes`.
 
-## Git & GitHub Cadence
+## Git, Phase Versioning & GitHub Cadence
+- **Phase-Aligned Semantic Versioning (`0.<phase>.<patch>` -> `1.0.0`):** Keep `version` in `pyproject.toml`, `__version__` in `src/wof_assistant/__init__.py`, and `tests/test_smoke.py` synchronized with the active phase (`0.4.1` for hardened Phase 4, `0.5.0` when Phase 5 lands, `0.5.x` for Phase 5 fixes, `0.6.x` for Phase 6, and `1.0.0` for the final public release).
 - **Checkpoint 1 — After Phase Build & Automated Tests:** Once a main phase is implemented and `pytest` passes, create a clean commit and push to `origin/main`.
 - **Checkpoint 2 — On Phase Completion (Before Starting Next Phase):** After the user finishes hands-on testing/debugging and confirms moving to the next phase, commit and push any additional fixes, refinements, or user-authored `MISTAKES.md` / `DEBUGGING.txt` updates before starting the new phase.
 - **Multi-PC Handoff (`/sync-pc`):** When the user runs `/sync-pc` (or asks to swap PCs), follow `.agents/skills/sync-pc/SKILL.md`.
 - Always inspect `git status` before staging so secrets (`.env`) and generated databases (`data/*.db`) are never pushed to the public repository.
+
+## Copyright, Intellectual Property & Fan-Project Guardrails
+- **Zero Copyrighted Text or Artwork Redistribution:** Never commit, bundle, or redistribute verbatim *Wings of Fire* book prose, chapter transcripts, ebooks, audiobooks, or Graphic Novel artwork. All tracked `data/lore/*.json` entries must consist strictly of **original, transformative factual summaries** written in our own words with book/chapter citation pointers.
+- **Visible Fan-Project Disclosure:** Maintain clear unofficial, non-commercial fan/educational disclosures (attributing *Wings of Fire* trademarks and copyrights to Tui T. Sutherland and Scholastic Inc., and separating the open-source code license from third-party IP) across `README.md`, `NOTICE.md` / `LICENSE`, the CLI, and the Web UI `Help` / footer before final release.

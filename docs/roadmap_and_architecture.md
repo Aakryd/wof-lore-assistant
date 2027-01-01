@@ -219,9 +219,9 @@ erDiagram
 
 ### Upcoming Phases
 
-#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling, Queued UI Refinements & Red-Teaming *(Up Next)*
+#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling, Queued UI Refinements & IP Compliance *(Up Next — `v0.5.0`)*
 - **What We Build:**
-  - **Lore Corpus Scaling Pipeline:** Chunking, validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich chapter-by-chapter coverage across Main Books 1–16 ( keeping Graphic Novels paired via `adapts_book_id` with visual-canon notes) plus standalone entries for *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5), and *A Guide to the Dragon World*.
+  - **Original-Summary Lore Corpus Scaling Pipeline (Zero Verbatim Prose):** Chunking, copyright-hygiene validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich original factual summaries across Main Books 1–16 (keeping Graphic Novels paired via `adapts_book_id`) plus standalone factual summaries for *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5), and *A Guide to the Dragon World*—strictly prohibiting verbatim book excerpts or redistributed copyrighted text.
   - **Golden Eval Benchmark (40–60 test cases):** Automated runner scoring:
     1. **Retrieval Recall@K** (did Hybrid RRF surface the right canonical passage?)
     2. **Citation Faithfulness** (every claim backed by unlocked context, zero fanon hallucinations)
@@ -229,7 +229,7 @@ erDiagram
   - **Queued User-Requested UI/UX Refinements (Preview-Before-Build PDF + UI):**
     1. **Duration-Free Hold Meter:** Hide the explicit `"1.1s"` number on the Spoiler Curtain button (`"Press & Hold to Unseal Curtain"`) while keeping the smooth progress-meter fill animation.
     2. **Minimalistic Welcome View:** Strip verbose preset/spoiler tutorial text from the welcome card so the initial chat canvas stays clean and focused.
-    3. **Dedicated `Help` Tab/Modal + Contextual Info `(ⓘ)` Badges:** Move general onboarding/shield documentation into a `Help` tab/dialog and add compact `ⓘ` info indicators next to UI sections/controls that explain each item briefly on hover or tap.
+    3. **Dedicated `Help` Tab/Modal + Contextual Info `(ⓘ)` Badges + Legal Fan Disclosure:** Move general onboarding/shield documentation and the Unofficial Fan-Project & Copyright Disclosure into a `Help` / About dialog + subtle footer, add compact `ⓘ` info indicators next to UI controls, and ship formal `LICENSE` (open-source code only, excluding third-party IP) + `NOTICE.md` files prior to `v1.0.0`.
   - **Optional Layer-3 Output Verifier:** Lightweight post-generation check scanning draft answers against locked entity/reveal fences before streaming final output.
 - **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning, progressive disclosure UX.
 

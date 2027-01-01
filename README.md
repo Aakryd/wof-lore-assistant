@@ -72,5 +72,11 @@ You can sync cleanly between PCs either in **Antigravity chat** or from **any te
 - [x] **Phase 2:** Pluggable Gemini/Ollama providers, SQLite float32 vector store with exact cosine similarity, Hybrid Search (BM25 + Vector RRF), and Spoiler-Safe RAG with inline citations
 - [x] **Phase 3:** Mobile-ready FastAPI backend with REST profile CRUD, conversation persistence, multi-turn one-time spoiler isolation, and SSE streaming chat (`/docs`)
 - [x] **Phase 4:** Minimal local web chat UI with Dark/Light/Tribe theme tokens, profile book-picker modal, private threads, and Frosted Hold-to-Unseal + Re-Blur Spoiler Curtain (`/`)
-- [ ] **Phase 5:** Automated evaluation harness (lore accuracy & 0% spoiler-leak tests)
-- [ ] **Phase 6:** React + TypeScript frontend upgrade & mobile path
+- [ ] **Phase 5:** Automated evaluation harness, original-summary lore expansion, and progressive-disclosure UI/legal disclosures (`v0.5.0`)
+- [ ] **Phase 6:** React + TypeScript frontend upgrade, mobile path, and `v1.0.0` public release
+
+## Unofficial Fan Project & Copyright Disclosure
+
+- **Unofficial & Non-Commercial Educational Project:** *Wings of Fire Lore Assistant* (`v0.4.1`) is an independent, non-commercial, fan-created Computer Science & AI Engineering learning project. It is **not affiliated with, endorsed, sponsored, or approved by Tui T. Sutherland, Scholastic Inc., Mike Holmes, or any official *Wings of Fire* rights holders.**
+- **Intellectual Property Ownership:** *Wings of Fire*®, all book titles, character names, dragon tribes, locations, and story concepts are the copyrighted works and trademarks of **Tui T. Sutherland** and **Scholastic Inc.**
+- **No Redistribution of Copyrighted Works:** This repository **does not host, bundle, or redistribute** any *Wings of Fire* books, ebooks, verbatim book passages, or Graphic Novel artwork. All lore entries in `data/lore/` are original, concise factual reference summaries with book/chapter pointers intended to help readers avoid spoilers while reading official copies of the series. Please support Tui T. Sutherland by purchasing the official books!

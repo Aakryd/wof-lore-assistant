@@ -3,7 +3,8 @@
 **Project Started:** December 21, 2026  
 **Last Updated:** January 1, 2027  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`75/75` Tests Passing) — Ready for Phase 5 (Full 34-Book Lore Corpus, Golden Eval Harness & Progressive-Disclosure UX Polish)
+**Current Version:** `v0.4.1` (Phase-Aligned SemVer: `0.<phase>.<patch>` → `1.0.0` Final Release)  
+**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`75/75` Tests Passing) — Ready for Phase 5 (Full 34-Book Original-Summary Lore Corpus, Golden Eval Harness, Progressive-Disclosure UX & Fan-Project Legal Notice)
 
 | Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Build) | Jan 1, 2027 (Session 6: PDF Handbooks + Phase 4 Mobile & Red-Team) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -178,10 +179,13 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - **Explicit Locked-Book Reference & Pronoun-Unseal Fixes:** Added `extract_referenced_book_ids()` in [search.py](../src/wof_assistant/search.py) so explicit references (`"book 11"`, `"Arc 4"`, `"Graphic Novel 5"`, `"Legends: Darkstalker"`) always surface their locked Spoiler Curtain and resolve broad book-overview unseals without bogus earlier-arc citations; excluded short-circuit boilerplate from LLM `<conversation_history>` and pronoun antecedent scanning ([rag.py](../src/wof_assistant/rag.py)) so unsealing `"What powers does she have?"` resolves `(Moonwatcher)` rather than `"Winter"` from `"Winter Turning"`.
   - **Stream Race, Transcript Scrubbing & Lock-Free Concurrency:** Added `AbortController` + `viewEpoch` cross-profile stream isolation and reload curtain deduplication in [app.js](../src/wof_assistant/web/static/app.js), scrubbed citations on redacted downgrade replies + filtered stale warnings after profile upgrades in [app.py](../src/wof_assistant/api/app.py), refreshed unchanged auto-descriptions on `Edit Books`, and made SSE LLM streaming lock-free (`GET /users` during streaming dropped from `~711 ms` to `~3 ms`).
 
-#### 3. Queued User UX Refinements for Next Phase
-- Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
-- Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
-- Add a dedicated **`Help`** tab/modal plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
+#### 3. Queued User UX Refinements, Versioning (`v0.4.1`) & Fan-Project Copyright Safeguards
+- Bumped package version from `0.1.0` → **`0.4.1`** across [`__init__.py`](../src/wof_assistant/__init__.py) and [pyproject.toml](../pyproject.toml), locking in phase-aligned SemVer (`0.<phase>.<patch>` → `1.0.0`) in [AGENTS.md](../AGENTS.md).
+- Added the **Unofficial Fan Project & Copyright Disclosure** to [README.md](../README.md) and persisted IP guardrails in [AGENTS.md](../AGENTS.md) & [roadmap_and_architecture.md](roadmap_and_architecture.md) (strictly original factual summaries only—zero verbatim book text/art redistribution—plus formal `LICENSE` + `NOTICE.md` + in-app `Help`/footer legal disclosure before `v1.0.0`).
+- Queued UI progressive-disclosure refinements for the next phase:
+  - Hide the explicit `"1.1s"` hold duration text on the Spoiler Curtain button while keeping the smooth progress-meter fill.
+  - Simplify the `"Welcome"` card to a minimalistic layout without verbose preset/mechanism explanations.
+  - Add a dedicated **`Help`** tab/modal (including the fan-project copyright disclosure) plus compact **`ⓘ` info badges** beside UI sections/controls that briefly explain each item on hover or tap.
 
 ```mermaid
 flowchart LR
@@ -235,7 +239,7 @@ flowchart LR
 - [.gitkeep](../data/.gitkeep) — Keeps `data/` tracked in Git while generated `.db` files remain ignored
 
 ### Source Package (`src/wof_assistant/`)
-- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.1.0`)
+- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.4.1`)
 - [config.py](../src/wof_assistant/config.py) — Immutable `Settings` dataclass & `LLMProvider` enum
 - [logging_setup.py](../src/wof_assistant/logging_setup.py) — Structured stdout logging configuration
 - [models.py](../src/wof_assistant/models.py) — Domain models (`Book`, `UserProfile`, `LoreEntry`, `LoreHit`, `SpoilerWarning`, `SearchResult`, `Citation`, `RAGResponse`, `Conversation`, `ChatMessage`) and domain errors (`SpoilerPolicyError`, `PresetProfileError`, `ConversationOwnershipError`, `ConfigurationError`, `LLMServiceError`)
