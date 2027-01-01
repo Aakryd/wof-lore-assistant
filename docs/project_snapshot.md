@@ -1,20 +1,20 @@
 # Wings of Fire Lore Assistant — Project Snapshot
 
 **Project Started:** December 21, 2026  
-**Last Updated:** December 30, 2026  
+**Last Updated:** January 1, 2027  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete (`68/68` Tests Passing) — Ready for Hands-On Web UI Bench Testing & Phase 5 (Golden Eval Suite & 34-Book Corpus Scaling)
+**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`75/75` Tests Passing) — Ready for Phase 5 (Full 34-Book Lore Corpus, Golden Eval Harness & Progressive-Disclosure UX Polish)
 
-| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Web UI) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Two-Round Red-Team (`23` Fixes) + **Phase 4** Web Chat UI |
-| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Zero-dependency HTML5 + CSS Tokens + ES Module JS |
-| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | **Web Chat App (`/`)** + Swagger (`/docs`) + CLI + `/sync-pc` + `/mistakes` |
-| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Grouped interactive book-picker modal + phrase-exact entity tags |
-| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Browser profile switcher, preset cloner & book editor |
-| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + Frosted Hold-to-Unseal Spoiler Curtain |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `68 / 68` passing (`2.37s`, 10 modules, `0` warnings) |
-| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`..`1f66164` + Phase 4 Web UI checkpoint |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Build) | Jan 1, 2027 (Session 6: PDF Handbooks + Phase 4 Mobile & Red-Team) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Two-Round Red-Team (`23` Fixes) + **Phase 4** Web Chat UI | Visual PDF Docs + **Phase 4** Bench/Fuzz (`13` Fixes) + Phase 5 UX Queue |
+| **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Zero-dependency HTML5 + CSS Tokens + ES Module JS | Pure-Python vector PDF/DOCX builders + SVG/ICO favicons |
+| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | **Web Chat App (`/`)** + Swagger (`/docs`) + CLI + `/sync-pc` + `/mistakes` | Hardened Desktop & Mobile Wi-Fi Web App (`/`) + PDF Handbooks |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Grouped interactive book-picker modal + phrase-exact entity tags | + Explicit `"Book 11"` / Arc / Title locked-curtain detection |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Browser profile switcher, preset cloner & book editor | + `is_auto_description` refresh, effective counter & `AbortController` guards |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + Frosted Hold-to-Unseal Spoiler Curtain | Lock-free SSE (`~3 ms` concurrent reads) + redacted citation scrubbing |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `68 / 68` passing (`2.37s`, 10 modules, `0` warnings) | `75 / 75` passing (`3.06s`, 10 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`..`de3e974` | `78eb15a`, `fefb6aa`, `bc13437`, `37fc0c7`, `6e52241` |
 
 ---
 
@@ -185,25 +185,25 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
 
 ```mermaid
 flowchart LR
-    subgraph Built["Built, Bench-Tested & Verified (Dec 21-28: Phases 0-3)"]
+    subgraph Built["Built, Bench-Tested & Verified (Dec 21 - Jan 1: Phases 0-4)"]
         Catalog["books.json (34 Books + 8 Presets)"] --> Ingest["ingest.py"]
-        Lore["data/lore/*.json (23 Entries)"] --> Ingest
-        Ingest --> SQLite[("SQLite: Relational + FTS5 + float32 Vectors + Chat History")]
-        SQLite <--> Hybrid["hybrid_search.py (Entity-Anchored BM25 + Cosine RRF)"]
-        Hybrid <--> RAG["rag.py (Grounded Prompt + Streaming + History Isolation)"]
-        RAG <--> Providers["providers.py (Gemini 3.5 Flash-Lite / Ollama)"]
+        Lore["data/lore/*.json (23 Seed Entries)"] --> Ingest
+        Ingest --> SQLite[("SQLite WAL: Relational + FTS5 + float32 Vectors + Threads")]
+        SQLite <--> Hybrid["hybrid_search.py (Entity & Book-Ref BM25 + Cosine RRF)"]
+        Hybrid <--> RAG["rag.py (Grounded Prompt + Pronoun Carry + Lock-Free Stream)"]
+        RAG <--> Providers["providers.py (Gemini 3.5 Flash-Lite / Ollama / Offline FTS5)"]
         RAG <--> CLI["cli.py (Terminal Chat & Profile CRUD)"]
         RAG <--> API["api/app.py (FastAPI REST + SSE + /docs)"]
+        API <--> UI["web/static/* (Desktop & Mobile Web UI + Hold-to-Unseal Curtain)"]
     end
 
-    subgraph Next["Queued (Phases 4-6)"]
-        UI["Phase 4: Minimal Local Web Chat UI"]
-        Evals["Phase 5: Golden Eval Suite, Full 34-Book Lore & Red-Teaming"]
-        Mobile["Phase 6: React + TypeScript & Mobile App"]
+    subgraph Next["Queued (Phases 5-6)"]
+        Evals["Phase 5: Full 34-Book Lore, Golden Evals & Help/(i) UX Polish"]
+        Mobile["Phase 6: React + TypeScript v2 & Mobile App"]
     end
 
-    API -.-> UI
     RAG -.-> Evals
+    UI -.-> Evals
     API -.-> Mobile
 ```
 
@@ -212,11 +212,15 @@ flowchart LR
 ## 3. Complete Annotated File Inventory
 
 ### Documentation (`docs/`)
-- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(created Dec 21, updated Dec 22–27)*
-- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21–30)*
+- [wof_architecture_roadmap_ui_and_modals.pdf](wof_architecture_roadmap_ui_and_modals.pdf) — 6-page Master Visual PDF Handbook (6-Phase Roadmap, System Architecture, 7-Table ER Schema, Spoiler/Pronoun Flowchart, Desktop & Mobile Web GUI, `<dialog>` Modal Previews, 5-State Curtain FSM, SSE Sequence, CLI/TUI & Multi-PC Sync)
+- [phase4_design/phase4_architecture_and_ui_preview.pdf](phase4_design/phase4_architecture_and_ui_preview.pdf) & [phase4_architecture_and_ui_preview.docx](phase4_design/phase4_architecture_and_ui_preview.docx) — 4-page Phase 4 Web UI, Modals & Flowchart Spec
+- [phase4_design/phase4_ui_preview.html](phase4_design/phase4_ui_preview.html) & [phase4_ui_architecture_and_flow.md](phase4_design/phase4_ui_architecture_and_flow.md) — 100% offline interactive HTML preview (Desktop, Mobile 390px & Modals) and design markdown
+- [roadmap_and_architecture.md](roadmap_and_architecture.md) — Master 6-phase architecture & learning roadmap *(updated Jan 1 with Phase 4 completion & Phase 5 UX queue)*
+- [project_snapshot.md](project_snapshot.md) — This unified, date-separated project snapshot *(Dec 21, 2026 – Jan 1, 2027)*
 
 ### Project Root & Configuration
 - [pyproject.toml](../pyproject.toml) — Package metadata, dependencies (`python-dotenv`, `google-genai`, `fastapi`, `uvicorn`, `pytest`, `httpx`), and CLI scripts (`wof-cli`, `wof-sync`, `wof-api`)
+- [.gitattributes](../.gitattributes) — Marks `*.pdf`, `*.docx`, and `*.ico` as binary to prevent Windows Git `autocrlf` byte corruption
 - [README.md](../README.md) — Quick-start instructions, FastAPI server commands, multi-PC sync guide, and build phase checklist
 - [.env.example](../.env.example) — Secret & provider environment template (`gemini-3.5-flash-lite`, `gemini-embedding-001`, Ollama)
 - [.gitignore](../.gitignore) — Excludes `.venv/`, `.env`, caches, and generated local DBs (`data/*.db`)
@@ -250,10 +254,11 @@ flowchart LR
 - [api/schemas.py](../src/wof_assistant/api/schemas.py) — Pydantic v2 REST & SSE request/response contracts
 - [api/app.py](../src/wof_assistant/api/app.py) — Thread-safe FastAPI application factory, upfront boundary validation, and `/health`, `/books`, `/presets`, `/users`, `/chat`, `/chat/stream`, `/conversations` routes
 - [api/main.py](../src/wof_assistant/api/main.py) — Uvicorn server launcher (`python -m wof_assistant.api.main` / `wof-api`)
-- [web/__init__.py](../src/wof_assistant/web/__init__.py) — Static asset directory locator (`STATIC_DIR`, `INDEX_HTML_PATH`)
-- [web/static/index.html](../src/wof_assistant/web/static/index.html) — Phase 4 semantic HTML5 app shell, theme preloader, and native `<dialog>` modals
-- [web/static/styles.css](../src/wof_assistant/web/static/styles.css) — Extensible `[data-theme]` CSS Custom Property engine (`dark`, `light`, `seawing`, `rainwing`), responsive mobile drawer, and frosted curtain transitions
-- [web/static/app.js](../src/wof_assistant/web/static/app.js) — XSS-safe ES module client (`ReadableStream` SSE parser, profile CRUD/cloning, private threads, and 1.1s Hold-to-Unseal + Re-Blur Spoiler Curtain)
+- [web/__init__.py](../src/wof_assistant/web/__init__.py) — Static asset directory locator (`STATIC_DIR`, `INDEX_HTML_PATH`, `FAVICON_ICO_PATH`)
+- [web/static/index.html](../src/wof_assistant/web/static/index.html) — Phase 4 semantic HTML5 app shell, validated theme preloader, favicon links, and native `<dialog>` modals
+- [web/static/styles.css](../src/wof_assistant/web/static/styles.css) — Extensible `[data-theme]` CSS Custom Property engine (`dark`, `light`, `seawing`, `rainwing`), responsive mobile drawer, overflow-safe modal selects, and frosted curtain transitions
+- [web/static/app.js](../src/wof_assistant/web/static/app.js) — XSS-safe ES module client (`ReadableStream` SSE parser, `AbortController`/`viewEpoch` race guards, profile CRUD/cloning, private threads, and Hold-to-Unseal + Re-Blur Spoiler Curtain)
+- [web/static/favicon.svg](../src/wof_assistant/web/static/favicon.svg) & [web/static/favicon.ico](../src/wof_assistant/web/static/favicon.ico) — NightWing Obsidian & golden dragon-eye browser tab/bookmark icons
 
 ### Automated Test Suite (`tests/` — 75 Tests)
 - [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
