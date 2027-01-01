@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wings of Fire Lore Assistant — Phase 4 Interactive UI Preview (Standalone Offline)</title>
+  <title>Wings of Fire Lore Assistant — Phase 4 UI &amp; Modals Interactive Preview (Offline)</title>
   <style>
     /* 100% Self-Contained Offline Preview CSS (Zero external CDN required) */
     :root,
@@ -21,6 +21,7 @@
       --warn: #f4a261;
       --warn-bg: rgba(224, 159, 62, 0.12);
       --warn-border: rgba(244, 162, 97, 0.42);
+      --danger: #e76f51;
       --ok: #52b788;
     }
     html[data-theme="light"] {
@@ -37,6 +38,7 @@
       --warn: #9c4a00;
       --warn-bg: rgba(181, 101, 29, 0.09);
       --warn-border: rgba(156, 74, 0, 0.35);
+      --danger: #c0392b;
       --ok: #2d6a4f;
     }
     html[data-theme="seawing"] {
@@ -53,6 +55,7 @@
       --warn: #ffb703;
       --warn-bg: rgba(46, 196, 182, 0.12);
       --warn-border: rgba(255, 183, 3, 0.42);
+      --danger: #ef476f;
       --ok: #57cc99;
     }
     html[data-theme="rainwing"] {
@@ -69,6 +72,7 @@
       --warn: #ffca3a;
       --warn-bg: rgba(82, 183, 136, 0.13);
       --warn-border: rgba(255, 202, 58, 0.4);
+      --danger: #ff595e;
       --ok: #74c69d;
     }
 
@@ -84,19 +88,39 @@
     .preview-banner {
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
+      padding: 7px 14px;
       font-size: 12px;
       color: var(--muted);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .shell {
+    .preview-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .viewport-stage {
+      height: calc(100vh - 41px);
       display: flex;
-      height: calc(100vh - 33px);
+      justify-content: center;
+      background: #07090d;
       overflow: hidden;
     }
+    .shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+      position: relative;
+      transition: max-width 0.25s ease;
+    }
+    .shell.is-mobile-preview {
+      max-width: 390px;
+      border-left: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
     .sidebar {
       width: 285px;
       flex-shrink: 0;
@@ -107,7 +131,19 @@
       flex-direction: column;
       gap: 14px;
       overflow-y: auto;
+      z-index: 20;
     }
+    .shell.is-mobile-preview .sidebar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .shell.is-mobile-preview .sidebar.drawer-open {
+      transform: translateX(0);
+    }
+
     .brand-title { font-weight: 800; color: var(--accent); letter-spacing: 0.06em; font-size: 15px; }
     .brand-sub { font-size: 12px; color: var(--muted); }
     .panel {
@@ -131,6 +167,7 @@
       background: var(--surface-2); font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .btn-accent { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .btn-danger { background: var(--danger); color: #ffffff; border-color: transparent; }
     .thread-btn {
       width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px;
       background: transparent; border: 1px solid var(--border); cursor: pointer;
@@ -193,94 +230,183 @@
       padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border);
       display: flex; gap: 8px;
     }
+
+    /* Full Modal Previews */
     dialog {
       border: 1px solid var(--border); border-radius: 12px;
-      background: var(--surface); color: var(--text); max-width: 520px; width: 92vw; padding: 16px;
+      background: var(--surface); color: var(--text);
+      max-width: 680px; width: 93vw; padding: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    .book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 0; font-size: 12px; }
-    @media (max-width: 720px) {
-      .shell { flex-direction: column; height: auto; min-height: 100vh; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    dialog.dialog-sm { max-width: 420px; }
+    dialog::backdrop { background: rgba(4, 7, 14, 0.68); backdrop-filter: blur(3px); }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
     }
+    .modal-body { padding: 14px 16px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .form-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .group-card { background: var(--sidebar); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 5px 12px; margin-top: 6px; font-size: 12px; }
   </style>
 </head>
 <body>
+  <!-- Interactive Preview Toolbar: Jump directly to any Screen, Viewport, or Modal -->
   <div class="preview-banner">
-    <span><strong>Phase 4 Design Mockup (Offline Self-Contained Preview)</strong> — Double-click anytime in File Explorer to test interactions</span>
-    <button id="resetDemoBtn" class="btn">Reset Spoiler Curtain</button>
+    <span><strong>Phase 4 Interactive UI &amp; Modal Preview (100% Offline)</strong></span>
+    <div class="preview-controls">
+      <button id="toggleMobileBtn" class="btn">Viewport: Desktop (Click for Mobile 390px)</button>
+      <button id="previewProfileModalBtn" class="btn btn-accent">Preview Modal 1: Profile &amp; 34-Book Picker</button>
+      <button id="previewDeleteModalBtn" class="btn">Preview Modal 2: Delete Confirmation</button>
+      <button id="resetDemoBtn" class="btn">Reset Spoiler Curtain</button>
+    </div>
   </div>
 
-  <div class="shell">
-    <aside class="sidebar">
-      <div>
-        <div class="brand-title">WINGS OF FIRE</div>
-        <div class="brand-sub">Spoiler-Safe Lore Assistant</div>
-      </div>
-
-      <div class="panel">
+  <div class="viewport-stage">
+    <div id="appShell" class="shell">
+      <aside id="sidebarEl" class="sidebar">
         <div class="row-between">
-          <span class="label-caps">Active Profile</span>
-          <span id="kindBadge" class="badge">PRESET</span>
+          <div>
+            <div class="brand-title">WINGS OF FIRE</div>
+            <div class="brand-sub">Spoiler-Safe Lore Assistant</div>
+          </div>
+          <button id="closeDrawerBtn" class="btn" style="display:none;">✕</button>
         </div>
-        <select id="profileSelect" class="select"></select>
-        <div id="profileDesc" style="font-size:12px; color:var(--muted);"></div>
-        <button id="openDrawerBtn" class="btn">Customize Books / + New</button>
-      </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
-        <div class="row-between">
-          <span class="label-caps">Private Threads</span>
-          <button id="newChatBtn" class="btn btn-accent">+ New Chat</button>
+        <div class="panel">
+          <div class="row-between">
+            <span class="label-caps">Active Profile</span>
+            <span id="kindBadge" class="badge">PRESET</span>
+          </div>
+          <select id="profileSelect" class="select"></select>
+          <div id="profileDesc" style="font-size:12px; color:var(--muted);"></div>
+          <div style="display:flex; gap:6px;">
+            <button id="openDrawerBtn" class="btn" style="flex:1;">+ New / Edit Books</button>
+            <button id="openDeleteBtn" class="btn btn-danger">Delete</button>
+          </div>
         </div>
-        <div id="threadList" style="display:flex; flex-direction:column; gap:6px;"></div>
-      </div>
-    </aside>
 
-    <main class="main">
-      <header class="topbar">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <span id="horizonPill" class="pill"></span>
-          <span class="pill"><span class="dot"></span> Gemini 3.5 Flash-Lite · Hybrid RRF</span>
+        <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="row-between">
+            <span class="label-caps">Private Threads</span>
+            <button id="newChatBtn" class="btn btn-accent">+ New Chat</button>
+          </div>
+          <div id="threadList" style="display:flex; flex-direction:column; gap:6px;"></div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:12px; color:var(--muted);">Theme:</span>
-          <select id="themeSelect" class="select" style="width:auto;">
-            <option value="dark">Dark — NightWing Obsidian (Default)</option>
-            <option value="light">Light — SandWing Parchment</option>
-            <option value="seawing">SeaWing — Deep Bioluminescence</option>
-            <option value="rainwing">RainWing — Rainforest Canopy</option>
-          </select>
-        </div>
-      </header>
+      </aside>
 
-      <section id="chatCanvas" class="chat-canvas"></section>
+      <main class="main">
+        <header class="topbar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button id="openMobileDrawerBtn" class="btn" style="display:none;">☰ Profiles</button>
+            <span id="horizonPill" class="pill"></span>
+            <span class="pill"><span class="dot"></span> Gemini 3.5 Flash-Lite · Hybrid RRF</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:12px; color:var(--muted);">Theme:</span>
+            <select id="themeSelect" class="select" style="width:auto;">
+              <option value="dark">Dark — NightWing Obsidian (Default)</option>
+              <option value="light">Light — SandWing Parchment</option>
+              <option value="seawing">SeaWing — Deep Bioluminescence</option>
+              <option value="rainwing">RainWing — Rainforest Canopy</option>
+            </select>
+          </div>
+        </header>
 
-      <form id="chatForm" class="composer">
-        <input id="promptInput" class="input" placeholder="Try typing a simulated question (e.g. 'Who are her parents?')..." />
-        <button type="submit" class="btn btn-accent">Ask Lore</button>
-      </form>
-    </main>
+        <section id="chatCanvas" class="chat-canvas"></section>
+
+        <form id="chatForm" class="composer">
+          <input id="promptInput" class="input" placeholder="Try typing a simulated question (e.g. 'Who are her parents?')..." />
+          <button type="submit" class="btn btn-accent">Ask Lore</button>
+        </form>
+      </main>
+    </div>
   </div>
 
+  <!-- MODAL 1 PREVIEW: Full Create / Clone / Edit Custom Reader Profile & Book Picker -->
   <dialog id="bookModal">
-    <div class="row-between" style="margin-bottom:8px;">
-      <strong style="color:var(--accent); font-size:15px;">Custom Profile &amp; Book Horizon Picker (Preview)</strong>
+    <div class="modal-head">
+      <strong style="color:var(--accent); font-size:15px;">Create / Edit Custom Reader Profile (&lt;dialog id="profileDialog"&gt;)</strong>
       <button id="closeModalBtn" class="btn">✕</button>
     </div>
-    <p style="margin:0 0 8px; color:var(--muted); font-size:12px;">
-      Built-in <code>[preset]</code> profiles stay read-only; custom profiles let you load any of the 8 presets and toggle individual books across all 34 publications:
-    </p>
-    <div class="book-grid">
-      <label><input type="checkbox" checked /> Book 1: The Dragonet Prophecy</label>
-      <label><input type="checkbox" checked /> Book 2: The Lost Heir</label>
-      <label><input type="checkbox" /> Book 5: The Brightest Night</label>
-      <label><input type="checkbox" /> Book 10: Darkness of Dragons</label>
-      <label><input type="checkbox" /> Book 16: The Hybrid Prince</label>
-      <label><input type="checkbox" /> Legends: Darkstalker</label>
+    <div class="modal-body">
+      <div class="form-2col">
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+          <strong>Profile Display Name</strong>
+          <input class="input" value="Dakota — Main Arcs + Darkstalker" />
+        </label>
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+          <strong>Spoiler Shield Mode</strong>
+          <select class="select">
+            <option>Warn &amp; Confirm (Frosted Curtain + Hold-to-Unseal)</option>
+            <option>Strict Shield (Hide all locked-book hints &amp; disable reveals)</option>
+          </select>
+        </label>
+      </div>
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
+        <strong>Brief Description (Optional — auto-summarized if left blank)</strong>
+        <input class="input" placeholder="Main Arcs 1-4 + 1 Legend" />
+      </label>
+      <div class="row-between" style="background:var(--sidebar); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <select id="presetDemoSelect" class="select" style="width:auto; font-size:12px;">
+            <option value="main">All Main Arcs 1-4 Only (16)</option>
+            <option value="arc1">Main Arc 1 Only (5)</option>
+            <option value="all">All 34 Publications (34)</option>
+          </select>
+          <button id="loadPresetDemoBtn" type="button" class="btn">Load Preset</button>
+          <button id="clearPresetDemoBtn" type="button" class="btn">Clear All</button>
+        </div>
+        <strong id="modalCountLabel" style="color:var(--accent); font-size:12px;">17 / 34 selected</strong>
+      </div>
+
+      <div id="modalGroups" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="group-card">
+          <div class="row-between">
+            <strong style="color:var(--accent); font-size:12px;">Arc 1 — The Dragonet Prophecy (Books 1–5)</strong>
+            <span class="badge">5 / 5</span>
+          </div>
+          <div class="book-grid">
+            <label><input type="checkbox" class="demo-cb" checked /> 1. The Dragonet Prophecy</label>
+            <label><input type="checkbox" class="demo-cb" checked /> 2. The Lost Heir</label>
+            <label><input type="checkbox" class="demo-cb" checked /> 3. The Hidden Kingdom</label>
+            <label><input type="checkbox" class="demo-cb" checked /> 4. The Dark Secret</label>
+            <label><input type="checkbox" class="demo-cb" checked /> 5. The Brightest Night</label>
+          </div>
+        </div>
+        <div class="group-card">
+          <div class="row-between">
+            <strong style="color:var(--accent); font-size:12px;">Arc 4 &amp; Legends (Sample Groups)</strong>
+            <span class="badge">2 / 3</span>
+          </div>
+          <div class="book-grid">
+            <label><input type="checkbox" class="demo-cb" checked /> 16. The Hybrid Prince</label>
+            <label><input type="checkbox" class="demo-cb" checked /> Legends: Darkstalker</label>
+            <label><input type="checkbox" class="demo-cb" /> Legends: Dragonslayer</label>
+          </div>
+        </div>
+      </div>
     </div>
-    <div style="display:flex; justify-content:flex-end;">
-      <button id="closeModalBtn2" class="btn btn-accent">Close Preview</button>
+    <div class="modal-foot">
+      <button id="cancelModalBtn" class="btn">Cancel</button>
+      <button id="saveModalBtn" class="btn btn-accent">Save Profile</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2 PREVIEW: Destructive Action Confirmation Dialog -->
+  <dialog id="confirmDeleteModal" class="dialog-sm">
+    <div class="modal-head">
+      <strong style="color:var(--accent); font-size:15px;">Confirm Delete (&lt;dialog id="confirmDialog"&gt;)</strong>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0; color:var(--muted); font-size:13px;">
+        Permanently delete custom profile <strong>'Dakota — Main Arcs 1-4'</strong> and its private chat threads? Built-in <code>[preset]</code> profiles are read-only and cannot be deleted.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button id="cancelDeleteBtn" class="btn">Cancel (Safe Default)</button>
+      <button id="confirmDeleteBtn" class="btn btn-danger">Delete Permanently</button>
     </div>
   </dialog>
 
@@ -378,6 +504,7 @@
     let profiles = makeInitialProfiles();
     let activeId = "reader_book1";
     let threadIdx = 0;
+    let isMobile = false;
     let holdTimer = null;
 
     function stopHold() {
@@ -402,7 +529,11 @@
         `<button data-idx="${i}" class="thread-btn ${i === threadIdx ? "active" : ""}">${th.title}</button>`
       ).join("");
       tList.querySelectorAll(".thread-btn").forEach(b => {
-        b.onclick = () => { threadIdx = Number(b.dataset.idx); render(); };
+        b.onclick = () => {
+          threadIdx = Number(b.dataset.idx);
+          document.getElementById("sidebarEl").classList.remove("drawer-open");
+          render();
+        };
       });
 
       const canvas = document.getElementById("chatCanvas");
@@ -543,6 +674,21 @@
     document.getElementById("profileSelect").onchange = (e) => { activeId = e.target.value; threadIdx = 0; render(); };
     document.getElementById("themeSelect").onchange = (e) => document.documentElement.setAttribute("data-theme", e.target.value);
     document.getElementById("resetDemoBtn").onclick = () => { stopHold(); profiles = makeInitialProfiles(); render(); };
+
+    // Mobile 390px Drawer Viewport Toggle
+    document.getElementById("toggleMobileBtn").onclick = (e) => {
+      isMobile = !isMobile;
+      const shell = document.getElementById("appShell");
+      shell.classList.toggle("is-mobile-preview", isMobile);
+      document.getElementById("openMobileDrawerBtn").style.display = isMobile ? "inline-flex" : "none";
+      document.getElementById("closeDrawerBtn").style.display = isMobile ? "inline-flex" : "none";
+      e.target.textContent = isMobile
+        ? "Viewport: Mobile 390px (Click for Desktop)"
+        : "Viewport: Desktop (Click for Mobile 390px)";
+    };
+    document.getElementById("openMobileDrawerBtn").onclick = () => document.getElementById("sidebarEl").classList.add("drawer-open");
+    document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("sidebarEl").classList.remove("drawer-open");
+
     document.getElementById("newChatBtn").onclick = () => {
       profiles[activeId].threads.unshift({
         title: "New Lore Chat",
@@ -566,10 +712,33 @@
       inp.value = "";
       render();
     };
-    const modal = document.getElementById("bookModal");
-    document.getElementById("openDrawerBtn").onclick = () => modal.showModal();
-    document.getElementById("closeModalBtn").onclick = () => modal.close();
-    document.getElementById("closeModalBtn2").onclick = () => modal.close();
+
+    const bookModal = document.getElementById("bookModal");
+    const deleteModal = document.getElementById("confirmDeleteModal");
+    document.getElementById("openDrawerBtn").onclick = () => bookModal.showModal();
+    document.getElementById("previewProfileModalBtn").onclick = () => bookModal.showModal();
+    document.getElementById("closeModalBtn").onclick = () => bookModal.close();
+    document.getElementById("cancelModalBtn").onclick = () => bookModal.close();
+    document.getElementById("saveModalBtn").onclick = () => bookModal.close();
+
+    document.getElementById("openDeleteBtn").onclick = () => deleteModal.showModal();
+    document.getElementById("previewDeleteModalBtn").onclick = () => deleteModal.showModal();
+    document.getElementById("cancelDeleteBtn").onclick = () => deleteModal.close();
+    document.getElementById("confirmDeleteBtn").onclick = () => deleteModal.close();
+
+    const syncModalCounter = () => {
+      const checked = document.querySelectorAll(".demo-cb:checked").length;
+      document.getElementById("modalCountLabel").textContent = `${checked + 10} / 34 selected (sample preview)`;
+    };
+    document.querySelectorAll(".demo-cb").forEach(cb => { cb.onchange = syncModalCounter; });
+    document.getElementById("clearPresetDemoBtn").onclick = () => {
+      document.querySelectorAll(".demo-cb").forEach(cb => { cb.checked = false; });
+      document.getElementById("modalCountLabel").textContent = "0 / 34 selected";
+    };
+    document.getElementById("loadPresetDemoBtn").onclick = () => {
+      document.querySelectorAll(".demo-cb").forEach(cb => { cb.checked = true; });
+      syncModalCounter();
+    };
 
     render();
   </script>

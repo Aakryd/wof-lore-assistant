@@ -18,7 +18,9 @@ wof-lore-assistant/
 
 ## Documentation
 
-- [Architecture & 6-Phase Learning Roadmap](docs/roadmap_and_architecture.md)
+- [Master Architecture, Roadmap, UI/TUI & Modal Previews Handbook (PDF)](docs/wof_architecture_roadmap_ui_and_modals.pdf)
+- [Phase 4 Web UI, Modals & Flowcharts Bundle (PDF / DOCX / Offline HTML Preview)](docs/phase4_design/)
+- [Architecture & 6-Phase Learning Roadmap (Markdown)](docs/roadmap_and_architecture.md)
 - [Project Snapshot (Phases 0–4)](docs/project_snapshot.md)
 
 ## Quick Start (Windows PowerShell)

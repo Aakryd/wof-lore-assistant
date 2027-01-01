@@ -10,10 +10,10 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
 endobj
 4 0 obj
-<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
 endobj
 5 0 obj
-<< /Length 10631 >>
+<< /Length 11114 >>
 stream
 q
 1.00 w
@@ -517,13 +517,519 @@ q
 0.180 0.230 0.320 rg
 BT /F1 7.60 Tf 38.00 52.00 Td (   prompts for clarification on ambiguous pronouns, and degrades gracefully to local SQLite FTS5 if Wi-Fi drops.) Tj ET
 Q
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.60 Tf 28.00 754.00 Td (Visual UI Preview: Desktop Dark Obsidian Layout, Hold-to-Unseal Curtain & Theme Tokens) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 4) Tj ET
+Q
 endstream
 endobj
 6 0 obj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 11563 >>
+<< /Length 9782 >>
+stream
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 10.60 Tf 26.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- MASTER ARCHITECTURE, UI & MODAL HANDBOOK) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.60 Tf 26.00 754.00 Td (Visual Previews of All Modals \(<dialog>\), Mobile Slide-Over Drawer & Special UI States) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 2 / 4) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 10.00 Tf 26.00 722.00 Td (1. Modal Preview A: Custom Reader Profile & 34-Book Horizon Picker \(<dialog id='profileDialog'>\)) Tj ET
+Q
+q
+0.320 0.370 0.460 rg
+BT /F1 8.10 Tf 26.00 709.00 Td (Opens on '+ New', 'Edit Books' \(custom\), or 'Clone Preset' \(read-only presets\). Supports Esc & backdrop click to close.) Tj ET
+Q
+q
+1.10 w
+0.060 0.080 0.120 rg
+0.240 0.300 0.420 RG
+26.00 374.00 560.00 326.00 re B
+Q
+q
+1.20 w
+0.120 0.150 0.210 rg
+0.880 0.620 0.240 RG
+54.00 386.00 504.00 302.00 re B
+Q
+q
+0.70 w
+0.100 0.120 0.170 rg
+0.220 0.270 0.380 RG
+54.00 662.00 504.00 26.00 re B
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 9.00 Tf 66.00 671.00 Td (Create / Edit Custom Reader Profile) Tj ET
+Q
+q
+0.60 w
+0.160 0.190 0.270 rg
+0.300 0.360 0.480 RG
+532.00 667.00 16.00 16.00 re B
+Q
+q
+0.880 0.900 0.950 rg
+BT /F2 7.20 Tf 537.00 672.00 Td (X) Tj ET
+Q
+q
+0.820 0.860 0.940 rg
+BT /F2 7.00 Tf 66.00 648.00 Td (Profile Display Name) Tj ET
+Q
+q
+0.70 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+66.00 624.00 228.00 19.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F1 7.10 Tf 72.00 631.00 Td (Dakota -- Main Arcs 1-4 + Darkstalker) Tj ET
+Q
+q
+0.820 0.860 0.940 rg
+BT /F2 7.00 Tf 306.00 648.00 Td (Spoiler Shield Mode) Tj ET
+Q
+q
+0.70 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+306.00 624.00 240.00 19.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F1 7.00 Tf 312.00 631.00 Td (Warn & Confirm \(Frosted Curtain + Hold\)  [v]) Tj ET
+Q
+q
+0.820 0.860 0.940 rg
+BT /F2 6.90 Tf 66.00 611.00 Td (Brief Description \(Optional -- leave blank to auto-summarize selected books\)) Tj ET
+Q
+q
+0.70 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+66.00 588.00 480.00 18.00 re B
+Q
+q
+0.640 0.700 0.820 rg
+BT /F1 6.90 Tf 72.00 594.00 Td (Auto-generated: Main Arcs 1-4 + 1 Legend) Tj ET
+Q
+q
+0.70 w
+0.090 0.110 0.150 rg
+0.240 0.290 0.400 RG
+66.00 557.00 480.00 24.00 re B
+Q
+q
+0.60 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+72.00 561.00 192.00 16.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F1 6.70 Tf 78.00 566.00 Td (All Main Arcs 1-4 Only \(16\)   [v]) Tj ET
+Q
+q
+0.60 w
+0.180 0.220 0.320 rg
+0.320 0.390 0.540 RG
+270.00 561.00 68.00 16.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F2 6.60 Tf 278.00 566.00 Td (Load Preset) Tj ET
+Q
+q
+0.60 w
+0.180 0.220 0.320 rg
+0.320 0.390 0.540 RG
+344.00 561.00 56.00 16.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F2 6.60 Tf 353.00 566.00 Td (Clear All) Tj ET
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 7.40 Tf 452.00 566.00 Td (17 / 34 selected) Tj ET
+Q
+q
+0.70 w
+0.090 0.110 0.150 rg
+0.240 0.290 0.400 RG
+66.00 427.00 235.00 124.00 re B
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 7.00 Tf 72.00 538.00 Td (Arc 1 -- Dragonet Prophecy \(1-5\)) Tj ET
+Q
+q
+0.50 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+232.00 534.00 62.00 13.00 re B
+Q
+q
+0.860 0.890 0.950 rg
+BT /F1 5.80 Tf 236.00 538.00 Td (Uncheck Group) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 74.00 521.00 Td ([x] Book 1: The Dragonet Prophecy) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 74.00 504.00 Td ([x] Book 2: The Lost Heir) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 74.00 487.00 Td ([x] Book 3: The Hidden Kingdom) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 74.00 470.00 Td ([x] Book 4: The Dark Secret) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 74.00 453.00 Td ([x] Book 5: The Brightest Night) Tj ET
+Q
+q
+0.70 w
+0.090 0.110 0.150 rg
+0.240 0.290 0.400 RG
+311.00 427.00 235.00 124.00 re B
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 7.00 Tf 317.00 538.00 Td (Arc 4, Legends, Winglets & GNs) Tj ET
+Q
+q
+0.50 w
+0.160 0.200 0.280 rg
+0.280 0.350 0.480 RG
+480.00 534.00 58.00 13.00 re B
+Q
+q
+0.860 0.890 0.950 rg
+BT /F1 5.80 Tf 486.00 538.00 Td (Select Group) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 319.00 521.00 Td ([x] Book 16: The Hybrid Prince \(Arc 4\)) Tj ET
+Q
+q
+0.900 0.930 0.980 rg
+BT /F1 6.90 Tf 319.00 504.00 Td ([x] Legends: Darkstalker) Tj ET
+Q
+q
+0.580 0.640 0.750 rg
+BT /F1 6.90 Tf 319.00 487.00 Td ([ ] Legends: Dragonslayer) Tj ET
+Q
+q
+0.580 0.640 0.750 rg
+BT /F1 6.90 Tf 319.00 470.00 Td ([ ] Winglets #1-#5 \(Prisoners..Hero\)) Tj ET
+Q
+q
+0.580 0.640 0.750 rg
+BT /F1 6.90 Tf 319.00 453.00 Td ([ ] A Guide to the Dragon World / GNs) Tj ET
+Q
+q
+0.70 w
+0.100 0.120 0.170 rg
+0.220 0.270 0.380 RG
+54.00 386.00 504.00 32.00 re B
+Q
+q
+0.60 w
+0.180 0.220 0.310 rg
+0.320 0.390 0.520 RG
+410.00 393.00 58.00 18.00 re B
+Q
+q
+0.920 0.940 0.980 rg
+BT /F2 7.10 Tf 425.00 399.00 Td (Cancel) Tj ET
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+476.00 393.00 70.00 18.00 re f
+Q
+q
+0.080 0.060 0.030 rg
+BT /F2 7.10 Tf 489.00 399.00 Td (Save Profile) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 9.50 Tf 26.00 354.00 Td (2. Modal Preview B: Delete Confirmation \(<dialog>\)) Tj ET
+Q
+q
+1.10 w
+0.120 0.150 0.210 rg
+0.900 0.430 0.320 RG
+26.00 212.00 268.00 132.00 re B
+Q
+q
+0.60 w
+0.100 0.120 0.170 rg
+0.220 0.270 0.380 RG
+26.00 320.00 268.00 24.00 re B
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 8.00 Tf 36.00 329.00 Td (Confirm Delete \(<dialog id='confirmDialog'>\)) Tj ET
+Q
+q
+0.880 0.910 0.970 rg
+BT /F1 7.20 Tf 36.00 306.00 Td (Permanently delete custom profile 'Dakota -- Main Arcs') Tj ET
+Q
+q
+0.880 0.910 0.970 rg
+BT /F1 7.20 Tf 36.00 294.00 Td (and its private chat threads? \(Preset profiles are) Tj ET
+Q
+q
+0.640 0.700 0.820 rg
+BT /F1 7.20 Tf 36.00 282.00 Td (read-only and hide the Delete button completely.\)) Tj ET
+Q
+q
+0.90 w
+0.180 0.220 0.310 rg
+0.880 0.620 0.240 RG
+114.00 224.00 74.00 20.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F2 6.90 Tf 124.00 231.00 Td (Cancel \(Focus\)) Tj ET
+Q
+q
+1.00 w
+0.900 0.430 0.320 rg
+196.00 224.00 88.00 20.00 re f
+Q
+q
+1.000 1.000 1.000 rg
+BT /F2 6.90 Tf 204.00 231.00 Td (Delete Permanently) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 9.50 Tf 312.00 354.00 Td (3. Mobile Phone Format \(<= 768px Slide-Over Drawer\)) Tj ET
+Q
+q
+1.20 w
+0.060 0.070 0.100 rg
+0.240 0.300 0.420 RG
+312.00 46.00 274.00 298.00 re B
+Q
+q
+0.60 w
+0.120 0.150 0.210 rg
+0.220 0.270 0.380 RG
+312.00 320.00 274.00 24.00 re B
+Q
+q
+0.70 w
+0.180 0.220 0.310 rg
+0.880 0.620 0.240 RG
+320.00 324.00 58.00 16.00 re B
+Q
+q
+0.940 0.720 0.320 rg
+BT /F2 6.60 Tf 325.00 329.00 Td ([=] Profiles) Tj ET
+Q
+q
+0.840 0.880 0.950 rg
+BT /F1 6.70 Tf 386.00 329.00 Td (1/34 Books | Dark [v]) Tj ET
+Q
+q
+0.90 w
+0.100 0.120 0.170 rg
+0.880 0.620 0.240 RG
+312.00 46.00 168.00 274.00 re B
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 7.80 Tf 322.00 302.00 Td (WINGS OF FIRE) Tj ET
+Q
+q
+0.800 0.840 0.920 rg
+BT /F2 7.20 Tf 460.00 302.00 Td ([X]) Tj ET
+Q
+q
+0.60 w
+0.140 0.170 0.240 rg
+0.260 0.320 0.440 RG
+320.00 244.00 152.00 48.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F2 6.70 Tf 326.00 278.00 Td ([preset] Book 1 Reader) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F1 6.40 Tf 326.00 264.00 Td ([+ New]   [Clone Preset]) Tj ET
+Q
+q
+0.640 0.700 0.820 rg
+BT /F2 6.40 Tf 322.00 226.00 Td (PRIVATE THREADS \(+ New\)) Tj ET
+Q
+q
+0.70 w
+0.160 0.200 0.280 rg
+0.880 0.620 0.240 RG
+320.00 199.00 152.00 20.00 re B
+Q
+q
+0.950 0.960 0.990 rg
+BT /F2 6.60 Tf 326.00 206.00 Td (Tell me about Sunny) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 174.00 Td (* Slides smoothly via CSS) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 163.00 Td (  transform: translateX\(0\)) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 149.00 Td (* Tap dark backdrop on) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 138.00 Td (  right to dismiss drawer) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 124.00 Td (* 100dvh dynamic height) Tj ET
+Q
+q
+0.680 0.740 0.850 rg
+BT /F1 6.40 Tf 322.00 113.00 Td (  keeps composer visible) Tj ET
+Q
+q
+0.480 0.530 0.640 rg
+BT /F1 6.80 Tf 490.00 278.00 Td (\(Dimmed) Tj ET
+Q
+q
+0.480 0.530 0.640 rg
+BT /F1 6.80 Tf 490.00 266.00 Td (backdrop:) Tj ET
+Q
+q
+0.480 0.530 0.640 rg
+BT /F1 6.80 Tf 490.00 254.00 Td (tap here) Tj ET
+Q
+q
+0.480 0.530 0.640 rg
+BT /F1 6.80 Tf 490.00 242.00 Td (to close\)) Tj ET
+Q
+q
+0.100 0.130 0.200 rg
+BT /F2 9.20 Tf 26.00 194.00 Td (4. Special Chat Card Formats \(Clarification & Downgrade Shield\)) Tj ET
+Q
+q
+0.90 w
+0.960 0.980 1.000 rg
+0.320 0.440 0.640 RG
+26.00 46.00 268.00 138.00 re B
+Q
+q
+0.140 0.250 0.450 rg
+BT /F2 7.60 Tf 35.00 168.00 Td (A. Ambiguous Pronoun Clarification Bubble:) Tj ET
+Q
+q
+0.200 0.250 0.340 rg
+BT /F1 7.10 Tf 35.00 156.00 Td ("Could you clarify who you mean \(Clay, Peril, or Queen) Tj ET
+Q
+q
+0.200 0.250 0.340 rg
+BT /F1 7.10 Tf 35.00 145.00 Td (Scarlet\)? Naming them directly keeps answers spoiler-safe.") Tj ET
+Q
+q
+0.140 0.250 0.450 rg
+BT /F2 7.60 Tf 35.00 124.00 Td (B. Downgraded-Profile Redacted Reply Card:) Tj ET
+Q
+q
+0.200 0.250 0.340 rg
+BT /F1 7.10 Tf 35.00 112.00 Td ("[Hidden by Spoiler Shield: cites now-locked book\(s\)) Tj ET
+Q
+q
+0.200 0.250 0.340 rg
+BT /F1 7.10 Tf 35.00 101.00 Td (\(Darkness of Dragons\).]"  + [View Earlier Now-Locked Reply]) Tj ET
+Q
+q
+0.140 0.250 0.450 rg
+BT /F2 7.60 Tf 35.00 80.00 Td (C. /mistakes Interactive Lock-Override Selector:) Tj ET
+Q
+q
+0.200 0.250 0.340 rg
+BT /F1 7.10 Tf 35.00 68.00 Td (Options: \(1\) One-Time Update | \(2\) Toggle ON | \(3\) Toggle OFF) Tj ET
+Q
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.60 Tf 28.00 754.00 Td (Visual Previews of All Modals \(<dialog>\), Mobile Slide-Over Drawer & Special UI States) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 2 / 4) Tj ET
+Q
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 12027 >>
 stream
 q
 1.00 w
@@ -1073,13 +1579,35 @@ q
 0.280 0.350 0.480 rg
 443.00 116.00 m 440.21 120.39 l 445.79 120.39 l f
 Q
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.60 Tf 28.00 754.00 Td (Diagram 1: End-to-End Full-Stack Request & Spoiler Shield Flowchart) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 4) Tj ET
+Q
 endstream
 endobj
-8 0 obj
-<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
-9 0 obj
-<< /Length 9539 >>
+11 0 obj
+<< /Length 10009 >>
 stream
 q
 1.00 w
@@ -1561,30 +2089,54 @@ q
 0.140 0.180 0.260 rg
 BT /F1 7.10 Tf 96.00 74.00 Td (14. SSE deltas + complete -> Unblur Curtain & enable 'Re-Blur Curtain') Tj ET
 Q
+q
+1.00 w
+0.080 0.100 0.150 rg
+0.00 740.00 612.00 52.00 re f
+Q
+q
+1.00 w
+0.880 0.620 0.240 rg
+0.00 739.50 612.00 2.50 re f
+Q
+q
+0.940 0.680 0.280 rg
+BT /F2 11.00 Tf 28.00 770.00 Td (WINGS OF FIRE LORE ASSISTANT -- PHASE 4 DESIGN, MODALS & FLOWCHARTS) Tj ET
+Q
+q
+0.760 0.800 0.890 rg
+BT /F1 8.60 Tf 28.00 754.00 Td (Diagrams 2 & 3: Spoiler Curtain State Machine \(FSM\) & SSE Wire Sequence) Tj ET
+Q
+q
+0.880 0.620 0.240 rg
+BT /F2 8.60 Tf 534.00 762.00 Td (Page 4 / 4) Tj ET
+Q
 endstream
 endobj
-10 0 obj
-<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+12 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
 endobj
-11 0 obj
+13 0 obj
 << /Type /Catalog /Pages 4 0 R >>
 endobj
 xref
-0 12
+0 14
 0000000000 65535 f 
 0000000015 00000 n 
 0000000112 00000 n 
 0000000214 00000 n 
 0000000309 00000 n 
-0000000379 00000 n 
-0000011063 00000 n 
-0000011209 00000 n 
-0000022825 00000 n 
-0000022971 00000 n 
-0000032562 00000 n 
-0000032709 00000 n 
+0000000386 00000 n 
+0000011553 00000 n 
+0000011699 00000 n 
+0000021533 00000 n 
+0000021679 00000 n 
+0000033759 00000 n 
+0000033906 00000 n 
+0000043969 00000 n 
+0000044117 00000 n 
 trailer
-<< /Size 12 /Root 11 0 R >>
+<< /Size 14 /Root 13 0 R >>
 startxref
-32759
+44167
 %%EOF
