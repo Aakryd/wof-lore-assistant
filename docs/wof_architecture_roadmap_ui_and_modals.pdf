@@ -13,7 +13,7 @@ endobj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
 endobj
 5 0 obj
-<< /Length 12478 >>
+<< /Length 12479 >>
 stream
 q
 1.00 w
@@ -39,7 +39,7 @@ BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 6) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 10.40 Tf 26.00 720.00 Td (1. Six-Phase Learning & Build Roadmap \(Current Milestone: 68 / 68 Automated Tests Passing\)) Tj ET
+BT /F2 10.40 Tf 26.00 720.00 Td (1. Six-Phase Learning & Build Roadmap \(Current Milestone: 75 / 75 Automated Tests Passing\)) Tj ET
 Q
 q
 1.10 w
@@ -376,11 +376,11 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.10 Tf 178.00 317.60 Td (Routes: GET / | /health | /books | /presets | /users | /conversations | POST /chat & /chat/stream) Tj ET
+BT /F2 7.10 Tf 178.00 317.60 Td (Routes: GET/HEAD / | /health | /books | /presets | /users | /conversations | POST /chat & /chat/stream) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 6.70 Tf 178.00 308.30 Td (Thread-safe RLock | Pydantic v2 422 guards | 403 Preset & Private-Thread Isolation | SSE streaming) Tj ET
+BT /F1 6.70 Tf 178.00 308.30 Td (Lock-free LLM SSE + SQLite RLock | Pydantic 422 guards | 403 Preset & Private-Thread Isolation) Tj ET
 Q
 q
 1.20 w
@@ -623,7 +623,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 11661 >>
+<< /Length 11659 >>
 stream
 q
 1.00 w
@@ -1016,11 +1016,11 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.40 Tf 326.00 223.40 Td (Step 5B: Blind Metadata-Only Locked Peek) Tj ET
+BT /F2 7.40 Tf 326.00 223.40 Td (Step 5B: Locked-Book & Explicit Ref Peek) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.00 Tf 326.00 213.80 Td (SELECT book_id, COUNT\(*\) on locked books \(no text!\).) Tj ET
+BT /F1 7.00 Tf 326.00 213.80 Td (SELECT book_id, COUNT\(*\) + 'Book 11'/Arc/Title refs.) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -1729,7 +1729,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 9297 >>
+<< /Length 9327 >>
 stream
 q
 1.00 w
@@ -1873,7 +1873,7 @@ BT /F2 6.60 Tf 353.00 566.00 Td (Clear All) Tj ET
 Q
 q
 0.940 0.680 0.280 rg
-BT /F2 7.40 Tf 452.00 566.00 Td (17 / 34 selected) Tj ET
+BT /F2 7.10 Tf 410.00 566.00 Td (17 / 34 \(27 effective\)) Tj ET
 Q
 q
 0.70 w
@@ -2167,15 +2167,15 @@ BT /F1 7.10 Tf 35.00 145.00 Td (Scarlet\)? Naming them directly keeps answers sp
 Q
 q
 0.140 0.250 0.450 rg
-BT /F2 7.60 Tf 35.00 124.00 Td (B. Downgraded-Profile Redacted Reply Card:) Tj ET
+BT /F2 7.60 Tf 35.00 124.00 Td (B. Downgraded-Profile Redacted Reply Card \(Citations Scrubbed\):) Tj ET
 Q
 q
 0.200 0.250 0.340 rg
-BT /F1 7.10 Tf 35.00 112.00 Td ("[Hidden by Spoiler Shield: cites now-locked book\(s\)) Tj ET
+BT /F1 7.10 Tf 35.00 112.00 Td ("[Hidden by Spoiler Shield: cites now-locked book\(s\)...]") Tj ET
 Q
 q
 0.200 0.250 0.340 rg
-BT /F1 7.10 Tf 35.00 101.00 Td (\(Darkness of Dragons\).]"  + [View Earlier Now-Locked Reply]) Tj ET
+BT /F1 7.10 Tf 35.00 101.00 Td ([View Earlier Now-Locked Reply] <-> [Re-Shield Replies]) Tj ET
 Q
 q
 0.140 0.250 0.450 rg
@@ -2191,7 +2191,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
 endobj
 13 0 obj
-<< /Length 10026 >>
+<< /Length 10025 >>
 stream
 q
 1.00 w
@@ -2263,7 +2263,7 @@ BT /F2 8.20 Tf 236.00 657.00 Td (STATE 2: HoldingSeal) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.80 Tf 236.00 646.60 Td (* pointerdown starts 1100ms timer) Tj ET
+BT /F1 7.80 Tf 236.00 646.60 Td (* 1100ms timer \(no contextmenu\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -2271,7 +2271,7 @@ BT /F1 7.80 Tf 236.00 636.20 Td (* Gold fill animates 0% -> 100%) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.80 Tf 236.00 625.80 Td (* Release < 1.1s -> Reset to 0%!) Tj ET
+BT /F1 7.80 Tf 236.00 625.80 Td (* Release/blur < 1.1s -> Reset!) Tj ET
 Q
 q
 1.10 w
@@ -2846,7 +2846,7 @@ BT /F1 7.10 Tf 46.00 304.60 Td (Run /sync-pc or wof-sync push:) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest suite \(68/68\)) Tj ET
+BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest suite \(75/75\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -3019,20 +3019,20 @@ xref
 0000000214 00000 n 
 0000000309 00000 n 
 0000000400 00000 n 
-0000012931 00000 n 
-0000013077 00000 n 
-0000024791 00000 n 
-0000024937 00000 n 
-0000036112 00000 n 
-0000036259 00000 n 
-0000045609 00000 n 
-0000045757 00000 n 
-0000055837 00000 n 
-0000055985 00000 n 
-0000064049 00000 n 
-0000064197 00000 n 
+0000012932 00000 n 
+0000013078 00000 n 
+0000024790 00000 n 
+0000024936 00000 n 
+0000036111 00000 n 
+0000036258 00000 n 
+0000045638 00000 n 
+0000045786 00000 n 
+0000055865 00000 n 
+0000056013 00000 n 
+0000064077 00000 n 
+0000064225 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-64247
+64275
 %%EOF

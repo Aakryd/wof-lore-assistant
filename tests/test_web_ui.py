@@ -99,3 +99,42 @@ def test_web_root_stays_excluded_from_openapi_while_docs_remain_active(
     assert openapi.status_code == 200
     assert "/" not in openapi.json()["paths"]
     assert web_client.get("/docs").status_code == 200
+
+
+def test_head_root_returns_200_ok(web_client: TestClient) -> None:
+    resp = web_client.head("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+
+
+def test_static_css_prevents_mobile_modal_overflow_ios_zoom_and_touch_callout(
+    web_client: TestClient,
+) -> None:
+    css = web_client.get("/static/styles.css").text
+    assert "#presetQuickSelect" in css
+    assert "max-width: 100%;" in css
+    assert "min-width: 0;" in css
+    assert "-webkit-touch-callout: none;" in css
+    assert "font-size: 16px;" in css
+
+
+def test_static_js_enforces_hold_button_reenable_abort_guards_and_curtain_dedup(
+    web_client: TestClient,
+) -> None:
+    js = web_client.get("/static/app.js").text
+
+    # P4-B1: setStreamingState(false) must run BEFORE buildLockedSpoilerCurtain inside submitQuestion
+    submit_idx = js.index("async function submitQuestion")
+    submit_slice = js[submit_idx:]
+    clear_idx = submit_slice.index("setStreamingState(false);")
+    curtain_idx = submit_slice.index("buildLockedSpoilerCurtain({")
+    assert clear_idx < curtain_idx
+
+    # P4-S1, P4-U1, P4-U2, P4-U4, P4-C1 guards
+    assert "AbortController" in js
+    assert "bumpViewEpoch" in js
+    assert 'addEventListener("contextmenu"' in js
+    assert "sawComplete" in js
+    assert "computeEffectiveBookCount" in js
+    assert "is_auto_description" in js
+    assert "innerHTML" not in js

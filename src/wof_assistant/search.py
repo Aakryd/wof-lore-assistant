@@ -26,6 +26,7 @@ from wof_assistant.models import (
     LoreEntry,
     LoreHit,
     SearchResult,
+    SeriesGroup,
     SpoilerMode,
     SpoilerPolicyError,
     SpoilerWarning,
@@ -36,6 +37,23 @@ _POSSESSIVE_RE = re.compile(r"['’]s\b", re.IGNORECASE)
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 _ROYAL_PREFIX_RE = re.compile(r"^(?:queen|king|prince|princess)\s+", re.IGNORECASE)
 _ROYAL_TITLES = frozenset({"queen", "king", "prince", "princess"})
+_BOOK_NUM_REF_RE = re.compile(r"\bbooks?\s*#?\s*(\d{1,2})\b", re.IGNORECASE)
+_GN_NUM_REF_RE = re.compile(
+    r"\b(?:graphic\s+novels?|gns?)\s*#?\s*(\d{1,2})\b",
+    re.IGNORECASE,
+)
+_WINGLET_NUM_REF_RE = re.compile(r"\bwinglets?\s*#?\s*(\d{1,2})\b", re.IGNORECASE)
+_ARC_NUM_REF_RE = re.compile(r"\barcs?\s*#?\s*([1-4])\b", re.IGNORECASE)
+_ARC_WORD_MAP: dict[str, SeriesGroup] = {
+    "first": SeriesGroup.ARC_1,
+    "second": SeriesGroup.ARC_2,
+    "third": SeriesGroup.ARC_3,
+    "fourth": SeriesGroup.ARC_4,
+}
+_ARC_ORDINAL_REF_RE = re.compile(
+    r"\b(first|second|third|fourth)\s+arc\b",
+    re.IGNORECASE,
+)
 
 # Descriptive/category tags that remain normal BM25 search keywords rather than
 # strict entity filters so ordinary lore questions aren't over-constrained.
@@ -435,6 +453,77 @@ def extract_distinct_entities(conn: sqlite3.Connection, raw_text: str) -> tuple[
     return tuple(distinct)
 
 
+def _strip_referenced_book_titles(catalog: BookCatalog, raw_query: str) -> str:
+    """Remove explicit book-title spans so title words like 'Winter Turning' or
+    'Legends: Darkstalker' aren't misread as cross-book character anchors unless
+    the character is also named outside the book title."""
+    scrubbed = raw_query
+    for b in catalog.all_books:
+        if b.is_graphic_novel:
+            continue
+        title_pat = rf"\b{re.escape(b.title)}\b"
+        scrubbed = re.sub(title_pat, " ", scrubbed, flags=re.IGNORECASE)
+        clean_title = _POSSESSIVE_RE.sub("", b.title)
+        if clean_title != b.title:
+            scrubbed = re.sub(
+                rf"\b{re.escape(clean_title)}\b",
+                " ",
+                scrubbed,
+                flags=re.IGNORECASE,
+            )
+    return scrubbed
+
+
+def _query_entries_by_books(
+    *,
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    allowed_book_ids: frozenset[str],
+    base_unlocked_ids: frozenset[str],
+    limit: int,
+) -> tuple[LoreHit, ...]:
+    """Fallback loader for pure book-overview queries ('What happens in Book 11?')."""
+    if not allowed_book_ids or limit <= 0:
+        return ()
+
+    placeholders = ", ".join("?" for _ in allowed_book_ids)
+    sql = f"""
+        SELECT
+            le.id,
+            le.book_id,
+            le.chapter,
+            le.title,
+            le.content,
+            le.entity_tags_json
+        FROM lore_entries AS le
+        WHERE le.book_id IN ({placeholders})
+        ORDER BY le.rowid ASC
+        LIMIT ?
+    """
+    params: list[object] = [*sorted(allowed_book_ids), limit]
+    rows = conn.execute(sql, params).fetchall()
+
+    results: list[LoreHit] = []
+    for idx, row in enumerate(rows):
+        entry = LoreEntry(
+            id=row["id"],
+            book_id=row["book_id"],
+            chapter=row["chapter"],
+            title=row["title"],
+            content=row["content"],
+            entity_tags=tuple(json.loads(row["entity_tags_json"])),
+        )
+        results.append(
+            LoreHit(
+                entry=entry,
+                book=catalog.get(entry.book_id),
+                score=max(0.01, 1.0 - (idx * 0.05)),
+                is_spoiler=(entry.book_id not in base_unlocked_ids),
+            )
+        )
+    return tuple(results)
+
+
 def hit_matches_anchors(hit: LoreHit, anchors: tuple[str, ...]) -> bool:
     """Return True if `anchors` is empty or `hit` mentions at least one anchor."""
     if not anchors:
@@ -442,6 +531,102 @@ def hit_matches_anchors(hit: LoreHit, anchors: tuple[str, ...]) -> bool:
     raw_haystack = f"{hit.entry.title} {' '.join(hit.entry.entity_tags)} {hit.entry.content}"
     haystack = _POSSESSIVE_RE.sub("", raw_haystack).lower()
     return any(re.search(_anchor_regex_pattern(anchor), haystack) for anchor in anchors)
+
+
+def extract_referenced_book_ids(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    raw_query: str,
+) -> frozenset[str]:
+    """Detect explicit book numbers, arc references, or book titles in `raw_query`.
+
+    Only returns book IDs that currently have at least one lore entry in SQLite
+    (mapping Graphic Novel references to their paired prose `adapts_book_id` when
+    the prose ID holds the shared canon entries), ensuring explicit questions like
+    'Who landed on the beach in the epilogue of Book 11?' always trigger a
+    SpoilerWarning for `main_11` when Book 11 is locked.
+    """
+    cleaned = raw_query.strip()
+    if not cleaned:
+        return frozenset()
+
+    populated_ids = {
+        str(row["book_id"])
+        for row in conn.execute("SELECT DISTINCT book_id FROM lore_entries").fetchall()
+    }
+    if not populated_ids:
+        return frozenset()
+
+    matched_raw: set[str] = set()
+
+    # 1. Explicit "Book 11" / "Book #5" -> main series book_number
+    for m in _BOOK_NUM_REF_RE.finditer(cleaned):
+        num = int(m.group(1))
+        for b in catalog.all_books:
+            if (
+                not b.is_graphic_novel
+                and b.series_group
+                in {
+                    SeriesGroup.ARC_1,
+                    SeriesGroup.ARC_2,
+                    SeriesGroup.ARC_3,
+                    SeriesGroup.ARC_4,
+                }
+                and b.book_number == num
+            ):
+                matched_raw.add(b.id)
+
+    # 2. Explicit "Graphic Novel 5" / "GN 1"
+    for m in _GN_NUM_REF_RE.finditer(cleaned):
+        num = int(m.group(1))
+        for b in catalog.by_group(SeriesGroup.GRAPHIC_NOVEL):
+            if b.book_number == num:
+                matched_raw.add(b.id)
+
+    # 3. Explicit "Winglet #2" / "Winglets 2"
+    for m in _WINGLET_NUM_REF_RE.finditer(cleaned):
+        num = int(m.group(1))
+        for b in catalog.by_group(SeriesGroup.WINGLETS):
+            if b.book_number == num:
+                matched_raw.add(b.id)
+
+    # 4. Explicit "Arc 3" / "fourth arc"
+    target_groups: set[SeriesGroup] = set()
+    for m in _ARC_NUM_REF_RE.finditer(cleaned):
+        arc_idx = int(m.group(1))
+        target_groups.add(SeriesGroup(f"arc_{arc_idx}"))
+    for m in _ARC_ORDINAL_REF_RE.finditer(cleaned):
+        target_groups.add(_ARC_WORD_MAP[m.group(1).lower()])
+    for grp in target_groups:
+        for b in catalog.by_group(grp):
+            matched_raw.add(b.id)
+
+    # 5. Explicit book titles (e.g. "The Lost Continent", "Legends: Darkstalker")
+    lowered = _POSSESSIVE_RE.sub("", cleaned).lower()
+    for b in catalog.all_books:
+        if b.is_graphic_novel:
+            continue
+        full_title = _POSSESSIVE_RE.sub("", b.title).lower()
+        if re.search(rf"\b{re.escape(full_title)}\b", lowered):
+            matched_raw.add(b.id)
+            continue
+        # Also recognize distinct multi-word subtitles after ':' (e.g. "Guide to the Dragon World"),
+        # skipping single common/character words ("Hero", "Assassin", "Darkstalker") unless prefixed.
+        if ":" in full_title:
+            subtitle = full_title.split(":", 1)[1].strip()
+            if " " in subtitle and re.search(rf"\b{re.escape(subtitle)}\b", lowered):
+                matched_raw.add(b.id)
+
+    resolved_populated: set[str] = set()
+    for bid in matched_raw:
+        if bid in populated_ids:
+            resolved_populated.add(bid)
+        else:
+            book = catalog.get(bid)
+            if book.adapts_book_id and book.adapts_book_id in populated_ids:
+                resolved_populated.add(book.adapts_book_id)
+
+    return frozenset(resolved_populated)
 
 
 def search_lore(
@@ -476,7 +661,11 @@ def search_lore(
     if not fts_query:
         return SearchResult(query=query, hits=(), spoiler_warning=None)
 
-    anchors = extract_entity_anchors(conn, query)
+    referenced_books = extract_referenced_book_ids(conn, catalog, query)
+    anchor_source = (
+        _strip_referenced_book_titles(catalog, query) if referenced_books else query
+    )
+    anchors = extract_entity_anchors(conn, anchor_source)
     base_unlocked = catalog.resolve_effective_unlocked_ids(user.unlocked_book_ids)
 
     if allow_spoilers:
@@ -487,13 +676,23 @@ def search_lore(
     else:
         effective_allowed = base_unlocked
 
+    # If the reader asked exclusively about specific book(s)/arc(s) without naming
+    # cross-book character anchors (e.g. "Who landed on the beach in the epilogue
+    # of Book 11?"), scope allowed retrieval to those referenced books so we never
+    # return unrelated earlier-arc hits when the target book is locked.
+    search_allowed = (
+        effective_allowed & referenced_books
+        if referenced_books and not anchors
+        else effective_allowed
+    )
+
     # Fetch extra candidates before anchor filtering so top-limit stays full.
     fetch_limit = max(limit * 3, 15) if anchors else limit
     raw_hits = _query_allowed_hits(
         conn=conn,
         catalog=catalog,
         fts_query=fts_query,
-        allowed_book_ids=effective_allowed,
+        allowed_book_ids=search_allowed,
         base_unlocked_ids=base_unlocked,
         limit=fetch_limit,
     )
@@ -502,24 +701,72 @@ def search_lore(
     else:
         hits = raw_hits[:limit]
 
+    # When an explicitly referenced book/arc IS unlocked (or just unsealed via the
+    # 1.1s Spoiler Curtain) on a broad overview query like "What happens in Book 11?"
+    # whose meta-tokens don't BM25-match passage text, fall back to that book's entries.
+    if not hits and referenced_books and search_allowed and not anchors:
+        hits = _query_entries_by_books(
+            conn=conn,
+            catalog=catalog,
+            allowed_book_ids=search_allowed,
+            base_unlocked_ids=base_unlocked,
+            limit=limit,
+        )
+
     # Metadata-only check for remaining locked books (never fetches locked content!).
     # When specific canon entities were named in the query, anchor the locked-book
     # peek to those entities so generic words ("sister", "fight", "mother") don't
     # trigger false-positive spoiler warnings in unrelated locked books.
     spoiler_warning: SpoilerWarning | None = None
     if user.spoiler_mode is SpoilerMode.WARN_AND_CONFIRM:
-        peek_fts_query = (
-            build_anchor_peek_fts_query(anchors)
-            if anchors
-            else build_unanchored_peek_fts_query(query)
-        )
-        if peek_fts_query:
-            spoiler_warning = _peek_locked_books(
-                conn=conn,
-                catalog=catalog,
-                fts_query=peek_fts_query,
-                excluded_book_ids=effective_allowed,
+        # When the query explicitly targets specific book(s)/arc(s) with no separate
+        # character anchor ("What happens in Book 11?", "What happens in Legends: Darkstalker?"),
+        # warn ONLY on the referenced books that are still locked rather than fuzzy-matching
+        # words like "happens" or title words across other locked books.
+        if referenced_books and not anchors:
+            explicit_only_locked = referenced_books - effective_allowed
+            if explicit_only_locked:
+                locked_books = tuple(
+                    sorted(
+                        (catalog.get(bid) for bid in explicit_only_locked),
+                        key=lambda b: b.reading_order,
+                    )
+                )
+                spoiler_warning = SpoilerWarning(
+                    locked_books=locked_books,
+                    locked_hit_count=len(locked_books),
+                )
+        else:
+            peek_fts_query = (
+                build_anchor_peek_fts_query(anchors)
+                if anchors
+                else build_unanchored_peek_fts_query(query)
             )
+            if peek_fts_query:
+                spoiler_warning = _peek_locked_books(
+                    conn=conn,
+                    catalog=catalog,
+                    fts_query=peek_fts_query,
+                    excluded_book_ids=effective_allowed,
+                )
+
+            explicit_locked_ids = referenced_books - effective_allowed
+            if explicit_locked_ids:
+                merged_ids = set(explicit_locked_ids)
+                base_hits = 0
+                if spoiler_warning is not None:
+                    merged_ids.update(b.id for b in spoiler_warning.locked_books)
+                    base_hits = spoiler_warning.locked_hit_count
+                merged_books = tuple(
+                    sorted(
+                        (catalog.get(bid) for bid in merged_ids),
+                        key=lambda b: b.reading_order,
+                    )
+                )
+                spoiler_warning = SpoilerWarning(
+                    locked_books=merged_books,
+                    locked_hit_count=max(base_hits, len(merged_books)),
+                )
 
     revealed_locked_ids = tuple(
         sorted(

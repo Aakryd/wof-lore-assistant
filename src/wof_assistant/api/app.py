@@ -216,7 +216,7 @@ def _ctx(request: Request) -> AppContext:
 
 
 def _register_routes(app: FastAPI) -> None:
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def get_web_ui() -> FileResponse:
         if not INDEX_HTML_PATH.is_file():
             raise HTTPException(
@@ -408,17 +408,24 @@ def _register_routes(app: FastAPI) -> None:
                 remove_ids=payload.remove_book_ids,
             )
 
+            old_auto = ctx.catalog.summarize_unlocked_books(current.unlocked_book_ids)
             new_desc: str | None = None
             if payload.description is not None:
                 stripped = payload.description.strip()
-                if stripped.lower() == "auto" or stripped == "":
+                if (
+                    stripped.lower() == "auto"
+                    or stripped == ""
+                    or (
+                        selected_books != current.unlocked_book_ids
+                        and stripped == old_auto
+                    )
+                ):
                     new_desc = ctx.catalog.summarize_unlocked_books(selected_books)
                 else:
                     new_desc = stripped
             elif selected_books != current.unlocked_book_ids and not current.is_preset:
                 # If books changed and previous description matched the old auto-summary, refresh it!
-                old_auto = ctx.catalog.summarize_unlocked_books(current.unlocked_book_ids)
-                if current.description in {"", old_auto}:
+                if current.description.strip() in {"", old_auto}:
                     new_desc = ctx.catalog.summarize_unlocked_books(selected_books)
 
             try:
@@ -480,23 +487,38 @@ def _register_routes(app: FastAPI) -> None:
         with ctx.lock:
             user, conv, safe_history = _prepare_chat_turn(ctx, payload)
 
+        # Run LLM generation outside `ctx.lock` (passing `db_lock=ctx.lock` for the
+        # fast SQLite retrieval phase) so concurrent `/users`, `/conversations`, and
+        # `/health` requests across desktop/mobile never block on slow network calls.
+        try:
+            rag_resp = ask_lore_assistant(
+                ctx.conn,
+                ctx.catalog,
+                question,
+                user.id,
+                llm_client=ctx.llm_client,
+                embedder=ctx.embedder,
+                allow_spoilers=payload.allow_spoilers,
+                override_book_ids=payload.override_book_ids,
+                conversation_history=safe_history,
+                limit=payload.limit,
+                db_lock=ctx.lock,
+            )
+        except SpoilerPolicyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=str(exc),
+            ) from exc
+
+        with ctx.lock:
             try:
-                rag_resp = ask_lore_assistant(
-                    ctx.conn,
-                    ctx.catalog,
-                    question,
-                    user.id,
-                    llm_client=ctx.llm_client,
-                    embedder=ctx.embedder,
-                    allow_spoilers=payload.allow_spoilers,
-                    override_book_ids=payload.override_book_ids,
-                    conversation_history=safe_history,
-                    limit=payload.limit,
-                )
-            except SpoilerPolicyError as exc:
+                get_user(ctx.conn, user.id)
+                if conv is not None:
+                    get_conversation(ctx.conn, conv.id)
+            except KeyError as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=str(exc),
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Target profile or conversation was deleted while generating response.",
                 ) from exc
 
             active_conv = conv or create_conversation(
@@ -532,27 +554,37 @@ def _register_routes(app: FastAPI) -> None:
 
         def event_stream() -> Iterator[str]:
             final_rag: RAGResponse | None = None
-            with ctx.lock:
-                for event in stream_lore_assistant(
-                    ctx.conn,
-                    ctx.catalog,
-                    question,
-                    user.id,
-                    llm_client=ctx.llm_client,
-                    embedder=ctx.embedder,
-                    allow_spoilers=payload.allow_spoilers,
-                    override_book_ids=payload.override_book_ids,
-                    conversation_history=safe_history,
-                    limit=payload.limit,
-                ):
-                    ev_type = event["type"]
-                    if ev_type == "delta":
-                        data = json.dumps({"text": event["text"]})
-                        yield f"event: delta\ndata: {data}\n\n"
-                    elif ev_type == "complete":
-                        final_rag = event["response"]  # type: ignore[assignment]
+            for event in stream_lore_assistant(
+                ctx.conn,
+                ctx.catalog,
+                question,
+                user.id,
+                llm_client=ctx.llm_client,
+                embedder=ctx.embedder,
+                allow_spoilers=payload.allow_spoilers,
+                override_book_ids=payload.override_book_ids,
+                conversation_history=safe_history,
+                limit=payload.limit,
+                db_lock=ctx.lock,
+            ):
+                ev_type = event["type"]
+                if ev_type == "delta":
+                    data = json.dumps({"text": event["text"]})
+                    yield f"event: delta\ndata: {data}\n\n"
+                elif ev_type == "complete":
+                    final_rag = event["response"]  # type: ignore[assignment]
 
-                if final_rag is not None:
+            if final_rag is not None:
+                with ctx.lock:
+                    try:
+                        get_user(ctx.conn, user.id)
+                        if conv is not None:
+                            get_conversation(ctx.conn, conv.id)
+                    except KeyError:
+                        # Profile or conversation was deleted mid-stream; exit cleanly
+                        # without hitting an unhandled FOREIGN KEY IntegrityError.
+                        return
+
                     active_conv = conv or create_conversation(
                         ctx.conn,
                         user.id,
@@ -564,13 +596,13 @@ def _register_routes(app: FastAPI) -> None:
                         question,
                         final_rag,
                     )
-                    complete_schema = _to_chat_response(
-                        active_conv.id,
-                        user_msg.id,
-                        assistant_msg.id,
-                        final_rag,
-                    )
-                    yield f"event: complete\ndata: {complete_schema.model_dump_json()}\n\n"
+                complete_schema = _to_chat_response(
+                    active_conv.id,
+                    user_msg.id,
+                    assistant_msg.id,
+                    final_rag,
+                )
+                yield f"event: complete\ndata: {complete_schema.model_dump_json()}\n\n"
 
         return StreamingResponse(
             event_stream(),
@@ -898,13 +930,15 @@ def _to_user_schema(profile: UserProfile, catalog: BookCatalog) -> UserProfileSc
         profile.unlocked_book_ids,
         key=lambda bid: catalog.get(bid).reading_order,
     )
-    desc = profile.description.strip() or catalog.summarize_unlocked_books(
-        profile.unlocked_book_ids
-    )
+    auto_desc = catalog.summarize_unlocked_books(profile.unlocked_book_ids)
+    raw_saved = profile.description.strip()
+    desc = raw_saved or auto_desc
+    is_auto = (not profile.is_preset) and (raw_saved in {"", auto_desc})
     return UserProfileSchema(
         id=profile.id,
         display_name=profile.display_name,
         description=desc,
+        is_auto_description=is_auto,
         spoiler_mode=profile.spoiler_mode,
         is_preset=profile.is_preset,
         unlocked_book_ids=saved_sorted,
@@ -924,12 +958,29 @@ def _to_citation_schema(citation: Citation) -> CitationSchema:
     )
 
 
-def _to_warning_schema(warning: SpoilerWarning | None) -> SpoilerWarningSchema | None:
+def _to_filtered_warning_schema(
+    warning: SpoilerWarning | None,
+    base_unlocked: frozenset[str],
+) -> SpoilerWarningSchema | None:
+    """Filter persisted warnings against the user's current unlocked books.
+
+    If the reader subsequently upgraded their profile and unlocked all previously
+    warned books, suppress the stale Spoiler Curtain completely.
+    """
     if warning is None:
         return None
+    still_locked = [b for b in warning.locked_books if b.id not in base_unlocked]
+    if not still_locked:
+        return None
+    total_orig = len(warning.locked_books)
+    hit_count = (
+        warning.locked_hit_count
+        if len(still_locked) == total_orig
+        else max(len(still_locked), warning.locked_hit_count - (total_orig - len(still_locked)))
+    )
     return SpoilerWarningSchema(
-        locked_books=[_to_book_schema(b) for b in warning.locked_books],
-        locked_hit_count=warning.locked_hit_count,
+        locked_books=[_to_book_schema(b) for b in still_locked],
+        locked_hit_count=hit_count,
     )
 
 
@@ -946,7 +997,14 @@ def _to_chat_response(
         question=rag_resp.question,
         answer=rag_resp.answer,
         citations=[_to_citation_schema(c) for c in rag_resp.citations],
-        spoiler_warning=_to_warning_schema(rag_resp.spoiler_warning),
+        spoiler_warning=(
+            None
+            if rag_resp.spoiler_warning is None
+            else SpoilerWarningSchema(
+                locked_books=[_to_book_schema(b) for b in rag_resp.spoiler_warning.locked_books],
+                locked_hit_count=rag_resp.spoiler_warning.locked_hit_count,
+            )
+        ),
         used_spoiler_override=rag_resp.used_spoiler_override,
         overridden_book_ids=list(rag_resp.overridden_book_ids),
         retrieval_mode=rag_resp.retrieval_mode,
@@ -1013,7 +1071,7 @@ def _to_message_schema(
     warning_schema = (
         None
         if user.spoiler_mode is SpoilerMode.STRICT
-        else _to_warning_schema(msg.spoiler_warning)
+        else _to_filtered_warning_schema(msg.spoiler_warning, base_unlocked)
     )
     strict_scrub = should_redact and user.spoiler_mode is SpoilerMode.STRICT
 
@@ -1022,7 +1080,7 @@ def _to_message_schema(
         conversation_id=msg.conversation_id,
         role=msg.role,
         content=content,
-        citations=[] if strict_scrub else citations_out,
+        citations=[] if should_redact else citations_out,
         spoiler_warning=warning_schema,
         used_spoiler_override=False if strict_scrub else msg.used_spoiler_override,
         overridden_book_ids=[] if strict_scrub else list(msg.overridden_book_ids),

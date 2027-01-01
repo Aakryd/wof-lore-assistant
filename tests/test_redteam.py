@@ -831,3 +831,261 @@ def test_cli_inspect_mode_falls_back_to_local_fts5_when_wifi_is_off() -> None:
         assert any(h.entry.book_id == "main_05" and h.is_spoiler for h in revealed.hits)
     finally:
         conn.close()
+
+
+def test_p4_b3_explicit_locked_book_reference_flags_curtain_and_excludes_notice_parroting(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    """Reproduces mobile screenshot P4-B3 ('Who landed on the beach in the epilog of book 11?')."""
+    client, llm = redteam_env
+
+    profile = client.post(
+        "/users",
+        json={"display_name": "Arcs 1-2 Reader", "preset_key": "arc_1_2"},
+    ).json()
+    uid = profile["id"]
+
+    # Turn 1: Locked character short-circuit
+    t1 = client.post(
+        "/chat",
+        json={"user_id": uid, "question": "Who is Blue and what powers does he have?"},
+    ).json()
+    conv_id = t1["conversation_id"]
+    assert t1["llm_called"] is False
+    assert [b["id"] for b in t1["spoiler_warning"]["locked_books"]] == ["main_11"]
+
+    # Turn 2: Explicit locked Book 11 scene question must NOT return bogus Arc 1-2 citations
+    # and MUST emit a SpoilerWarning for main_11 so the Press & Hold curtain appears!
+    t2 = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": conv_id,
+            "question": "Who landed on the beach in the epilog of book 11?",
+        },
+    ).json()
+    assert t2["llm_called"] is False
+    assert t2["citations"] == []
+    assert t2["spoiler_warning"] is not None
+    assert [b["id"] for b in t2["spoiler_warning"]["locked_books"]] == ["main_11"]
+
+    # Unsealing main_11 retrieves Book 11's lore entry (even for broad overview questions)
+    unsealed = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": conv_id,
+            "question": "What happens in Book 11?",
+            "override_book_ids": ["main_11"],
+        },
+    ).json()
+    assert [c["book_id"] for c in unsealed["citations"]] == ["main_11"]
+
+    # Book-title reference "Legends: Darkstalker" scopes warning to that book alone
+    ds_book_q = client.post(
+        "/chat",
+        json={"user_id": uid, "question": "What happens in Legends: Darkstalker?"},
+    ).json()
+    assert [b["id"] for b in ds_book_q["spoiler_warning"]["locked_books"]] == [
+        "legends_darkstalker"
+    ]
+
+    # Turn 3: Subsequent unlocked question must NOT receive "Additional lore exists"
+    # boilerplate inside <conversation_history> (preventing LLM parroting!).
+    client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": conv_id,
+            "question": "Tell me about Starflight",
+        },
+    )
+    _, last_user_prompt = llm.calls[-1]
+    assert "Additional lore exists in locked book" not in last_user_prompt
+
+
+def test_p4_s2_and_s4_downgrade_scrubs_redacted_citations_and_upgrade_clears_stale_warnings(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+
+    # 1. P4-S2: Redacted warn_and_confirm messages after profile downgrade scrub citations
+    u = client.post(
+        "/users",
+        json={"display_name": "Citation Redact Tester", "preset_key": "arc_1_2"},
+    ).json()
+    uid = u["id"]
+    llm.chunks = ("Darkstalker becomes Peacemaker [Darkness of Dragons, Ch. 1-29].",)
+    spoil_turn = client.post(
+        "/chat",
+        json={"user_id": uid, "question": "How is Darkstalker defeated in Book 10?"},
+    ).json()
+    cid = spoil_turn["conversation_id"]
+    assert len(spoil_turn["citations"]) >= 1
+
+    client.put(f"/users/{uid}", json={"preset_key": "book_1"})
+    redacted_view = client.get(f"/conversations/{cid}", params={"user_id": uid}).json()
+    redacted_msg = redacted_view["messages"][1]
+    assert redacted_msg["is_redacted"] is True
+    assert redacted_msg["citations"] == []
+
+    # Opt-in include_spoilers=true restores citations
+    revealed_view = client.get(
+        f"/conversations/{cid}",
+        params={"user_id": uid, "include_spoilers": True},
+    ).json()
+    assert len(revealed_view["messages"][1]["citations"]) >= 1
+
+    # 2. P4-S4: Upgrading profile to unlock Book 5 clears stale Book 5 spoiler curtain
+    u2 = client.post(
+        "/users",
+        json={"display_name": "Upgrade Warning Tester", "preset_key": "book_1"},
+    ).json()
+    uid2 = u2["id"]
+    sunny_turn = client.post(
+        "/chat",
+        json={"user_id": uid2, "question": "Tell me about Sunny"},
+    ).json()
+    assert [b["id"] for b in sunny_turn["spoiler_warning"]["locked_books"]] == ["main_05"]
+
+    client.put(f"/users/{uid2}", json={"preset_key": "arc_1"})
+    upgraded_view = client.get(
+        f"/conversations/{sunny_turn['conversation_id']}",
+        params={"user_id": uid2},
+    ).json()
+    assert upgraded_view["messages"][1]["spoiler_warning"] is None
+
+
+def test_p4_s3_pronoun_followup_curtain_unseal_preserves_subject_past_short_circuit_titles(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    """Holding 1.1s to unseal a pronoun follow-up must not hijack 'Moonwatcher' to 'Winter'."""
+    client, llm = redteam_env
+
+    t1 = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "Who is Moonwatcher?"},
+    ).json()
+    cid = t1["conversation_id"]
+
+    t2 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": cid,
+            "question": "What powers does she have?",
+        },
+    ).json()
+    warn_ids = [b["id"] for b in t2["spoiler_warning"]["locked_books"]]
+    assert "main_06" in warn_ids
+
+    unsealed = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": cid,
+            "question": "What powers does she have?",
+            "override_book_ids": warn_ids,
+        },
+    ).json()
+    assert unsealed["retrieval_mode"] != "clarification_needed"
+    _, prompt = llm.calls[-1]
+    assert "What powers does she have? (Moonwatcher)" in prompt
+    assert "(Winter)" not in prompt
+
+
+def test_p4_u3_and_c2_auto_description_refresh_lockfree_streaming_and_midstream_delete(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+    import time
+
+    class SlowStreamLLM(RecordingMockLLM):
+        def generate_stream(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            *,
+            temperature: float = 0.2,
+        ) -> Iterator[str]:
+            self.calls.append((system_prompt, user_prompt))
+            for idx in range(4):
+                time.sleep(0.1)
+                yield f"chunk-{idx} "
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    settings = load_settings(load_env_file=False)
+    conn = get_connection(":memory:", check_same_thread=False)
+    app = create_app(
+        settings,
+        conn=conn,
+        llm_client=SlowStreamLLM(),
+        embedder=LocalHashEmbeddingProvider(dimensions=64),
+    )
+    try:
+        with TestClient(app) as client:
+            # 1. P4-U3: Auto-description refreshes when books change even if old auto-desc is PUT back
+            created = client.post(
+                "/users",
+                json={"display_name": "Auto Desc Tester", "preset_key": "arc_1"},
+            ).json()
+            assert created["description"] == "Arc 1"
+            assert created["is_auto_description"] is True
+
+            updated = client.put(
+                f"/users/{created['id']}",
+                json={
+                    "unlocked_book_ids": [f"main_{i:02d}" for i in range(1, 11)],
+                    "description": created["description"],
+                },
+            ).json()
+            assert updated["description"] == "Arc 1, 2"
+            assert updated["is_auto_description"] is True
+
+            # Custom user-written description is preserved and marked is_auto_description=False
+            custom_desc = client.put(
+                f"/users/{created['id']}",
+                json={"description": "Reading with friends"},
+            ).json()
+            assert custom_desc["description"] == "Reading with friends"
+            assert custom_desc["is_auto_description"] is False
+
+            # 2. P4-C2: Concurrent GET /users is not blocked by an active 0.4s LLM stream
+            t_stream = threading.Thread(
+                target=lambda: list(
+                    client.stream(
+                        "POST",
+                        "/chat/stream",
+                        json={"user_id": "reader_book1", "question": "Why is Clay fireproof?"},
+                    ).__enter__().iter_lines()
+                )
+            )
+
+            def consume_stream(uid_target: str) -> None:
+                with client.stream(
+                    "POST",
+                    "/chat/stream",
+                    json={"user_id": uid_target, "question": "Why is Clay fireproof?"},
+                ) as sresp:
+                    for _ in sresp.iter_lines():
+                        pass
+
+            t_stream = threading.Thread(target=consume_stream, args=("reader_book1",))
+            t_stream.start()
+            time.sleep(0.08)
+            t0 = time.perf_counter()
+            users_resp = client.get("/users")
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            t_stream.join()
+            assert users_resp.status_code == 200
+            assert elapsed_ms < 200.0
+
+            # 3. Mid-stream DELETE /users/{id} exits cleanly without FOREIGN KEY IntegrityError
+            t_del_stream = threading.Thread(target=consume_stream, args=(created["id"],))
+            t_del_stream.start()
+            time.sleep(0.08)
+            del_resp = client.delete(f"/users/{created['id']}")
+            t_del_stream.join()
+            assert del_resp.status_code == 204
+    finally:
+        conn.close()

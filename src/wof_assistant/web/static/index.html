@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wings of Fire Lore Assistant</title>
   <script>
-    // Apply saved theme before first paint (Dark mode default, extensible token keys).
+    // Apply validated saved theme before first paint (Dark mode default).
     (function () {
+      var allowed = { dark: 1, light: 1, seawing: 1, rainwing: 1 };
       try {
-        var saved = localStorage.getItem("wof_theme") || "dark";
-        document.documentElement.setAttribute("data-theme", saved);
-      } catch (_) {}
+        var saved = localStorage.getItem("wof_theme");
+        var theme = saved && allowed[saved] ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
     })();
   </script>
   <link rel="stylesheet" href="/static/styles.css" />

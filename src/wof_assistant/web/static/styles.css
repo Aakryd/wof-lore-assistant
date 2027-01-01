@@ -594,11 +594,16 @@ textarea {
 .book-pill {
   font-size: 0.76rem;
   font-weight: 600;
-  padding: 0.25rem 0.58rem;
+  padding: 0.28rem 0.6rem;
   border-radius: 0.45rem;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-muted);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.32;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -613,19 +618,37 @@ textarea {
   position: relative;
   overflow: hidden;
   width: 100%;
-  padding: 0.58rem 0.9rem;
+  max-width: 100%;
+  padding: 0.62rem 0.9rem;
   border-radius: 0.55rem;
-  border: 1px solid var(--accent);
-  background: var(--bg-surface);
+  border: 1.5px solid var(--accent);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
   font-size: 0.83rem;
   font-weight: 700;
+  line-height: 1.38;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+
+.hold-seal-btn:hover:not(:disabled) {
+  border-color: var(--accent-hover);
 }
 
 .hold-seal-btn:disabled {
   opacity: 0.45;
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -705,15 +728,21 @@ textarea {
 .control-input,
 .control-select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.46rem 0.65rem;
   border-radius: 0.5rem;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface-2);
   font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .control-select-sm {
   width: auto;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.28rem 0.55rem;
   font-size: 0.78rem;
 }
@@ -723,6 +752,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
+  max-width: 100%;
   padding: 0.45rem 0.85rem;
   border-radius: 0.5rem;
   font-size: 0.84rem;
@@ -867,6 +897,8 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.6rem 0.75rem;
   border-radius: 0.6rem;
   background: var(--bg-sidebar);
@@ -878,12 +910,23 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#presetQuickSelect {
+  flex: 1 1 210px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .books-counter {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--accent);
+  overflow-wrap: anywhere;
 }
 
 .book-groups {
@@ -903,7 +946,13 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.6rem;
   margin-bottom: 0.45rem;
+}
+
+.book-group-header .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .book-group-title {
@@ -962,5 +1011,18 @@ textarea {
 
   .chat-stream {
     padding: 0.85rem;
+  }
+
+  .composer-input,
+  .control-input,
+  .control-select {
+    font-size: 16px;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
   }
 }

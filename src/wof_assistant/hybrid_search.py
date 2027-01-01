@@ -27,7 +27,9 @@ from wof_assistant.models import (
 from wof_assistant.providers import EmbeddingProvider
 from wof_assistant.repository import get_user
 from wof_assistant.search import (
+    _strip_referenced_book_titles,
     extract_entity_anchors,
+    extract_referenced_book_ids,
     hit_matches_anchors,
     search_lore,
 )
@@ -136,14 +138,24 @@ def hybrid_search_lore(
     else:
         effective_allowed = base_unlocked
 
-    # 3. Semantic vector retrieval (SQL pre-filtered to effective_allowed)
-    anchors = extract_entity_anchors(conn, query)
+    # 3. Semantic vector retrieval (SQL pre-filtered to effective_allowed, or
+    # scoped to explicitly referenced books when no character anchors are present)
+    referenced_books = extract_referenced_book_ids(conn, catalog, query)
+    anchor_source = (
+        _strip_referenced_book_titles(catalog, query) if referenced_books else query
+    )
+    anchors = extract_entity_anchors(conn, anchor_source)
+    search_allowed = (
+        effective_allowed & referenced_books
+        if referenced_books and not anchors
+        else effective_allowed
+    )
     query_vector = embedder.embed_query(query)
     raw_vector_hits = vector_search_allowed(
         conn,
         catalog,
         query_vector,
-        effective_allowed,
+        search_allowed,
         base_unlocked,
         model_name=embedder.model_name,
         limit=max(candidate_limit * 2, 15) if anchors else candidate_limit,
@@ -177,7 +189,7 @@ def hybrid_search_lore(
                 locked_counts[book.id] = locked_counts.get(book.id, 0) + 1
 
         vec_locked: dict[str, int] = {}
-        if not anchors:
+        if not anchors and not referenced_books:
             vec_locked = vector_peek_locked_books(
                 conn,
                 query_vector,

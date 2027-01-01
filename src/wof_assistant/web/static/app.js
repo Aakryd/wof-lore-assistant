@@ -6,12 +6,13 @@
  * - Extensible theme switcher persisted in localStorage ('dark' default)
  * - Full reader profile CRUD (read-only [preset] cloning + [custom] book picker)
  * - Per-profile isolated private threads with dynamic downgrade redaction support
- * - Live SSE token streaming via fetch() + ReadableStream
+ * - Live SSE token streaming via fetch() + ReadableStream + AbortController guards
  * - Combined #2 + #3 Spoiler Shield UX: Frosted Curtain + Per-Book Pills +
  *   1.1s Press-and-Hold Seal + 1-Click Re-Blur Toggle
  */
 
 const HOLD_DURATION_MS = 1100;
+const DEFAULT_DESC_PLACEHOLDER = "Auto-generated from your selected books when blank";
 
 const SERIES_GROUP_LABELS = {
   arc_1: "Arc 1 — The Dragonet Prophecy (Books 1–5)",
@@ -40,6 +41,8 @@ const state = {
   conversations: [],
   activeConversationId: null,
   isStreaming: false,
+  viewEpoch: 0,
+  streamAbortController: null,
   dialogMode: "create", // 'create' | 'edit'
   editingUserId: null,
   dialogSelectedBooks: new Set(),
@@ -107,6 +110,36 @@ function showError(message) {
   els.errorBanner.hidden = false;
 }
 
+/**
+ * Keep `state.isStreaming`, the Ask Lore button, and every rendered
+ * `.hold-seal-btn` in the chat DOM strictly synchronized so curtains built
+ * inside SSE `onComplete()` never remain stuck disabled (`P4-B1`).
+ */
+function setStreamingState(active) {
+  state.isStreaming = active;
+  els.sendBtn.disabled = active;
+  els.sendBtn.textContent = active ? "Streaming..." : "Ask Lore";
+  for (const btn of document.querySelectorAll(".hold-seal-btn")) {
+    const count = Number(btn.dataset.selectedCount || "0");
+    btn.disabled = active || count === 0;
+  }
+}
+
+/**
+ * Increment the active view generation and abort any in-flight SSE stream
+ * whenever switching profiles, switching threads, or starting a new chat so an
+ * older profile's stream can never leak into a newly selected profile (`P4-S1`).
+ */
+function bumpViewEpoch() {
+  state.viewEpoch += 1;
+  if (state.streamAbortController) {
+    state.streamAbortController.abort();
+    state.streamAbortController = null;
+  }
+  setStreamingState(false);
+  return state.viewEpoch;
+}
+
 async function apiJson(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (options.body && !headers["Content-Type"]) {
@@ -133,12 +166,15 @@ async function apiJson(path, options = {}) {
 
 /**
  * Stream Server-Sent Events from POST /chat/stream via fetch + ReadableStream.
+ * Flushes trailing UTF-8 bytes on EOF and fails cleanly if the stream terminates
+ * before receiving an `event: complete` payload (`P4-C1`).
  */
-async function streamChatTurn(payload, { onDelta, onComplete }) {
+async function streamChatTurn(payload, { signal, onDelta, onComplete }) {
   const resp = await fetch("/chat/stream", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    signal,
   });
 
   if (!resp.ok) {
@@ -159,34 +195,52 @@ async function streamChatTurn(payload, { onDelta, onComplete }) {
   const reader = resp.body.getReader();
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
+  let sawComplete = false;
+
+  function processEventBlock(block) {
+    if (!block || !block.trim()) return;
+    let eventType = "message";
+    const dataLines = [];
+    for (const line of block.split(/\r?\n/)) {
+      if (line.startsWith("event:")) {
+        eventType = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+    if (!dataLines.length) return;
+    const parsed = JSON.parse(dataLines.join("\n"));
+    if (eventType === "delta" && onDelta) {
+      onDelta(parsed.text || "");
+    } else if (eventType === "complete") {
+      sawComplete = true;
+      if (onComplete) onComplete(parsed);
+    }
+  }
 
   while (true) {
     const { value, done } = await reader.read();
-    if (done) break;
+    if (done) {
+      buffer += decoder.decode();
+      break;
+    }
     buffer += decoder.decode(value, { stream: true });
 
     const blocks = buffer.split(/\r?\n\r?\n/);
     buffer = blocks.pop() || "";
-
     for (const block of blocks) {
-      if (!block.trim()) continue;
-      let eventType = "message";
-      const dataLines = [];
-      for (const line of block.split(/\r?\n/)) {
-        if (line.startsWith("event:")) {
-          eventType = line.slice(6).trim();
-        } else if (line.startsWith("data:")) {
-          dataLines.push(line.slice(5).trim());
-        }
-      }
-      if (!dataLines.length) continue;
-      const parsed = JSON.parse(dataLines.join("\n"));
-      if (eventType === "delta" && onDelta) {
-        onDelta(parsed.text || "");
-      } else if (eventType === "complete" && onComplete) {
-        onComplete(parsed);
-      }
+      processEventBlock(block);
     }
+  }
+
+  if (buffer.trim()) {
+    for (const block of buffer.split(/\r?\n\r?\n/)) {
+      processEventBlock(block);
+    }
+  }
+
+  if (!sawComplete) {
+    throw new Error("Connection closed before the response finished streaming. Please try again.");
   }
 }
 
@@ -195,15 +249,14 @@ async function streamChatTurn(payload, { onDelta, onComplete }) {
    ============================================================================ */
 
 function initTheme() {
-  const current = document.documentElement.getAttribute("data-theme") || "dark";
-  if ([...els.themeSelect.options].some((o) => o.value === current)) {
-    els.themeSelect.value = current;
-  } else {
-    els.themeSelect.value = "dark";
-  }
+  const validThemes = new Set([...els.themeSelect.options].map((o) => o.value));
+  const raw = document.documentElement.getAttribute("data-theme") || "dark";
+  const current = validThemes.has(raw) ? raw : "dark";
+  document.documentElement.setAttribute("data-theme", current);
+  els.themeSelect.value = current;
 
   els.themeSelect.addEventListener("change", () => {
-    const next = els.themeSelect.value;
+    const next = validThemes.has(els.themeSelect.value) ? els.themeSelect.value : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem("wof_theme", next);
@@ -298,11 +351,15 @@ function renderConversationList() {
         "Delete Conversation",
         `Permanently delete '${conv.title}' for this profile?`,
         async () => {
+          const ownerId = state.activeUserId;
+          if (state.activeConversationId === conv.id) {
+            bumpViewEpoch();
+          }
           await apiJson(
-            `/conversations/${encodeURIComponent(conv.id)}?user_id=${encodeURIComponent(state.activeUserId)}`,
+            `/conversations/${encodeURIComponent(conv.id)}?user_id=${encodeURIComponent(ownerId)}`,
             { method: "DELETE" }
           );
-          if (state.activeConversationId === conv.id) {
+          if (state.activeUserId === ownerId && state.activeConversationId === conv.id) {
             state.activeConversationId = null;
             renderWelcomeState();
           }
@@ -415,8 +472,9 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     const teaser = document.createElement("div");
     teaser.className = "curtain-teaser";
     const titles = warning.locked_books.map((b) => b.title).join(", ");
+    const hitCount = Math.max(warning.locked_hit_count || 0, warning.locked_books.length);
     teaser.textContent =
-      `Shielded canon passages (${warning.locked_hit_count} matching entry/entries) ` +
+      `Shielded canon passages (${hitCount} matching entry/entries) ` +
       `exist in ${titles}. Hold the seal below to unlock for this question only.`;
 
     const controls = document.createElement("div");
@@ -428,8 +486,8 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     const title = document.createElement("span");
     title.className = "curtain-title";
     title.textContent =
-      `Spoiler Shield Curtain (${warning.locked_hit_count} locked match` +
-      `${warning.locked_hit_count === 1 ? "" : "es"}) — toggle books to reveal once:`;
+      `Spoiler Shield Curtain (${hitCount} locked match` +
+      `${hitCount === 1 ? "" : "es"}) — toggle books to reveal once:`;
 
     const pillsWrap = document.createElement("div");
     pillsWrap.className = "book-pills";
@@ -447,6 +505,7 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
 
     function syncHoldButtonLabel() {
       const count = selectedIds.size;
+      holdBtn.dataset.selectedCount = String(count);
       holdBtn.disabled = count === 0 || state.isStreaming;
       holdLabel.textContent =
         count === 0
@@ -487,6 +546,10 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     }
 
     function stepHold(now) {
+      if (!curtain.isConnected || state.isStreaming) {
+        cancelHold();
+        return;
+      }
       const elapsed = now - holdStart;
       const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
       holdFill.style.width = `${pct}%`;
@@ -499,7 +562,9 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     }
 
     function startHold(e) {
-      if (holdBtn.disabled || state.isStreaming || selectedIds.size === 0) return;
+      if (!curtain.isConnected || holdBtn.disabled || state.isStreaming || selectedIds.size === 0) {
+        return;
+      }
       if (e.type === "pointerdown" && e.button !== 0) return;
       e.preventDefault();
       cancelHold();
@@ -507,10 +572,12 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
       rafId = requestAnimationFrame(stepHold);
     }
 
+    holdBtn.addEventListener("contextmenu", (e) => e.preventDefault());
     holdBtn.addEventListener("pointerdown", startHold);
     holdBtn.addEventListener("pointerup", cancelHold);
     holdBtn.addEventListener("pointerleave", cancelHold);
     holdBtn.addEventListener("pointercancel", cancelHold);
+    holdBtn.addEventListener("blur", cancelHold);
     holdBtn.addEventListener("keydown", (e) => {
       if ((e.key === " " || e.key === "Enter") && !e.repeat) {
         startHold(e);
@@ -528,9 +595,14 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
   }
 
   async function triggerOneTimeReveal(overrideBookIds) {
-    if (!questionText || state.isStreaming) return;
-    state.isStreaming = true;
-    els.sendBtn.disabled = true;
+    if (!questionText || state.isStreaming || !curtain.isConnected) return;
+
+    const myEpoch = state.viewEpoch;
+    const myUserId = state.activeUserId;
+    const abortCtrl = new AbortController();
+    state.streamAbortController = abortCtrl;
+
+    setStreamingState(true);
     showError("");
 
     curtain.replaceChildren();
@@ -575,37 +647,70 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     try {
       await streamChatTurn(
         {
-          user_id: state.activeUserId,
+          user_id: myUserId,
           conversation_id: state.activeConversationId,
           question: questionText,
           override_book_ids: overrideBookIds,
         },
         {
+          signal: abortCtrl.signal,
           onDelta(chunk) {
+            if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
             body.textContent += chunk;
             scrollChatToBottom();
           },
           onComplete(finalResp) {
+            if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
             state.activeConversationId = finalResp.conversation_id;
+            setStreamingState(false);
+
             if (!body.textContent) {
               body.textContent = finalResp.answer;
             }
-            const count = (finalResp.overridden_book_ids || overrideBookIds).length;
+            const revealedSet = new Set([
+              ...overrideBookIds,
+              ...(finalResp.overridden_book_ids || []),
+            ]);
+            const count = overrideBookIds.length;
             title.textContent =
               `One-Time Spoiler Reveal (${count} locked book${count === 1 ? "" : "s"} ` +
               `· Saved Profile Unchanged)`;
             reblurBtn.hidden = false;
             citesSlot.replaceWith(buildCitationsRow(finalResp.citations));
+
+            // If the reader deliberately unchecked some books, keep a fresh
+            // curtain below for the remaining unrevealed book(s).
+            const remainingBooks = warning.locked_books.filter((b) => !revealedSet.has(b.id));
+            if (remainingBooks.length && curtain.parentElement) {
+              const nextCurtain = buildLockedSpoilerCurtain({
+                warning: {
+                  locked_books: remainingBooks,
+                  locked_hit_count: remainingBooks.length,
+                },
+                questionText,
+              });
+              if (nextCurtain) {
+                curtain.insertAdjacentElement("afterend", nextCurtain);
+              }
+            }
           },
         }
       );
-      await refreshConversations();
+      if (myEpoch === state.viewEpoch && myUserId === state.activeUserId) {
+        await refreshConversations();
+      }
     } catch (err) {
+      if (err && err.name === "AbortError") return;
+      if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
       showError(err.message || String(err));
       renderLockedState();
     } finally {
-      state.isStreaming = false;
-      els.sendBtn.disabled = false;
+      if (state.streamAbortController === abortCtrl) {
+        state.streamAbortController = null;
+      }
+      if (myEpoch === state.viewEpoch) {
+        setStreamingState(false);
+      }
     }
   }
 
@@ -644,7 +749,7 @@ function createAssistantBubbleShell({ authorLabel = "Lore Scholar", modeTag = ""
   return { row, card, author, tag, body };
 }
 
-function renderPersistedMessage(msg, prevUserQuestion, conversationId) {
+function renderPersistedMessage(msg, prevUserQuestion, conversationId, { includeSpoilers = false } = {}) {
   if (msg.role === "user") {
     appendUserBubble(msg.content);
     return;
@@ -687,11 +792,30 @@ function renderPersistedMessage(msg, prevUserQuestion, conversationId) {
     return;
   }
 
+  const isRevealedDowngrade =
+    includeSpoilers && msg.contains_locked_spoilers && !msg.is_redacted;
+
   const shell = createAssistantBubbleShell({
     authorLabel: "Lore Scholar",
-    modeTag: msg.is_redacted ? "shielded after profile change" : "",
+    modeTag: msg.is_redacted
+      ? "shielded after profile change"
+      : isRevealedDowngrade
+        ? "viewing now-locked reply"
+        : "",
   });
   shell.body.textContent = msg.content;
+
+  // Allow 1-click re-shielding after opting into viewing a downgraded thread!
+  if (isRevealedDowngrade) {
+    const reshieldBtn = document.createElement("button");
+    reshieldBtn.type = "button";
+    reshieldBtn.className = "btn btn-secondary btn-sm";
+    reshieldBtn.textContent = "Re-Shield Now-Locked Replies";
+    reshieldBtn.addEventListener("click", () => {
+      loadConversation(conversationId, { includeSpoilers: false });
+    });
+    shell.card.querySelector(".msg-header").appendChild(reshieldBtn);
+  }
 
   // If message was redacted due to a profile downgrade in warn_and_confirm mode,
   // allow a deliberate opt-in reload with include_spoilers=true.
@@ -729,9 +853,12 @@ async function submitQuestion(rawText) {
   if (!question || state.isStreaming || !state.activeUserId) return;
 
   showError("");
-  state.isStreaming = true;
-  els.sendBtn.disabled = true;
-  els.sendBtn.textContent = "Streaming...";
+  const myEpoch = state.viewEpoch;
+  const myUserId = state.activeUserId;
+  const abortCtrl = new AbortController();
+  state.streamAbortController = abortCtrl;
+
+  setStreamingState(true);
   els.questionInput.value = "";
   autoResizeTextarea();
 
@@ -744,17 +871,24 @@ async function submitQuestion(rawText) {
   try {
     await streamChatTurn(
       {
-        user_id: state.activeUserId,
+        user_id: myUserId,
         conversation_id: state.activeConversationId,
         question,
       },
       {
+        signal: abortCtrl.signal,
         onDelta(chunk) {
+          if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
           shell.body.textContent += chunk;
           scrollChatToBottom();
         },
         onComplete(finalResp) {
+          if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
           state.activeConversationId = finalResp.conversation_id;
+          // Clear streaming state BEFORE building the Spoiler Curtain so its
+          // 1.1s Press & Hold button renders enabled immediately (`P4-B1`).
+          setStreamingState(false);
+
           if (!shell.body.textContent) {
             shell.body.textContent = finalResp.answer;
           }
@@ -784,72 +918,162 @@ async function submitQuestion(rawText) {
         },
       }
     );
-    await refreshConversations();
+    if (myEpoch === state.viewEpoch && myUserId === state.activeUserId) {
+      await refreshConversations();
+    }
   } catch (err) {
+    if (err && err.name === "AbortError") return;
+    if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
     shell.tag.textContent = "error";
-    shell.body.textContent = "Unable to complete request.";
+    if (!shell.body.textContent) {
+      shell.body.textContent = "Unable to complete request.";
+    }
     showError(err.message || String(err));
   } finally {
-    state.isStreaming = false;
-    els.sendBtn.disabled = false;
-    els.sendBtn.textContent = "Ask Lore";
+    if (state.streamAbortController === abortCtrl) {
+      state.streamAbortController = null;
+    }
+    if (myEpoch === state.viewEpoch) {
+      setStreamingState(false);
+    }
   }
 }
 
 async function refreshConversations() {
-  if (!state.activeUserId) return;
-  state.conversations = await apiJson(
-    `/conversations?user_id=${encodeURIComponent(state.activeUserId)}`
+  const targetUserId = state.activeUserId;
+  if (!targetUserId) return;
+  const list = await apiJson(
+    `/conversations?user_id=${encodeURIComponent(targetUserId)}`
   );
+  if (state.activeUserId !== targetUserId) return;
+  state.conversations = list;
   renderConversationList();
 }
 
 async function loadConversation(conversationId, { includeSpoilers = false } = {}) {
   if (!state.activeUserId) return;
+  const myEpoch = bumpViewEpoch();
+  const myUserId = state.activeUserId;
   showError("");
+
   try {
-    const qs = new URLSearchParams({ user_id: state.activeUserId });
+    const qs = new URLSearchParams({ user_id: myUserId });
     if (includeSpoilers) qs.set("include_spoilers", "true");
     const detail = await apiJson(
       `/conversations/${encodeURIComponent(conversationId)}?${qs.toString()}`
     );
+    if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
+
     state.activeConversationId = detail.id;
     renderConversationList();
 
     els.chatStream.replaceChildren();
     let lastUserQ = "";
-    for (let i = 0; i < detail.messages.length; i += 1) {
-      const m = detail.messages[i];
+    const msgs = detail.messages || [];
+
+    for (let i = 0; i < msgs.length; i += 1) {
+      const m = msgs[i];
       if (m.role === "user") {
         // Hide duplicate user bubble generated by an inline one-time spoiler unseal turn
-        const nextMsg = detail.messages[i + 1];
-        if (nextMsg && nextMsg.used_spoiler_override && m.content === lastUserQ) {
+        // (including when subsequently redacted after switching to Strict Shield!).
+        const nextMsg = msgs[i + 1];
+        if (
+          nextMsg &&
+          (nextMsg.used_spoiler_override || nextMsg.is_redacted) &&
+          m.content === lastUserQ
+        ) {
           continue;
         }
         lastUserQ = m.content;
+        renderPersistedMessage(m, lastUserQ, detail.id, { includeSpoilers });
+        continue;
       }
-      renderPersistedMessage(m, lastUserQ, detail.id);
+
+      // Subtract any locked books already unsealed in immediately following
+      // inline override turns for the same question (`P4-U1`).
+      let msgToRender = m;
+      if (m.spoiler_warning && m.spoiler_warning.locked_books) {
+        const revealedIds = new Set();
+        let j = i + 1;
+        while (j + 1 < msgs.length) {
+          const nextU = msgs[j];
+          const nextA = msgs[j + 1];
+          if (
+            nextU.role === "user" &&
+            nextU.content === lastUserQ &&
+            nextA.role === "assistant" &&
+            nextA.used_spoiler_override
+          ) {
+            for (const bid of nextA.overridden_book_ids || []) {
+              revealedIds.add(bid);
+            }
+            for (const c of nextA.citations || []) {
+              if (c.is_spoiler && c.book_id) revealedIds.add(c.book_id);
+            }
+            j += 2;
+          } else {
+            break;
+          }
+        }
+        if (revealedIds.size > 0) {
+          const remaining = m.spoiler_warning.locked_books.filter(
+            (b) => !revealedIds.has(b.id)
+          );
+          msgToRender = {
+            ...m,
+            spoiler_warning: remaining.length
+              ? {
+                  locked_books: remaining,
+                  locked_hit_count: remaining.length,
+                }
+              : null,
+          };
+        }
+      }
+
+      renderPersistedMessage(msgToRender, lastUserQ, detail.id, { includeSpoilers });
     }
     scrollChatToBottom();
   } catch (err) {
+    if (myEpoch !== state.viewEpoch || myUserId !== state.activeUserId) return;
     showError(err.message || String(err));
   }
 }
 
 async function switchProfile(newUserId) {
+  const myEpoch = bumpViewEpoch();
   state.activeUserId = newUserId;
   state.activeConversationId = null;
+  state.conversations = [];
+  showError("");
   try {
     localStorage.setItem("wof_active_user_id", newUserId);
   } catch (_) {}
   renderProfileControls();
+  renderConversationList();
   renderWelcomeState();
-  await refreshConversations();
+  try {
+    await refreshConversations();
+  } catch (err) {
+    if (myEpoch === state.viewEpoch && state.activeUserId === newUserId) {
+      showError(err.message || String(err));
+    }
+  }
 }
 
 /* ============================================================================
    Custom Profile Create / Edit / Clone & Delete Modals (<dialog>)
    ============================================================================ */
+
+function computeEffectiveBookCount(selectedSet) {
+  const effective = new Set(selectedSet);
+  for (const b of state.books) {
+    if (!b.adapts_book_id) continue;
+    if (selectedSet.has(b.id)) effective.add(b.adapts_book_id);
+    if (selectedSet.has(b.adapts_book_id)) effective.add(b.id);
+  }
+  return effective.size;
+}
 
 function renderDialogBookGroups() {
   els.bookGroupsContainer.replaceChildren();
@@ -903,6 +1127,7 @@ function renderDialogBookGroups() {
       cb.addEventListener("change", () => {
         if (cb.checked) state.dialogSelectedBooks.add(book.id);
         else state.dialogSelectedBooks.delete(book.id);
+        renderDialogBookGroups();
         updateSelectedBooksCounter();
       });
 
@@ -920,7 +1145,12 @@ function renderDialogBookGroups() {
 
 function updateSelectedBooksCounter() {
   const total = state.books.length || 34;
-  els.selectedBooksCounter.textContent = `${state.dialogSelectedBooks.size} / ${total} selected`;
+  const selected = state.dialogSelectedBooks.size;
+  const effective = computeEffectiveBookCount(state.dialogSelectedBooks);
+  els.selectedBooksCounter.textContent =
+    effective !== selected
+      ? `${selected} / ${total} selected (${effective} effective)`
+      : `${selected} / ${total} selected`;
 }
 
 function openProfileDialog(mode, sourceProfile = null) {
@@ -943,13 +1173,20 @@ function openProfileDialog(mode, sourceProfile = null) {
     els.profileNameInput.value = sourceProfile.display_name;
     els.profileNameInput.disabled = true;
     els.profileModeSelect.value = sourceProfile.spoiler_mode;
-    els.profileDescInput.value = sourceProfile.description || "";
+    if (sourceProfile.is_auto_description) {
+      els.profileDescInput.value = "";
+      els.profileDescInput.placeholder = `Auto: ${sourceProfile.description} (leave blank to auto-update)`;
+    } else {
+      els.profileDescInput.value = sourceProfile.description || "";
+      els.profileDescInput.placeholder = DEFAULT_DESC_PLACEHOLDER;
+    }
     state.dialogSelectedBooks = new Set(sourceProfile.unlocked_book_ids);
   } else {
     state.editingUserId = null;
     els.profileNameInput.disabled = false;
+    els.profileDescInput.placeholder = DEFAULT_DESC_PLACEHOLDER;
     if (sourceProfile) {
-      els.profileDialogTitle.textContent = `Clone Preset as Custom Profile`;
+      els.profileDialogTitle.textContent = "Clone Preset as Custom Profile";
       els.profileNameInput.value = `${sourceProfile.display_name} (Custom)`;
       els.profileModeSelect.value = sourceProfile.spoiler_mode;
       els.profileDescInput.value = "";
@@ -1061,7 +1298,9 @@ function bindEvents() {
   });
 
   els.newChatBtn.addEventListener("click", () => {
+    bumpViewEpoch();
     state.activeConversationId = null;
+    showError("");
     renderConversationList();
     renderWelcomeState();
     setMobileSidebarOpen(false);
@@ -1086,6 +1325,7 @@ function bindEvents() {
       "Delete Custom Profile",
       `Permanently delete custom profile '${active.display_name}' and its private chat threads?`,
       async () => {
+        bumpViewEpoch();
         await apiJson(`/users/${encodeURIComponent(active.id)}`, { method: "DELETE" });
         state.users = await apiJson("/users");
         const fallback = state.users[0] ? state.users[0].id : null;
@@ -1113,6 +1353,9 @@ function bindEvents() {
   els.cancelProfileDialogBtn.addEventListener("click", () => els.profileDialog.close());
   enableDialogBackdropDismiss(els.profileDialog);
 
+  els.confirmDialog.addEventListener("close", () => {
+    state.pendingConfirmAction = null;
+  });
   els.cancelConfirmBtn.addEventListener("click", () => {
     state.pendingConfirmAction = null;
     els.confirmDialog.close();
@@ -1120,13 +1363,16 @@ function bindEvents() {
   els.acceptConfirmBtn.addEventListener("click", async () => {
     const fn = state.pendingConfirmAction;
     state.pendingConfirmAction = null;
+    els.acceptConfirmBtn.disabled = true;
     els.confirmDialog.close();
-    if (fn) {
-      try {
+    try {
+      if (fn) {
         await fn();
-      } catch (err) {
-        showError(err.message || String(err));
       }
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      els.acceptConfirmBtn.disabled = false;
     }
   });
   enableDialogBackdropDismiss(els.confirmDialog);

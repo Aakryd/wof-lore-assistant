@@ -50,6 +50,7 @@ class UserProfileSchema(BaseModel):
     id: str
     display_name: str
     description: str
+    is_auto_description: bool = False
     spoiler_mode: SpoilerMode
     is_preset: bool
     unlocked_book_ids: list[str]

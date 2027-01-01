@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import threading
 from collections.abc import Iterable, Iterator, Sequence
+from contextlib import AbstractContextManager, nullcontext
 
 from wof_assistant.catalog import BookCatalog
 from wof_assistant.hybrid_search import hybrid_search_lore
@@ -47,6 +49,21 @@ _BOUND_SUBJECT_RE = re.compile(
     r"(?:dragon|dragonet|queen|king|prince|princess|tribe|character|human|scavenger)s?\b",
     re.IGNORECASE,
 )
+_SYSTEM_NOTICE_PREFIXES = (
+    "I couldn't find spoiler-free lore about that within your currently unlocked books.",
+    "I don't have any lore entries matching that question in the current knowledge base within your unlocked books.",
+    "Could you clarify ",
+)
+
+
+def _is_system_notice_reply(text: str) -> bool:
+    """Return True if `text` is a deterministic short-circuit or clarification notice."""
+    stripped = text.strip()
+    return any(stripped.startswith(prefix) for prefix in _SYSTEM_NOTICE_PREFIXES)
+
+
+def _lock_ctx(db_lock: threading.RLock | None) -> AbstractContextManager[object]:
+    return db_lock if db_lock is not None else nullcontext()
 
 
 def is_message_safe_for_books(
@@ -149,22 +166,28 @@ def resolve_conversational_query(
     if any(tok[0].isupper() for tok in tokens[1:]):
         return question, None
 
-    # Locate the most recent safe exchange in `conversation_history`.
-    last_user_q: str | None = None
-    last_assistant_a: str | None = None
-    for idx in range(len(conversation_history) - 1, -1, -1):
-        role, content = conversation_history[idx]
-        if role == "assistant" and last_assistant_a is None:
-            last_assistant_a = content
-        elif role == "user":
-            last_user_q = content
-            break
+    # Walk backward through spoiler-safe exchanges in `conversation_history` so
+    # unsealing a pronoun follow-up's Spoiler Curtain (where the preceding turn
+    # repeated the pronoun question + a short-circuit locked-book warning like
+    # "Winter Turning") never mistakes a locked book title for the character subject!
+    exchanges: list[tuple[str, str]] = []
+    pending_user_q: str | None = None
+    for role, content in conversation_history:
+        if role == "user":
+            pending_user_q = content
+        elif role == "assistant" and pending_user_q is not None:
+            exchanges.append((pending_user_q, content))
+            pending_user_q = None
 
     candidates: tuple[str, ...] = ()
-    if last_user_q is not None:
-        candidates = extract_distinct_entities(conn, last_user_q)
-    if not candidates and last_assistant_a is not None:
-        candidates = extract_distinct_entities(conn, last_assistant_a)
+    for user_q, assistant_a in reversed(exchanges):
+        candidates = extract_distinct_entities(conn, user_q)
+        if candidates:
+            break
+        if not _is_system_notice_reply(assistant_a):
+            candidates = extract_distinct_entities(conn, assistant_a)
+            if candidates:
+                break
 
     if len(candidates) == 1:
         subject = candidates[0]
@@ -241,14 +264,29 @@ def build_rag_prompts(
 
     history_section = ""
     if conversation_history:
-        formatted_turns = "\n".join(
-            f"{role.upper()}: {_sanitize_untrusted_prompt_text(text)}"
-            for role, text in conversation_history
-        )
-        history_section = (
-            "RECENT SPOILER-SAFE CONVERSATION HISTORY:\n"
-            f"<conversation_history>\n{formatted_turns}\n</conversation_history>\n\n"
-        )
+        # Exclude short-circuit / clarification boilerplate notices from the LLM
+        # dialogue context so the model never parrots "Additional lore exists in
+        # locked book(s)" when answering a subsequent question with 0 locked hits.
+        llm_turns: list[tuple[str, str]] = []
+        pending_u: str | None = None
+        for role, text in conversation_history:
+            if role == "user":
+                pending_u = text
+            elif role == "assistant" and pending_u is not None:
+                if not _is_system_notice_reply(text):
+                    llm_turns.append(("user", pending_u))
+                    llm_turns.append(("assistant", text))
+                pending_u = None
+
+        if llm_turns:
+            formatted_turns = "\n".join(
+                f"{role.upper()}: {_sanitize_untrusted_prompt_text(text)}"
+                for role, text in llm_turns
+            )
+            history_section = (
+                "RECENT SPOILER-SAFE CONVERSATION HISTORY:\n"
+                f"<conversation_history>\n{formatted_turns}\n</conversation_history>\n\n"
+            )
 
     safe_question = _sanitize_untrusted_prompt_text(question)
     user_prompt = (
@@ -399,25 +437,27 @@ def ask_lore_assistant(
     limit: int = 5,
     temperature: float = 0.2,
     fallback_on_llm_error: bool = True,
+    db_lock: threading.RLock | None = None,
 ) -> RAGResponse:
     """Answer a Wings of Fire question synchronously using Spoiler-Safe RAG."""
-    retrieval_query, clarification = resolve_conversational_query(
-        conn, question, conversation_history
-    )
-    if clarification is not None:
-        return _build_clarification_response(question, clarification)
+    with _lock_ctx(db_lock):
+        retrieval_query, clarification = resolve_conversational_query(
+            conn, question, conversation_history
+        )
+        if clarification is not None:
+            return _build_clarification_response(question, clarification)
 
-    search_result, retrieval_mode = _retrieve_for_rag(
-        conn,
-        catalog,
-        retrieval_query,
-        user_id,
-        embedder=embedder,
-        allow_spoilers=allow_spoilers,
-        override_book_ids=override_book_ids,
-        limit=limit,
-        fallback_on_llm_error=fallback_on_llm_error,
-    )
+        search_result, retrieval_mode = _retrieve_for_rag(
+            conn,
+            catalog,
+            retrieval_query,
+            user_id,
+            embedder=embedder,
+            allow_spoilers=allow_spoilers,
+            override_book_ids=override_book_ids,
+            limit=limit,
+            fallback_on_llm_error=fallback_on_llm_error,
+        )
 
     if not search_result.hits:
         return _build_short_circuit_response(question, search_result, retrieval_mode)
@@ -479,6 +519,7 @@ def stream_lore_assistant(
     limit: int = 5,
     temperature: float = 0.2,
     fallback_on_llm_error: bool = True,
+    db_lock: threading.RLock | None = None,
 ) -> Iterator[dict[str, object]]:
     """Stream token deltas followed by the final `RAGResponse` event.
 
@@ -486,26 +527,27 @@ def stream_lore_assistant(
       - `{"type": "delta", "text": "..."}`
       - `{"type": "complete", "response": RAGResponse(...)}`
     """
-    retrieval_query, clarification = resolve_conversational_query(
-        conn, question, conversation_history
-    )
-    if clarification is not None:
-        clarify_resp = _build_clarification_response(question, clarification)
-        yield {"type": "delta", "text": clarify_resp.answer}
-        yield {"type": "complete", "response": clarify_resp}
-        return
+    with _lock_ctx(db_lock):
+        retrieval_query, clarification = resolve_conversational_query(
+            conn, question, conversation_history
+        )
+        if clarification is not None:
+            clarify_resp = _build_clarification_response(question, clarification)
+            yield {"type": "delta", "text": clarify_resp.answer}
+            yield {"type": "complete", "response": clarify_resp}
+            return
 
-    search_result, retrieval_mode = _retrieve_for_rag(
-        conn,
-        catalog,
-        retrieval_query,
-        user_id,
-        embedder=embedder,
-        allow_spoilers=allow_spoilers,
-        override_book_ids=override_book_ids,
-        limit=limit,
-        fallback_on_llm_error=fallback_on_llm_error,
-    )
+        search_result, retrieval_mode = _retrieve_for_rag(
+            conn,
+            catalog,
+            retrieval_query,
+            user_id,
+            embedder=embedder,
+            allow_spoilers=allow_spoilers,
+            override_book_ids=override_book_ids,
+            limit=limit,
+            fallback_on_llm_error=fallback_on_llm_error,
+        )
 
     if not search_result.hits:
         short = _build_short_circuit_response(question, search_result, retrieval_mode)
