@@ -106,6 +106,15 @@ def test_head_root_returns_200_ok(web_client: TestClient) -> None:
     assert resp.status_code == 200
     assert "text/html" in resp.headers["content-type"]
 
+    fav_ico = web_client.get("/favicon.ico")
+    assert fav_ico.status_code == 200
+    assert web_client.head("/favicon.ico").status_code == 200
+    assert "/favicon.ico" not in web_client.get("/openapi.json").json()["paths"]
+
+    fav_svg = web_client.get("/static/favicon.svg")
+    assert fav_svg.status_code == 200
+    assert "svg" in fav_svg.headers["content-type"]
+
 
 def test_static_css_prevents_mobile_modal_overflow_ios_zoom_and_touch_callout(
     web_client: TestClient,

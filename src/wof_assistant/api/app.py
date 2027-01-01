@@ -79,7 +79,7 @@ from wof_assistant.repository import (
     update_user_progress,
 )
 from wof_assistant.vectors import sync_embeddings
-from wof_assistant.web import INDEX_HTML_PATH, STATIC_DIR
+from wof_assistant.web import FAVICON_ICO_PATH, INDEX_HTML_PATH, STATIC_DIR
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
@@ -228,6 +228,16 @@ def _register_routes(app: FastAPI) -> None:
             media_type="text/html; charset=utf-8",
             headers={"Cache-Control": "no-cache"},
         )
+
+    @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
+    def get_favicon() -> Response:
+        if FAVICON_ICO_PATH.is_file():
+            return FileResponse(
+                FAVICON_ICO_PATH,
+                media_type="image/x-icon",
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     def get_health(request: Request) -> HealthResponse:
