@@ -142,6 +142,14 @@ class ChatRequest(BaseModel):
             raise ValueError("user_id cannot be blank.")
         return cleaned
 
+    @field_validator("conversation_id")
+    @classmethod
+    def _validate_conversation_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.replace("\x00", "").strip()
+        return cleaned or None
+
     @field_validator("question")
     @classmethod
     def _validate_question(cls, value: str) -> str:

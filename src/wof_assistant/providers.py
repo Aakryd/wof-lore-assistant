@@ -120,7 +120,14 @@ class GeminiEmbeddingProvider:
 
         if not response.embeddings:
             raise LLMServiceError("Gemini embed_content returned no embeddings.")
-        return [list(emb.values) for emb in response.embeddings]
+        vectors = [list(emb.values or ()) for emb in response.embeddings]
+        if len(vectors) != len(texts):
+            raise LLMServiceError(
+                f"Gemini embed_content returned {len(vectors)} embeddings for {len(texts)} inputs."
+            )
+        if any(len(vec) == 0 for vec in vectors):
+            raise LLMServiceError("Gemini embed_content returned an empty embedding vector.")
+        return vectors
 
 
 class GeminiLLMClient:
@@ -238,7 +245,14 @@ class OllamaEmbeddingProvider:
             raise LLMServiceError(
                 f"Ollama /api/embed returned no embeddings: {data}"
             )
-        self._dimensions = len(embeddings[0])
+        if len(embeddings) != len(texts):
+            raise LLMServiceError(
+                f"Ollama /api/embed returned {len(embeddings)} embeddings for {len(texts)} inputs."
+            )
+        dim = len(embeddings[0])
+        if dim <= 0 or any(not isinstance(vec, list) or len(vec) != dim for vec in embeddings):
+            raise LLMServiceError("Ollama /api/embed returned invalid vector dimensions.")
+        self._dimensions = dim
         return [[float(x) for x in vec] for vec in embeddings]
 
     def embed_query(self, text: str) -> list[float]:

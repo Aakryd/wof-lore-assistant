@@ -10,6 +10,7 @@ Commands inside the CLI:
     /delete   Delete a custom reader profile (preset profiles are protected)
     /profile  View which books are unlocked vs locked for the active profile
     /mode     Toggle between AI RAG mode and raw retrieval inspection mode
+    /clear    Clear in-session multi-turn conversation history for the active profile
     /quit     Exit
 """
 
@@ -17,14 +18,17 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
+from wof_assistant import __version__
 from wof_assistant.catalog import BookCatalog
 from wof_assistant.config import load_settings
 from wof_assistant.db import get_connection
 from wof_assistant.hybrid_search import hybrid_search_lore
 from wof_assistant.ingest import bootstrap_database
 from wof_assistant.models import (
+    ChatMessage,
+    Citation,
     ConfigurationError,
     LLMServiceError,
     RAGResponse,
@@ -40,7 +44,11 @@ from wof_assistant.providers import (
     create_embedding_provider,
     create_llm_client,
 )
-from wof_assistant.rag import ask_lore_assistant
+from wof_assistant.rag import (
+    ask_lore_assistant,
+    filter_safe_conversation_history,
+    resolve_conversational_query,
+)
 from wof_assistant.repository import (
     create_user,
     delete_user,
@@ -283,6 +291,58 @@ def format_profile_summary(profile: UserProfile, catalog: BookCatalog) -> str:
     return "\n".join(lines)
 
 
+def _safe_cli_history(
+    catalog: BookCatalog,
+    active_user: UserProfile,
+    history_by_user: dict[str, list[ChatMessage]],
+    *,
+    override_book_ids: Iterable[str] | None = None,
+) -> list[tuple[str, str]]:
+    base_unlocked = catalog.resolve_effective_unlocked_ids(active_user.unlocked_book_ids)
+    allowed_now = (
+        base_unlocked | catalog.resolve_effective_unlocked_ids(override_book_ids)
+        if override_book_ids
+        else base_unlocked
+    )
+    return filter_safe_conversation_history(
+        history_by_user.get(active_user.id, ()),
+        allowed_now,
+    )
+
+
+def _record_cli_exchange(
+    history_by_user: dict[str, list[ChatMessage]],
+    user_id: str,
+    question: str,
+    answer: str,
+    *,
+    citations: Sequence[Citation] = (),
+    used_spoiler_override: bool = False,
+    overridden_book_ids: Sequence[str] = (),
+) -> None:
+    bucket = history_by_user.setdefault(user_id, [])
+    seq = len(bucket) + 1
+    bucket.append(
+        ChatMessage(
+            id=f"cli_u_{seq}",
+            conversation_id=f"cli_{user_id}",
+            role="user",
+            content=question,
+        )
+    )
+    bucket.append(
+        ChatMessage(
+            id=f"cli_a_{seq}",
+            conversation_id=f"cli_{user_id}",
+            role="assistant",
+            content=answer,
+            citations=tuple(citations),
+            used_spoiler_override=used_spoiler_override,
+            overridden_book_ids=tuple(overridden_book_ids),
+        )
+    )
+
+
 def main() -> None:
     settings = load_settings()
     conn = get_connection(settings.db_path)
@@ -293,13 +353,14 @@ def main() -> None:
         llm_client: LLMClient | None = None
         embedder: EmbeddingProvider
         mode = "rag"
+        history_by_user: dict[str, list[ChatMessage]] = {}
 
         try:
             llm_client = create_llm_client(settings)
             embedder = create_embedding_provider(settings)
             embedded, skipped = sync_embeddings(conn, embedder)
             print(
-                f"Wings of Fire Lore Assistant (Phase 2 — Hybrid RAG)\n"
+                f"Wings of Fire Lore Assistant (v{__version__} — Hybrid RAG)\n"
                 f"LLM: {llm_client.model_name} | Embedder: {embedder.model_name}\n"
                 f"Loaded {book_count} books, {lore_count} lore entries "
                 f"(embeddings synced: {embedded} new, {skipped} cached)\n"
@@ -309,7 +370,7 @@ def main() -> None:
             embedder = LocalHashEmbeddingProvider()
             sync_embeddings(conn, embedder)
             print(
-                f"Wings of Fire Lore Assistant (Retrieval Inspection Mode)\n"
+                f"Wings of Fire Lore Assistant (v{__version__} — Retrieval Inspection Mode)\n"
                 f"Note: {exc}\n"
                 f"Running local hybrid retrieval with {embedder.model_name} "
                 f"({book_count} books, {lore_count} lore entries).\n"
@@ -320,11 +381,16 @@ def main() -> None:
             try:
                 active_user = get_user(conn, active_user.id)
             except KeyError:
+                history_by_user.pop(active_user.id, None)
                 print(
                     "\nNotice: Your active custom profile was deleted externally; "
                     "please choose a profile to continue."
                 )
                 active_user = _pick_or_create_user(conn, catalog)
+
+            existing_ids = {u.id for u in list_users(conn)}
+            for stale_uid in [uid for uid in history_by_user if uid not in existing_ids]:
+                del history_by_user[stale_uid]
 
             desc = _resolve_profile_description(active_user, catalog)
             count = len(active_user.unlocked_book_ids)
@@ -334,7 +400,7 @@ def main() -> None:
                 f"Spoiler Mode: {active_user.spoiler_mode.value} | Mode: {mode}"
             )
             query = input(
-                "Ask a lore question (or '/switch', '/new', '/edit', '/delete', '/profile', '/mode', '/quit'): "
+                "Ask a lore question (or '/switch', '/new', '/edit', '/delete', '/profile', '/mode', '/clear', '/quit'): "
             ).strip()
             if not query:
                 continue
@@ -356,6 +422,10 @@ def main() -> None:
             if lower == "/profile":
                 print("\n" + format_profile_summary(active_user, catalog))
                 continue
+            if lower == "/clear":
+                history_by_user.pop(active_user.id, None)
+                print("Cleared session conversation history for this profile.")
+                continue
             if lower == "/mode":
                 if llm_client is None:
                     print("AI RAG mode requires a configured provider in `.env`.")
@@ -365,6 +435,7 @@ def main() -> None:
                 continue
 
             if mode == "rag" and llm_client is not None:
+                safe_hist = _safe_cli_history(catalog, active_user, history_by_user)
                 response = ask_lore_assistant(
                     conn,
                     catalog,
@@ -372,6 +443,14 @@ def main() -> None:
                     active_user.id,
                     llm_client=llm_client,
                     embedder=embedder,
+                    conversation_history=safe_hist,
+                )
+                _record_cli_exchange(
+                    history_by_user,
+                    active_user.id,
+                    query,
+                    response.answer,
+                    citations=response.citations,
                 )
                 print("\n" + format_rag_response(response))
                 if response.spoiler_warning is not None:
@@ -380,6 +459,12 @@ def main() -> None:
                     ).strip()
                     if answer == "Y":
                         locked_ids = [b.id for b in response.spoiler_warning.locked_books]
+                        reveal_hist = _safe_cli_history(
+                            catalog,
+                            active_user,
+                            history_by_user,
+                            override_book_ids=locked_ids,
+                        )
                         revealed = ask_lore_assistant(
                             conn,
                             catalog,
@@ -388,17 +473,62 @@ def main() -> None:
                             llm_client=llm_client,
                             embedder=embedder,
                             override_book_ids=locked_ids,
+                            conversation_history=reveal_hist,
+                        )
+                        _record_cli_exchange(
+                            history_by_user,
+                            active_user.id,
+                            query,
+                            revealed.answer,
+                            citations=revealed.citations,
+                            used_spoiler_override=True,
+                            overridden_book_ids=revealed.overridden_book_ids,
                         )
                         print("\n" + format_rag_response(revealed))
                     elif answer.lower() in {"y", "yes"}:
                         print("Spoiler reveal cancelled (uppercase 'Y' is required to confirm).")
             else:
+                safe_hist = _safe_cli_history(catalog, active_user, history_by_user)
+                resolved_q, clarify = resolve_conversational_query(
+                    conn,
+                    query,
+                    safe_hist,
+                    catalog=catalog,
+                )
+                if clarify is not None:
+                    print("\n" + clarify)
+                    _record_cli_exchange(history_by_user, active_user.id, query, clarify)
+                    continue
+
                 result, offline_notice = _cli_retrieve_lore(
                     conn,
                     catalog,
-                    query,
+                    resolved_q,
                     active_user.id,
                     embedder,
+                )
+                inspect_cites = tuple(
+                    Citation(
+                        entry_id=h.entry.id,
+                        book_id=h.entry.book_id,
+                        book_title=h.book.title,
+                        chapter=h.entry.chapter,
+                        title=h.entry.title,
+                        is_spoiler=h.is_spoiler,
+                    )
+                    for h in result.hits
+                )
+                inspect_summary = (
+                    " ".join(f"{h.entry.title}: {h.entry.content}" for h in result.hits)
+                    if result.hits
+                    else "I couldn't find spoiler-free lore about that within your currently unlocked books."
+                )
+                _record_cli_exchange(
+                    history_by_user,
+                    active_user.id,
+                    query,
+                    inspect_summary,
+                    citations=inspect_cites,
                 )
                 print("\n" + format_search_result(result, notice=offline_notice))
                 if result.spoiler_warning is not None:
@@ -410,10 +540,30 @@ def main() -> None:
                         revealed_hits, reveal_notice = _cli_retrieve_lore(
                             conn,
                             catalog,
-                            query,
+                            resolved_q,
                             active_user.id,
                             embedder,
                             override_book_ids=locked_ids,
+                        )
+                        rev_cites = tuple(
+                            Citation(
+                                entry_id=h.entry.id,
+                                book_id=h.entry.book_id,
+                                book_title=h.book.title,
+                                chapter=h.entry.chapter,
+                                title=h.entry.title,
+                                is_spoiler=h.is_spoiler,
+                            )
+                            for h in revealed_hits.hits
+                        )
+                        _record_cli_exchange(
+                            history_by_user,
+                            active_user.id,
+                            query,
+                            " ".join(h.entry.content for h in revealed_hits.hits),
+                            citations=rev_cites,
+                            used_spoiler_override=True,
+                            overridden_book_ids=revealed_hits.overridden_book_ids,
                         )
                         print(
                             "\n"
@@ -587,12 +737,21 @@ def _edit_profile_wizard(
     selected_books = _interactive_book_toggles(catalog, selected_books)
     spoiler_mode = _pick_spoiler_mode(default=profile.spoiler_mode)
 
-    suggested_desc = profile.description or catalog.summarize_unlocked_books(selected_books)
+    old_auto = catalog.summarize_unlocked_books(profile.unlocked_book_ids)
+    new_auto = catalog.summarize_unlocked_books(selected_books)
+    saved_desc = profile.description.strip()
+    if not saved_desc or (
+        selected_books != set(profile.unlocked_book_ids) and saved_desc == old_auto
+    ):
+        suggested_desc = new_auto
+    else:
+        suggested_desc = saved_desc
+
     raw_desc = input(
         f"\nBrief description (press Enter to keep '{suggested_desc}', or type 'auto' to regenerate): "
     ).strip()
     if raw_desc.lower() == "auto":
-        new_description = catalog.summarize_unlocked_books(selected_books)
+        new_description = new_auto
     elif raw_desc:
         new_description = raw_desc
     else:

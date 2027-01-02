@@ -7,11 +7,18 @@ import sqlite3
 import pytest
 
 from wof_assistant.catalog import BookCatalog
-from wof_assistant.cli import ensure_demo_users, format_profile_table
+from wof_assistant.cli import (
+    _edit_profile_wizard,
+    _record_cli_exchange,
+    _safe_cli_history,
+    ensure_demo_users,
+    format_profile_table,
+)
 from wof_assistant.db import get_connection
 from wof_assistant.ingest import bootstrap_database
-from wof_assistant.models import PresetProfileError
-from wof_assistant.repository import create_user, delete_user, get_user
+from wof_assistant.models import ChatMessage, Citation, PresetProfileError
+from wof_assistant.rag import resolve_conversational_query
+from wof_assistant.repository import create_user, delete_user, get_user, update_user_progress
 
 
 @pytest.fixture()
@@ -105,3 +112,83 @@ def test_profile_table_displays_name_book_count_and_description(
     assert "17 books" in table
     # Auto-summarized description when no manual description was passed
     assert "Main Arcs 1-4 + 1 Legend" in table
+
+
+def test_cli_edit_wizard_refreshes_auto_description_and_session_history_isolates_spoilers(
+    seeded_db: tuple[sqlite3.Connection, BookCatalog],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    conn, catalog = seeded_db
+    ensure_demo_users(conn, catalog)
+
+    custom = create_user(
+        conn,
+        catalog,
+        user_id="custom_cli_test",
+        display_name="CLI Auto Desc",
+        unlocked_book_ids=catalog.preset_book_ids("arc_1"),
+        description="Arc 1",
+    )
+
+    # Simulate /edit: reset=no, add arc_2, done, default mode, press Enter on description
+    inputs = iter(["n", "+arc_2", "done", "", ""])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(inputs))
+    updated = _edit_profile_wizard(conn, catalog, custom)
+    assert updated.description == "Arc 1, 2"
+
+    # Simulate CLI multi-turn history: normal turn carries pronoun subject, one-time 'Y' reveal
+    # and subsequent profile downgrade are excluded from safe history!
+    history_by_user: dict[str, list[ChatMessage]] = {}
+    _record_cli_exchange(
+        history_by_user,
+        updated.id,
+        "Tell me about Moonwatcher",
+        "Moonwatcher hears Darkstalker at Jade Mountain.",
+        citations=(
+            Citation(
+                entry_id="b06_moonwatcher_jade_mountain",
+                book_id="main_06",
+                book_title="Moon Rising",
+                chapter="Ch. 1-24",
+                title="Moonwatcher's Powers",
+            ),
+        ),
+    )
+    _record_cli_exchange(
+        history_by_user,
+        updated.id,
+        "Who is Blue?",
+        "Blue is a SilkWing on Pantala.",
+        citations=(
+            Citation(
+                entry_id="b11_pantala_silkwings_hivewings",
+                book_id="main_11",
+                book_title="The Lost Continent",
+                chapter="Ch. 1-25",
+                title="Pantala",
+                is_spoiler=True,
+            ),
+        ),
+        used_spoiler_override=True,
+        overridden_book_ids=("main_11",),
+    )
+
+    safe_hist = _safe_cli_history(catalog, updated, history_by_user)
+    assert all("SilkWing" not in text for _, text in safe_hist)
+    resolved_q, clarify = resolve_conversational_query(
+        conn,
+        "What powers does she have?",
+        safe_hist,
+        catalog=catalog,
+    )
+    assert clarify is None
+    assert resolved_q == "What powers does she have? (Moonwatcher)"
+
+    # Downgrade profile to Book 1 only -> Book 6 turn is excluded too!
+    downgraded = update_user_progress(
+        conn,
+        catalog,
+        updated.id,
+        unlocked_book_ids=catalog.preset_book_ids("book_1"),
+    )
+    assert _safe_cli_history(catalog, downgraded, history_by_user) == []

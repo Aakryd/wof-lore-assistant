@@ -9,7 +9,7 @@ from wof_assistant.config import LLMProvider, load_settings
 
 
 def test_package_version_is_defined() -> None:
-    assert __version__ == "0.4.1"
+    assert __version__ == "0.4.2"
 
 
 def test_default_settings_use_gemini(monkeypatch: pytest.MonkeyPatch) -> None:

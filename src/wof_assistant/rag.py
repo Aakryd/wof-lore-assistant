@@ -34,8 +34,10 @@ from wof_assistant.models import (
 )
 from wof_assistant.providers import EmbeddingProvider, LLMClient
 from wof_assistant.search import (
+    _strip_referenced_book_titles,
     extract_distinct_entities,
     extract_entity_anchors,
+    extract_referenced_book_ids,
     search_lore,
 )
 
@@ -49,10 +51,73 @@ _BOUND_SUBJECT_RE = re.compile(
     r"(?:dragon|dragonet|queen|king|prince|princess|tribe|character|human|scavenger)s?\b",
     re.IGNORECASE,
 )
+_CLARIFICATION_PREFIX = "Could you clarify "
 _SYSTEM_NOTICE_PREFIXES = (
     "I couldn't find spoiler-free lore about that within your currently unlocked books.",
     "I don't have any lore entries matching that question in the current knowledge base within your unlocked books.",
-    "Could you clarify ",
+    _CLARIFICATION_PREFIX,
+)
+# Capitalized mid-sentence words that are NOT untagged third-person character names
+# (first-person 'I', continent names, and book/arc/format meta-nouns).
+_PRONOUN_SAFE_CAPITAL_WORDS = frozenset(
+    {
+        "arc",
+        "arcs",
+        "book",
+        "books",
+        "chapter",
+        "chapters",
+        "epilog",
+        "epilogue",
+        "gn",
+        "gns",
+        "graphic",
+        "guide",
+        "i",
+        "legend",
+        "legends",
+        "novel",
+        "novels",
+        "pantala",
+        "part",
+        "parts",
+        "prologue",
+        "pyrrhia",
+        "pyrrhian",
+        "series",
+        "winglet",
+        "winglets",
+    }
+)
+_NEW_QUESTION_STARTERS = frozenset(
+    {
+        "are",
+        "can",
+        "could",
+        "describe",
+        "did",
+        "do",
+        "does",
+        "explain",
+        "has",
+        "have",
+        "how",
+        "is",
+        "should",
+        "tell",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "why",
+        "will",
+        "would",
+    }
 )
 
 
@@ -136,40 +201,9 @@ def _format_entity_choices(entities: Sequence[str]) -> str:
     return ", ".join(entities[:-1]) + f", or {entities[-1]}"
 
 
-def resolve_conversational_query(
-    conn: sqlite3.Connection,
-    question: str,
+def _extract_history_exchanges(
     conversation_history: Sequence[tuple[str, str]],
-) -> tuple[str, str | None]:
-    """Resolve multi-turn pronoun follow-ups or request clarification when ambiguous.
-
-    Rules:
-    1. If `question` explicitly names any canon entity (or an untagged mid-sentence
-       capitalized proper noun, or binds its own subject like 'Which dragon... she...'),
-       run retrieval directly on `question`.
-    2. Otherwise, if `question` relies on a third-person pronoun ('he', 'her', 'they'):
-       - Inspect the most recent spoiler-safe turn in `conversation_history`.
-       - Exactly 1 distinct entity -> unambiguous! Augment retrieval query with that entity.
-       - 2+ distinct entities -> ambiguous! Ask the user to clarify which one they mean.
-       - 0 safe entities -> missing antecedent! Ask the user to name who they're asking about.
-    """
-    if extract_entity_anchors(conn, question):
-        return question, None
-
-    if not _PERSON_PRONOUN_RE.search(question):
-        return question, None
-
-    if _BOUND_SUBJECT_RE.search(question):
-        return question, None
-
-    tokens = _WORD_TOKEN_RE.findall(question)
-    if any(tok[0].isupper() for tok in tokens[1:]):
-        return question, None
-
-    # Walk backward through spoiler-safe exchanges in `conversation_history` so
-    # unsealing a pronoun follow-up's Spoiler Curtain (where the preceding turn
-    # repeated the pronoun question + a short-circuit locked-book warning like
-    # "Winter Turning") never mistakes a locked book title for the character subject!
+) -> list[tuple[str, str]]:
     exchanges: list[tuple[str, str]] = []
     pending_user_q: str | None = None
     for role, content in conversation_history:
@@ -178,7 +212,81 @@ def resolve_conversational_query(
         elif role == "assistant" and pending_user_q is not None:
             exchanges.append((pending_user_q, content))
             pending_user_q = None
+    return exchanges
 
+
+def _is_direct_clarification_answer(raw_reply: str) -> bool:
+    """Return True if `raw_reply` looks like an answer to 'Could you clarify who you mean...?'
+    (e.g. 'Peril', 'I meant Peril', 'Queen Scarlet') rather than a brand-new standalone question."""
+    stripped = raw_reply.strip()
+    if not stripped or "?" in stripped:
+        return False
+    tokens = _WORD_TOKEN_RE.findall(stripped)
+    if not tokens or len(tokens) > 7:
+        return False
+    first_lower = tokens[0].lower()
+    if first_lower in _NEW_QUESTION_STARTERS:
+        return False
+    return True
+
+
+def resolve_conversational_query(
+    conn: sqlite3.Connection,
+    question: str,
+    conversation_history: Sequence[tuple[str, str]],
+    *,
+    catalog: BookCatalog | None = None,
+) -> tuple[str, str | None]:
+    """Resolve multi-turn pronoun follow-ups (and clarification replies) or ask to clarify.
+
+    Rules:
+    1. If the immediately preceding turn asked 'Could you clarify...' and `question`
+       supplies entity name(s) directly (e.g. 'Peril' or 'I meant Peril'), bind those
+       entities back onto the preceding unresolved question ('Who is her father? (Peril)').
+    2. If `question` explicitly names any canon entity (outside referenced book titles),
+       or an untagged mid-sentence proper noun, or binds its own subject ('Which dragon...'),
+       run retrieval directly on `question`.
+    3. Otherwise, if `question` relies on a third-person pronoun ('he', 'her', 'they'):
+       - Inspect the most recent spoiler-safe turn in `conversation_history`.
+       - Exactly 1 distinct entity -> unambiguous! Augment retrieval query with that entity.
+       - 2+ distinct entities -> ambiguous! Ask the user to clarify which one they mean.
+       - 0 safe entities -> missing antecedent! Ask the user to name who they're asking about.
+    """
+    exchanges = _extract_history_exchanges(conversation_history)
+
+    scrubbed_for_entities = question
+    if catalog is not None and extract_referenced_book_ids(conn, catalog, question):
+        scrubbed_for_entities = _strip_referenced_book_titles(catalog, question)
+
+    explicit_entities = extract_distinct_entities(conn, scrubbed_for_entities)
+    if explicit_entities:
+        if exchanges:
+            last_user_q, last_assistant_a = exchanges[-1]
+            if (
+                last_assistant_a.strip().startswith(_CLARIFICATION_PREFIX)
+                and _is_direct_clarification_answer(question)
+            ):
+                chosen = ", ".join(explicit_entities)
+                return f"{last_user_q} ({chosen})", None
+        return question, None
+
+    if not _PERSON_PRONOUN_RE.search(question):
+        return question, None
+
+    if _BOUND_SUBJECT_RE.search(question):
+        return question, None
+
+    tokens = _WORD_TOKEN_RE.findall(scrubbed_for_entities)
+    if any(
+        tok[0].isupper() and tok.lower() not in _PRONOUN_SAFE_CAPITAL_WORDS
+        for tok in tokens[1:]
+    ):
+        return question, None
+
+    # Walk backward through spoiler-safe exchanges in `conversation_history` so
+    # unsealing a pronoun follow-up's Spoiler Curtain (where the preceding turn
+    # repeated the pronoun question + a short-circuit locked-book warning like
+    # "Winter Turning") never mistakes a locked book title for the character subject!
     candidates: tuple[str, ...] = ()
     for user_q, assistant_a in reversed(exchanges):
         candidates = extract_distinct_entities(conn, user_q)
@@ -442,7 +550,10 @@ def ask_lore_assistant(
     """Answer a Wings of Fire question synchronously using Spoiler-Safe RAG."""
     with _lock_ctx(db_lock):
         retrieval_query, clarification = resolve_conversational_query(
-            conn, question, conversation_history
+            conn,
+            question,
+            conversation_history,
+            catalog=catalog,
         )
         if clarification is not None:
             return _build_clarification_response(question, clarification)
@@ -529,7 +640,10 @@ def stream_lore_assistant(
     """
     with _lock_ctx(db_lock):
         retrieval_query, clarification = resolve_conversational_query(
-            conn, question, conversation_history
+            conn,
+            question,
+            conversation_history,
+            catalog=catalog,
         )
         if clarification is not None:
             clarify_resp = _build_clarification_response(question, clarification)

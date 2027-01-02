@@ -39,7 +39,7 @@ BT /F2 8.60 Tf 534.00 762.00 Td (Page 1 / 6) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 10.20 Tf 26.00 720.00 Td (1. Seven-Phase Learning & Build Roadmap \(Current Milestone: v0.4.1 -- 75 / 75 Tests Passing\)) Tj ET
+BT /F2 10.20 Tf 26.00 720.00 Td (1. Seven-Phase Learning & Build Roadmap \(Current Milestone: v0.4.2 -- 80 / 80 Tests Passing\)) Tj ET
 Q
 q
 1.10 w
@@ -164,7 +164,7 @@ q
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 7.20 Tf 32.00 619.00 Td (PHASE 4 [DONE v0.4.1]) Tj ET
+BT /F2 7.20 Tf 32.00 619.00 Td (PHASE 4 [DONE v0.4.2]) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -2688,7 +2688,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 13 0 R >>
 endobj
 15 0 obj
-<< /Length 8010 >>
+<< /Length 8014 >>
 stream
 q
 1.00 w
@@ -2737,7 +2737,7 @@ BT /F3 7.40 Tf 36.00 684.00 Td (Windows PowerShell -- python -m wof_assistant.cl
 Q
 q
 0.940 0.680 0.280 rg
-BT /F3 6.60 Tf 38.00 663.00 Td (Wings of Fire Lore Assistant \(v0.4.1 -- Hybrid RAG\)) Tj ET
+BT /F3 6.60 Tf 38.00 663.00 Td (Wings of Fire Lore Assistant \(v0.4.2 -- Hybrid RAG\)) Tj ET
 Q
 q
 0.680 0.760 0.880 rg
@@ -2785,7 +2785,7 @@ BT /F3 6.60 Tf 38.00 502.20 Td (   N. Create a new custom profile      |   D. De
 Q
 q
 0.680 0.760 0.880 rg
-BT /F3 6.60 Tf 38.00 475.40 Td (Commands: '/switch' | '/new' \(+book_id/-group\) | '/edit' | '/delete' | '/profile' | '/mode' | '/quit') Tj ET
+BT /F3 6.60 Tf 38.00 475.40 Td (Commands: '/switch' | '/new' \(+id/-grp\) | '/edit' | '/delete' | '/profile' | '/mode' | '/clear' | '/quit') Tj ET
 Q
 q
 0.960 0.970 0.990 rg
@@ -2833,7 +2833,7 @@ BT /F1 7.10 Tf 46.00 304.60 Td (* Syncs docs, PDFs & MISTAKES) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
-BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest \(75/75\)) Tj ET
+BT /F1 7.10 Tf 46.00 294.90 Td (* Runs full pytest \(80/80\)) Tj ET
 Q
 q
 0.280 0.330 0.420 rg
@@ -3016,10 +3016,10 @@ xref
 0000045864 00000 n 
 0000055478 00000 n 
 0000055626 00000 n 
-0000063689 00000 n 
-0000063837 00000 n 
+0000063693 00000 n 
+0000063841 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-63887
+63891
 %%EOF

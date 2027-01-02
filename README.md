@@ -78,6 +78,6 @@ You can sync cleanly between PCs either in **Antigravity chat** or from **any te
 
 ## Unofficial Fan Project & Copyright Disclosure
 
-- **Unofficial & Non-Commercial Educational Project:** *Wings of Fire Lore Assistant* (`v0.4.1`) is an independent, non-commercial, fan-created Computer Science & AI Engineering learning project. It is **not affiliated with, endorsed, sponsored, or approved by Tui T. Sutherland, Scholastic Inc., Mike Holmes, or any official *Wings of Fire* rights holders.**
+- **Unofficial & Non-Commercial Educational Project:** *Wings of Fire Lore Assistant* (`v0.4.2`) is an independent, non-commercial, fan-created Computer Science & AI Engineering learning project. It is **not affiliated with, endorsed, sponsored, or approved by Tui T. Sutherland, Scholastic Inc., Mike Holmes, or any official *Wings of Fire* rights holders.**
 - **Intellectual Property Ownership:** *Wings of Fire*®, all book titles, character names, dragon tribes, locations, and story concepts are the copyrighted works and trademarks of **Tui T. Sutherland** and **Scholastic Inc.**
 - **No Redistribution of Copyrighted Works:** This repository **does not host, bundle, or redistribute** any *Wings of Fire* books, ebooks, verbatim book passages, or Graphic Novel artwork. All lore entries in `data/lore/` are original, concise factual reference summaries with book/chapter pointers intended to help readers avoid spoilers while reading official copies of the series. Please support Tui T. Sutherland by purchasing the official books!

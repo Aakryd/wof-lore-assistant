@@ -25,6 +25,7 @@ from wof_assistant.models import (
 )
 
 _USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_CTRL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]+")
 
 
 def sync_catalog(conn: sqlite3.Connection, catalog: BookCatalog) -> int:
@@ -277,7 +278,8 @@ def create_conversation(
     """Create a new persisted conversation owned by `user_id`."""
     get_user(conn, user_id)
     cid = conversation_id or f"conv_{uuid.uuid4().hex[:12]}"
-    clean_title = title.strip()[:100] or "New Lore Chat"
+    collapsed = " ".join(_CTRL_CHARS_RE.sub(" ", title).split())
+    clean_title = collapsed[:100] or "New Lore Chat"
     with conn:
         conn.execute(
             "INSERT INTO conversations (id, user_id, title) VALUES (?, ?, ?)",

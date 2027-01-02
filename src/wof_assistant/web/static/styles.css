@@ -523,6 +523,13 @@ textarea {
   flex-wrap: wrap;
   gap: 0.4rem;
   padding-top: 0.15rem;
+  transition: filter 0.2s ease;
+}
+
+.citations-row.is-blurred {
+  filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
 }
 
 .citation-chip {

@@ -37,13 +37,21 @@ _POSSESSIVE_RE = re.compile(r"['’]s\b", re.IGNORECASE)
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 _ROYAL_PREFIX_RE = re.compile(r"^(?:queen|king|prince|princess)\s+", re.IGNORECASE)
 _ROYAL_TITLES = frozenset({"queen", "king", "prince", "princess"})
-_BOOK_NUM_REF_RE = re.compile(r"\bbooks?\s*#?\s*(\d{1,2})\b", re.IGNORECASE)
+_NUM_SPAN_PART = r"#?\s*\d{1,2}(?:\s*(?:[-–—]|to|through|and|,|&)\s*#?\s*\d{1,2})*"
+_BOOK_NUM_REF_RE = re.compile(rf"\bbooks?\s+({_NUM_SPAN_PART})\b", re.IGNORECASE)
+_BOOK_HASH_REF_RE = re.compile(r"\bbooks?#\s*(\d{1,2})\b", re.IGNORECASE)
 _GN_NUM_REF_RE = re.compile(
-    r"\b(?:graphic\s+novels?|gns?)\s*#?\s*(\d{1,2})\b",
+    rf"\b(?:graphic\s+novels?|gns?)\s*({_NUM_SPAN_PART})\b",
     re.IGNORECASE,
 )
-_WINGLET_NUM_REF_RE = re.compile(r"\bwinglets?\s*#?\s*(\d{1,2})\b", re.IGNORECASE)
-_ARC_NUM_REF_RE = re.compile(r"\barcs?\s*#?\s*([1-4])\b", re.IGNORECASE)
+_WINGLET_NUM_REF_RE = re.compile(
+    rf"\bwinglets?\s*({_NUM_SPAN_PART})\b",
+    re.IGNORECASE,
+)
+_ARC_NUM_REF_RE = re.compile(rf"\barcs?\s*({_NUM_SPAN_PART})\b", re.IGNORECASE)
+_SPAN_RANGE_RE = re.compile(r"#?\s*(\d{1,2})\s*(?:[-–—]|to|through)\s*#?\s*(\d{1,2})", re.IGNORECASE)
+_SPAN_SINGLE_NUM_RE = re.compile(r"\d{1,2}")
+_NON_ALNUM_SPACE_RE = re.compile(r"[^a-z0-9]+")
 _ARC_WORD_MAP: dict[str, SeriesGroup] = {
     "first": SeriesGroup.ARC_1,
     "second": SeriesGroup.ARC_2,
@@ -77,6 +85,7 @@ _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
         "leafspeak",
         "mind-reading",
         "prophecy",
+        "pyrrhia",
         "scavengers",
         "ten tribes",
         "tribe lore",
@@ -90,6 +99,12 @@ _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
 # only treat them as entity anchors when capitalized mid-sentence, queried alone,
 # or introduced with an explicit character-query phrase ("who is blue").
 _AMBIGUOUS_PROPER_NAME_TAGS = frozenset({"blue", "freedom", "hope", "leaf", "sky"})
+
+# Common reader nicknames mapped to their canonical entity tag (gated by
+# `_is_ambiguous_name_anchored` so lowercase "full moon" never false-anchors).
+_AMBIGUOUS_ENTITY_ALIASES: dict[str, str] = {
+    "moon": "moonwatcher",
+}
 
 # Reader meta-reference tokens ("in Book 2", "later in Arc 3") stripped when
 # building unanchored boolean-AND spoiler peeks so non-tagged character names
@@ -409,6 +424,15 @@ def extract_entity_anchors(conn: sqlite3.Connection, raw_query: str) -> tuple[st
             continue
         matched.append(candidate)
 
+    for alias, canonical_tag in sorted(_AMBIGUOUS_ENTITY_ALIASES.items()):
+        if (
+            canonical_tag in candidates
+            and canonical_tag not in matched
+            and re.search(rf"\b{re.escape(alias)}\b", cleaned_query)
+            and _is_ambiguous_name_anchored(raw_query, alias)
+        ):
+            matched.append(canonical_tag)
+
     return tuple(matched)
 
 
@@ -428,9 +452,16 @@ def extract_distinct_entities(conn: sqlite3.Connection, raw_text: str) -> tuple[
 
     spans: list[tuple[int, int, str]] = []
     for anchor in anchors:
-        for m in re.finditer(rf"\b{re.escape(anchor)}\b", cleaned_lower):
-            surface = cleaned[m.start() : m.end()].strip()
-            spans.append((m.start(), m.end(), surface))
+        found = list(re.finditer(rf"\b{re.escape(anchor)}\b", cleaned_lower))
+        if found:
+            for m in found:
+                surface = cleaned[m.start() : m.end()].strip()
+                spans.append((m.start(), m.end(), surface))
+            continue
+        for alias, canonical_tag in _AMBIGUOUS_ENTITY_ALIASES.items():
+            if canonical_tag == anchor:
+                for m in re.finditer(rf"\b{re.escape(alias)}\b", cleaned_lower):
+                    spans.append((m.start(), m.end(), canonical_tag.title()))
 
     # Prefer longer enclosing spans first (e.g. 'Queen Scarlet' over 'Scarlet').
     spans.sort(key=lambda item: (item[0], -(item[1] - item[0])))
@@ -453,6 +484,42 @@ def extract_distinct_entities(conn: sqlite3.Connection, raw_text: str) -> tuple[
     return tuple(distinct)
 
 
+def _expand_number_span(span_text: str, *, max_val: int = 50) -> set[int]:
+    """Expand '11-15', '10 and 11', or '6, 7, & 8' into individual integers."""
+    nums: set[int] = set()
+    for m in _SPAN_RANGE_RE.finditer(span_text):
+        lo, hi = int(m.group(1)), int(m.group(2))
+        if lo > hi:
+            lo, hi = hi, lo
+        for val in range(lo, min(hi, max_val) + 1):
+            nums.add(val)
+    scrubbed = _SPAN_RANGE_RE.sub(" ", span_text)
+    for tok in _SPAN_SINGLE_NUM_RE.findall(scrubbed):
+        val = int(tok)
+        if val <= max_val:
+            nums.add(val)
+    return nums
+
+
+def _punctuation_loose_title_variants(book_title: str) -> tuple[str, ...]:
+    """Build punctuation-optional regex patterns for titles like 'Legends: Darkstalker'
+    or 'Winglets #2: Assassin' so mobile queries without ':' or '#2:' still match."""
+    cleaned = _POSSESSIVE_RE.sub("", book_title).strip()
+    patterns: list[str] = [rf"\b{re.escape(cleaned)}\b"]
+    if cleaned != book_title:
+        patterns.append(rf"\b{re.escape(book_title)}\b")
+
+    alnum_words = [w for w in _NON_ALNUM_SPACE_RE.split(cleaned.lower()) if w]
+    if len(alnum_words) >= 2:
+        joined = r"\s+".join(re.escape(w) for w in alnum_words)
+        patterns.append(rf"\b{joined}\b")
+        # Support 'Winglets Assassin' / 'Winglet Prisoners' (omitting the '#2' issue number)
+        if alnum_words[0] == "winglets" and alnum_words[1].isdigit() and len(alnum_words) >= 3:
+            tail = r"\s+".join(re.escape(w) for w in alnum_words[2:])
+            patterns.append(rf"\bwinglets?\s+{tail}\b")
+    return tuple(dict.fromkeys(patterns))
+
+
 def _strip_referenced_book_titles(catalog: BookCatalog, raw_query: str) -> str:
     """Remove explicit book-title spans so title words like 'Winter Turning' or
     'Legends: Darkstalker' aren't misread as cross-book character anchors unless
@@ -461,16 +528,8 @@ def _strip_referenced_book_titles(catalog: BookCatalog, raw_query: str) -> str:
     for b in catalog.all_books:
         if b.is_graphic_novel:
             continue
-        title_pat = rf"\b{re.escape(b.title)}\b"
-        scrubbed = re.sub(title_pat, " ", scrubbed, flags=re.IGNORECASE)
-        clean_title = _POSSESSIVE_RE.sub("", b.title)
-        if clean_title != b.title:
-            scrubbed = re.sub(
-                rf"\b{re.escape(clean_title)}\b",
-                " ",
-                scrubbed,
-                flags=re.IGNORECASE,
-            )
+        for pat in _punctuation_loose_title_variants(b.title):
+            scrubbed = re.sub(pat, " ", scrubbed, flags=re.IGNORECASE)
     return scrubbed
 
 
@@ -533,35 +592,57 @@ def hit_matches_anchors(hit: LoreHit, anchors: tuple[str, ...]) -> bool:
     return any(re.search(_anchor_regex_pattern(anchor), haystack) for anchor in anchors)
 
 
+def _populated_lore_book_ids(conn: sqlite3.Connection) -> frozenset[str]:
+    return frozenset(
+        str(row["book_id"])
+        for row in conn.execute("SELECT DISTINCT book_id FROM lore_entries").fetchall()
+    )
+
+
+def _canonicalize_override_book_ids(
+    catalog: BookCatalog,
+    requested_overrides: frozenset[str],
+    base_unlocked: frozenset[str],
+    hits: Sequence[LoreHit],
+) -> tuple[str, ...]:
+    """Record every locked canonical book revealed or explicitly overridden for this query."""
+    revealed: set[str] = {hit.entry.book_id for hit in hits if hit.is_spoiler}
+    for bid in requested_overrides:
+        if bid not in catalog:
+            continue
+        book = catalog.get(bid)
+        canonical_id = book.adapts_book_id or book.id
+        if canonical_id not in base_unlocked:
+            revealed.add(canonical_id)
+    return tuple(sorted(revealed, key=lambda bid: catalog.get(bid).reading_order))
+
+
 def extract_referenced_book_ids(
     conn: sqlite3.Connection,
     catalog: BookCatalog,
     raw_query: str,
 ) -> frozenset[str]:
-    """Detect explicit book numbers, arc references, or book titles in `raw_query`.
+    """Detect explicit book numbers/ranges, arc references, or book titles in `raw_query`.
 
-    Only returns book IDs that currently have at least one lore entry in SQLite
-    (mapping Graphic Novel references to their paired prose `adapts_book_id` when
-    the prose ID holds the shared canon entries), ensuring explicit questions like
-    'Who landed on the beach in the epilogue of Book 11?' always trigger a
-    SpoilerWarning for `main_11` when Book 11 is locked.
+    Maps Graphic Novel references to their paired prose `adapts_book_id` so canonical
+    IDs align with `lore_entries.book_id`. Returns ALL matched catalog book IDs so
+    queries about not-yet-seeded books (e.g. 'What happens in Winglets #1: Prisoners?')
+    never leak unrelated hits from other books; callers intersect with
+    `_populated_lore_book_ids(conn)` before emitting a `SpoilerWarning` curtain.
     """
     cleaned = raw_query.strip()
     if not cleaned:
         return frozenset()
 
-    populated_ids = {
-        str(row["book_id"])
-        for row in conn.execute("SELECT DISTINCT book_id FROM lore_entries").fetchall()
-    }
-    if not populated_ids:
-        return frozenset()
-
     matched_raw: set[str] = set()
 
-    # 1. Explicit "Book 11" / "Book #5" -> main series book_number
+    # 1. Explicit "Book 11" / "Books 11-15" / "Books 10 and 11" / "Book#5"
+    book_nums: set[int] = set()
     for m in _BOOK_NUM_REF_RE.finditer(cleaned):
-        num = int(m.group(1))
+        book_nums.update(_expand_number_span(m.group(1), max_val=30))
+    for m in _BOOK_HASH_REF_RE.finditer(cleaned):
+        book_nums.add(int(m.group(1)))
+    if book_nums:
         for b in catalog.all_books:
             if (
                 not b.is_graphic_novel
@@ -572,61 +653,65 @@ def extract_referenced_book_ids(
                     SeriesGroup.ARC_3,
                     SeriesGroup.ARC_4,
                 }
-                and b.book_number == num
+                and b.book_number in book_nums
             ):
                 matched_raw.add(b.id)
 
-    # 2. Explicit "Graphic Novel 5" / "GN 1"
+    # 2. Explicit "Graphic Novel 5" / "Graphic Novels 6-9" / "GN 1"
+    gn_nums: set[int] = set()
     for m in _GN_NUM_REF_RE.finditer(cleaned):
-        num = int(m.group(1))
+        gn_nums.update(_expand_number_span(m.group(1), max_val=30))
+    if gn_nums:
         for b in catalog.by_group(SeriesGroup.GRAPHIC_NOVEL):
-            if b.book_number == num:
+            if b.book_number in gn_nums:
                 matched_raw.add(b.id)
 
-    # 3. Explicit "Winglet #2" / "Winglets 2"
+    # 3. Explicit "Winglet #2" / "Winglets 1-4"
+    winglet_nums: set[int] = set()
     for m in _WINGLET_NUM_REF_RE.finditer(cleaned):
-        num = int(m.group(1))
+        winglet_nums.update(_expand_number_span(m.group(1), max_val=20))
+    if winglet_nums:
         for b in catalog.by_group(SeriesGroup.WINGLETS):
-            if b.book_number == num:
+            if b.book_number in winglet_nums:
                 matched_raw.add(b.id)
 
-    # 4. Explicit "Arc 3" / "fourth arc"
+    # 4. Explicit "Arc 3" / "Arcs 3 and 4" / "fourth arc"
     target_groups: set[SeriesGroup] = set()
     for m in _ARC_NUM_REF_RE.finditer(cleaned):
-        arc_idx = int(m.group(1))
-        target_groups.add(SeriesGroup(f"arc_{arc_idx}"))
+        for arc_idx in _expand_number_span(m.group(1), max_val=4):
+            if 1 <= arc_idx <= 4:
+                target_groups.add(SeriesGroup(f"arc_{arc_idx}"))
     for m in _ARC_ORDINAL_REF_RE.finditer(cleaned):
         target_groups.add(_ARC_WORD_MAP[m.group(1).lower()])
     for grp in target_groups:
         for b in catalog.by_group(grp):
             matched_raw.add(b.id)
 
-    # 5. Explicit book titles (e.g. "The Lost Continent", "Legends: Darkstalker")
+    # 5. Explicit book titles (including punctuation-free 'Legends Darkstalker' / 'Winglets Assassin')
     lowered = _POSSESSIVE_RE.sub("", cleaned).lower()
     for b in catalog.all_books:
         if b.is_graphic_novel:
             continue
-        full_title = _POSSESSIVE_RE.sub("", b.title).lower()
-        if re.search(rf"\b{re.escape(full_title)}\b", lowered):
+        if any(
+            re.search(pat, lowered, flags=re.IGNORECASE)
+            for pat in _punctuation_loose_title_variants(b.title)
+        ):
             matched_raw.add(b.id)
             continue
         # Also recognize distinct multi-word subtitles after ':' (e.g. "Guide to the Dragon World"),
         # skipping single common/character words ("Hero", "Assassin", "Darkstalker") unless prefixed.
+        full_title = _POSSESSIVE_RE.sub("", b.title).lower()
         if ":" in full_title:
             subtitle = full_title.split(":", 1)[1].strip()
             if " " in subtitle and re.search(rf"\b{re.escape(subtitle)}\b", lowered):
                 matched_raw.add(b.id)
 
-    resolved_populated: set[str] = set()
+    canonical_ids: set[str] = set()
     for bid in matched_raw:
-        if bid in populated_ids:
-            resolved_populated.add(bid)
-        else:
-            book = catalog.get(bid)
-            if book.adapts_book_id and book.adapts_book_id in populated_ids:
-                resolved_populated.add(book.adapts_book_id)
+        book = catalog.get(bid)
+        canonical_ids.add(book.adapts_book_id or book.id)
 
-    return frozenset(resolved_populated)
+    return frozenset(canonical_ids)
 
 
 def search_lore(
@@ -719,12 +804,14 @@ def search_lore(
     # trigger false-positive spoiler warnings in unrelated locked books.
     spoiler_warning: SpoilerWarning | None = None
     if user.spoiler_mode is SpoilerMode.WARN_AND_CONFIRM:
+        populated_books = _populated_lore_book_ids(conn)
+        warnable_referenced = referenced_books & populated_books
         # When the query explicitly targets specific book(s)/arc(s) with no separate
         # character anchor ("What happens in Book 11?", "What happens in Legends: Darkstalker?"),
         # warn ONLY on the referenced books that are still locked rather than fuzzy-matching
         # words like "happens" or title words across other locked books.
         if referenced_books and not anchors:
-            explicit_only_locked = referenced_books - effective_allowed
+            explicit_only_locked = warnable_referenced - effective_allowed
             if explicit_only_locked:
                 locked_books = tuple(
                     sorted(
@@ -750,7 +837,7 @@ def search_lore(
                     excluded_book_ids=effective_allowed,
                 )
 
-            explicit_locked_ids = referenced_books - effective_allowed
+            explicit_locked_ids = warnable_referenced - effective_allowed
             if explicit_locked_ids:
                 merged_ids = set(explicit_locked_ids)
                 base_hits = 0
@@ -768,11 +855,11 @@ def search_lore(
                     locked_hit_count=max(base_hits, len(merged_books)),
                 )
 
-    revealed_locked_ids = tuple(
-        sorted(
-            {hit.entry.book_id for hit in hits if hit.is_spoiler},
-            key=lambda bid: catalog.get(bid).reading_order,
-        )
+    revealed_locked_ids = _canonicalize_override_book_ids(
+        catalog,
+        requested_overrides,
+        base_unlocked,
+        hits,
     )
 
     return SearchResult(

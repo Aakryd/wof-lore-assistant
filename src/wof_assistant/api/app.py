@@ -1043,12 +1043,21 @@ def _to_message_schema(
                 book_title=c.book_title,
                 chapter=c.chapter,
                 title=c.title,
-                is_spoiler=c.is_spoiler or currently_locked,
+                is_spoiler=currently_locked,
             )
         )
 
     has_locked_override = any(bid not in base_unlocked for bid in msg.overridden_book_ids)
-    contains_locked = bool(locked_cited_titles) or has_locked_override
+    has_untracked_strict_override = (
+        user.spoiler_mode is SpoilerMode.STRICT
+        and msg.used_spoiler_override
+        and not msg.overridden_book_ids
+    )
+    contains_locked = (
+        bool(locked_cited_titles)
+        or has_locked_override
+        or has_untracked_strict_override
+    )
 
     # Dynamic self-shielding when viewing a profile's own past thread:
     # - In STRICT mode, redact ANY message whose cited/overridden books are now locked

@@ -8,10 +8,10 @@
 | Phase | Focus | Status | Verification |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Python `src/` package, `.venv`, typed config, logging, Git/GitHub | **Complete** | `4` smoke tests passing |
-| **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `15` catalog & spoiler tests passing |
-| **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `10` vector & RAG tests passing |
-| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `28` API & red-team tests passing |
-| **Phase 4** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing (`75` total) |
+| **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `17` catalog & spoiler tests passing |
+| **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `16` vector, RAG & CLI tests passing |
+| **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `36` API, sync & red-team tests passing |
+| **Phase 4 (`v0.4.2`)** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing (`80` total) |
 | **Phase 5 (`v0.5.0`)** | Golden Eval Harness, corpus expansion (all 34 books), UI polish & IP compliance | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
 | **Phase 6 (`v1.0.0`)** | React + TypeScript UI (v2), PWA / React Native mobile, cloud deploy & `v1.0` release | **Planned** | Production cross-platform web & mobile release |
 | **Phase 7 (`v1.1+`)** | Post-`1.0` expansions: **Dragon Compendium Tab** (user prototype) & **Hybrid Designs Explorer** | **Planned** | Spoiler-gated character/tribe traits, appearances & hybrid combinator |
@@ -212,7 +212,7 @@ erDiagram
 - **Built:** REST + SSE streaming service (`src/wof_assistant/api/`) with `/health`, `/books`, `/presets`, `/users` CRUD, `/chat`, `/chat/stream`, private per-profile `/conversations`, OpenAPI `/docs`, lock-free LLM streaming, and three rounds of red-team hardening (`S-1`–`S-5`, `C-1`–`C-5`, `R2-S1`–`R2-C8`).
 
 #### Phase 4 — Minimal Local Web Chat Application (v1) *(Done)*
-- **Built:** Zero-build HTML5/CSS/vanilla JS web & mobile app at `GET /` ([index.html](../src/wof_assistant/web/static/index.html), [styles.css](../src/wof_assistant/web/static/styles.css), [app.js](../src/wof_assistant/web/static/app.js)) with extensible `[data-theme]` tokens (`dark`, `light`, `seawing`, `rainwing`), native `<dialog>` profile/book-picker & delete modals, `ReadableStream` SSE + `AbortController` cross-profile guards, dragon-eye SVG/ICO favicons, and the 5-state Hold-to-Unseal + Re-Blur Spoiler Curtain. Verified on desktop & mobile Wi-Fi (`75/75` tests passing).
+- **Built:** Zero-build HTML5/CSS/vanilla JS web & mobile app at `GET /` ([index.html](../src/wof_assistant/web/static/index.html), [styles.css](../src/wof_assistant/web/static/styles.css), [app.js](../src/wof_assistant/web/static/app.js)) with extensible `[data-theme]` tokens (`dark`, `light`, `seawing`, `rainwing`), native `<dialog>` profile/book-picker & delete modals, `ReadableStream` SSE + `AbortController` cross-profile guards, dragon-eye SVG/ICO favicons, and the 5-state Hold-to-Unseal + Re-Blur Spoiler Curtain. Verified on desktop & mobile Wi-Fi (`80/80` tests passing).
 
 ---
 
@@ -263,7 +263,7 @@ erDiagram
 | **Vector Store & Ranking** | SQLite `lore_embeddings` (`float32` blobs) + **Hybrid RRF** ($k=60$) | Atomic SQL spoiler pre-filtering, SHA-256 incremental sync, exact dot-product cosine similarity |
 | **Backend API (Phase 3)** | **FastAPI** + Pydantic + Uvicorn | Async REST + SSE streaming + automatic OpenAPI specs for web & mobile |
 | **Frontend Progression** | HTML/CSS/JS (Phase 4) → **React + TypeScript** (Phase 6) | Keeps early focus on backend/AI, then bridges cleanly to React Native |
-| **Verification** | `pytest` (`75` unit & red-team tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`~3s`) + systematic AI quality evals |
+| **Verification** | `pytest` (`80` unit & red-team tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`~3s`) + systematic AI quality evals |
 
 ### EE Intuition → CSE & AI Engineering Cheat Sheet
 

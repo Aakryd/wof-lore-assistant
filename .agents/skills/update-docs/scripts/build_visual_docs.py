@@ -28,7 +28,7 @@ def detect_version() -> str:
         m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', init_file.read_text(encoding="utf-8"))
         if m:
             return m.group(1)
-    return "0.4.1"
+    return "0.4.2"
 
 
 def _pdf_esc(text: str) -> str:
@@ -953,7 +953,7 @@ def build_page_cli_and_sync(version: str, test_count: int, total: int = 6) -> Pd
         ("   7. [custom] Dakota Custom           |  17 books  |  Main Arcs 1-4 + 1 Legend", (0.52, 0.86, 0.68)),
         ("   N. Create a new custom profile      |   D. Delete a custom profile (Requires uppercase 'Y')", (0.94, 0.68, 0.28)),
         ("", (0.9, 0.9, 0.9)),
-        ("Commands: '/switch' | '/new' (+book_id/-group) | '/edit' | '/delete' | '/profile' | '/mode' | '/quit'", (0.68, 0.76, 0.88)),
+        ("Commands: '/switch' | '/new' (+id/-grp) | '/edit' | '/delete' | '/profile' | '/mode' | '/clear' | '/quit'", (0.68, 0.76, 0.88)),
         ("Ask a lore question: Tell me about Sunny", (0.96, 0.97, 0.99)),
         ("  -> Safe Book 1 answer + Sources: [The Dragonet Prophecy (Ch. 1-5)]", (0.82, 0.88, 0.96)),
         ("[SPOILER SHIELD] Additional lore (1 entry) exists in locked book(s): The Brightest Night", (0.96, 0.65, 0.38)),
@@ -1154,7 +1154,7 @@ def write_phase4_docx(out_path: Path, version: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build visual PDF and DOCX project handbooks.")
     parser.add_argument("--version", default=detect_version(), help="Active SemVer version string")
-    parser.add_argument("--tests", type=int, default=75, help="Passing automated test count")
+    parser.add_argument("--tests", type=int, default=80, help="Passing automated test count")
     args = parser.parse_args()
 
     master_pages = [

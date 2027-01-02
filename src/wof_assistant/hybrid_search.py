@@ -27,7 +27,9 @@ from wof_assistant.models import (
 from wof_assistant.providers import EmbeddingProvider
 from wof_assistant.repository import get_user
 from wof_assistant.search import (
+    _canonicalize_override_book_ids,
     _strip_referenced_book_titles,
+    build_fts_query,
     extract_entity_anchors,
     extract_referenced_book_ids,
     hit_matches_anchors,
@@ -108,7 +110,7 @@ def hybrid_search_lore(
             f"User {user_id!r} is in STRICT spoiler mode; spoiler overrides are disabled."
         )
 
-    if limit <= 0 or not query.strip():
+    if limit <= 0 or not query.strip() or not build_fts_query(query):
         return SearchResult(
             query=query,
             hits=(),
@@ -218,11 +220,11 @@ def hybrid_search_lore(
                 locked_hit_count=max(kw_total, vec_total, len(locked_books)),
             )
 
-    revealed_locked_ids = tuple(
-        sorted(
-            {hit.entry.book_id for hit in fused_hits if hit.is_spoiler},
-            key=lambda bid: catalog.get(bid).reading_order,
-        )
+    revealed_locked_ids = _canonicalize_override_book_ids(
+        catalog,
+        requested_overrides,
+        base_unlocked,
+        fused_hits,
     )
 
     return SearchResult(

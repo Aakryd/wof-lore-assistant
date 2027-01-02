@@ -3,19 +3,19 @@
 **Project Started:** December 21, 2026  
 **Last Updated:** January 2, 2027  
 **Repository:** https://github.com/Aakryd/wof-lore-assistant  
-**Current Version:** `v0.4.1` (Phase-Aligned SemVer: Phases 1–5 → `0.1`..`0.5`, Phase 6 → `1.0.0`, Phase 7 → `1.1+` Post-`1.0`)  
-**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`75/75` Tests Passing) — Ready for Phase 5 (Full 34-Book Original-Summary Lore Corpus, Golden Eval Harness, Progressive-Disclosure UX & Fan-Project Legal Notice)
+**Current Version:** `v0.4.2` (Phase-Aligned SemVer: Phases 1–5 → `0.1`..`0.5`, Phase 6 → `1.0.0`, Phase 7 → `1.1+` Post-`1.0`)  
+**Current Milestone:** Phases 0, 1, 2, 3 & 4 Complete & Hardened (`80/80` Tests Passing) — Ready for Phase 5 (Full 34-Book Original-Summary Lore Corpus, Golden Eval Harness, Progressive-Disclosure UX & Fan-Project Legal Notice)
 
-| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Build) | Jan 1, 2027 (Session 6: PDF Handbooks + Phase 4 Mobile & Red-Team) |
+| Metric | Dec 21, 2026 (Session 1: Phases 0–1) | Dec 22, 2026 (Session 2: Phase 1 Bench + Phase 2) | Dec 26–28, 2026 (Sessions 3–4: Cloud Sync + Phase 3 API) | Dec 30, 2026 (Session 5: Red-Team Rounds 1–2 + Phase 4 Build) | Jan 1–2, 2027 (Sessions 6–7: PDF Handbooks + Phase 4 Rounds 3–5) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Two-Round Red-Team (`23` Fixes) + **Phase 4** Web Chat UI | Visual PDF Docs + **Phase 4** Bench/Fuzz (`13` Fixes) + Phase 5 UX Queue |
+| **Phases Covered** | Planning, **Phase 0** & **Phase 1** | **Phase 1** refinements & **Phase 2** Hybrid RAG | Multi-PC sync + **Phase 3** FastAPI REST & SSE | Two-Round Red-Team (`23` Fixes) + **Phase 4** Web Chat UI | Visual PDF Docs + **Phase 4** Bench/Fuzz (`22` Fixes) + Phase 5–7 Plan |
 | **Runtime & Packages** | Python `3.15.0` (`python-dotenv`, `pytest`) | + `google-genai 3.12.0` | + `fastapi 0.169.1`, `uvicorn 0.58.0`, `httpx 0.29.0` | Zero-dependency HTML5 + CSS Tokens + ES Module JS | Pure-Python vector PDF/DOCX builders + SVG/ICO favicons |
-| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | **Web Chat App (`/`)** + Swagger (`/docs`) + CLI + `/sync-pc` + `/mistakes` | Hardened Desktop & Mobile Wi-Fi Web App (`/`) + PDF Handbooks |
-| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Grouped interactive book-picker modal + phrase-exact entity tags | + Explicit `"Book 11"` / Arc / Title locked-curtain detection |
-| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Browser profile switcher, preset cloner & book editor | + `is_auto_description` refresh, effective counter & `AbortController` guards |
-| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + Frosted Hold-to-Unseal Spoiler Curtain | Lock-free SSE (`~3 ms` concurrent reads) + redacted citation scrubbing |
-| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `68 / 68` passing (`2.37s`, 10 modules, `0` warnings) | `75 / 75` passing (`3.06s`, 10 modules, `0` warnings) |
-| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`..`de3e974` | `78eb15a`, `fefb6aa`, `bc13437`, `37fc0c7`, `6e52241` |
+| **Active Interfaces** | Interactive terminal CLI | Upgraded RAG/Inspect CLI | CLI + `wof-sync` + **FastAPI REST & SSE (`/docs`, LAN/mobile)** | **Web Chat App (`/`)** + Swagger (`/docs`) + CLI + `/sync-pc` + `/mistakes` | Hardened Desktop & Mobile Web App (`/`) + Multi-Turn CLI + `/update-docs` |
+| **Canonical Catalog** | `34` entries + GN ↔ Prose equivalence | + `8` presets & auto-summarized scopes | Exposed via `GET /books` & `GET /presets` | Grouped interactive book-picker modal + phrase-exact entity tags | + Book/Arc/GN ranges (`Books 11-15`), punctuation-loose titles & `Moon` alias |
+| **Reader Profiles** | `5` demo profiles | `6` protected `[preset]` + `[custom]` CRUD | Full HTTP CRUD (`POST`/`PUT`/`DELETE /users`, `403`/`422` guards) | Browser profile switcher, preset cloner & book editor | + `is_auto_description` refresh (Web + CLI), effective counter & `AbortController` |
+| **Database & State** | SQLite relational + FTS5 BM25 | + `lore_embeddings` (`float32` vectors) | + `conversations` & `messages` (multi-turn spoiler isolation) | SQLite WAL + private threads + Frosted Hold-to-Unseal Spoiler Curtain | Lock-free SSE (`~3 ms` reads) + batch-count vector guard + citation blur |
+| **Automated Tests** | `17 / 17` passing (`0.13s`, 3 modules) | `36 / 36` passing (`0.23s`, 6 modules) | `48 / 48` passing (`1.01s`, 8 modules, `0` warnings) | `68 / 68` passing (`2.37s`, 10 modules, `0` warnings) | `80 / 80` passing (`3.31s`, 10 modules, `0` warnings) |
+| **GitHub Commits** | `ea39bf6` | `0f4fbea`, `789b253`, `1941943` | `898012c`, `475e0d2`, `9be7b03`, `b900882` | `380bb4b`..`de3e974` | `78eb15a`..`a89ee7d` (`v0.4.2`) |
 
 ---
 
@@ -191,9 +191,20 @@ Started as an applied learning project to bridge an **Electrical Engineering bac
   - **Phase 7B (`v1.2.0+`) — Hybrid Designs & Trait Combinator:** Built on top of the Compendium's 10-tribe anatomy/ability model to showcase both **Verified Canon Hybrids** (spoiler-gated by reveal book) and **Canon-Grounded Possible Hybrid Appearances & Abilities** (`Tribe A × Tribe B`, maternal/paternal trait inheritance, 2-wing vs. 4-wing morphology, and ability tradeoffs—keeping locked Pantalan tribes shielded until unlocked).
 - Added the **`/update-docs` skill/agent** ([SKILL.md](../.agents/skills/update-docs/SKILL.md) + portable pure-Python vector PDF/DOCX builder [build_visual_docs.py](../.agents/skills/update-docs/scripts/build_visual_docs.py) + global `~/.gemini/config/skills/update-docs/SKILL.md`) to audit changes since the last doc modification, update all Markdown/PDF/DOCX docs, and coordinate with `/mistakes` (prompting for a single-time `MISTAKES.md` update when `READ_ONLY`, or auto-updating without prompting when `/mistakes` is toggled ON to `AGENT_WRITABLE`).
 
+---
+
+### Day 7 — January 2, 2027 (Phase 4 Round 5 Deep Full-Stack Fuzz & Breakage Hardening — `v0.4.2`)
+
+#### 1. Round 5 Multi-Turn Dialogue, Book-Range, Vector-Integrity, CLI & Web UI Race Fixes (`R5-S1`–`R5-U2`)
+- Executed a fifth deep full-stack red-team and fuzz pass across `rag.py`, `search.py`, `hybrid_search.py`, `vectors.py`, `providers.py`, `repository.py`, `api/`, `cli.py`, and `web/static/`, patching **9 newly discovered bugs** and bumping the release to **`v0.4.2` (`80/80` passing tests, `0` warnings)**:
+  - **`R5-S1` & `R5-S2` (Mid-Sentence Capitalized Words & Clarification Reply Memory in [rag.py](../src/wof_assistant/rag.py)):** Whitelisted first-person `"I"` and book/arc/format meta-nouns (`Book`, `Arc`, `Graphic`, `Novel`, `Pyrrhia`, etc.) plus stripped referenced book titles before proper-noun bailout so natural follow-ups (`"Why did I think she had a tail barb?"`, `"What happens to her in Book 5?"`, `"Does she appear in Arc 2?"`) carry `(Sunny)` instead of dropping the subject; added clarification-reply binding so answering `"Peril"` after `"Could you clarify who you mean (Clay, Peril, or Queen Scarlet)?"` resolves `"Who is her father? (Peril)"`.
+  - **`R5-S3` & `R5-S4` (`"Pyrrhia"` Non-Anchor, `"Moon"` Alias, Book/Arc/GN Ranges, Punctuation-Free Spin-Offs & Unseeded Catalog Books in [search.py](../src/wof_assistant/search.py) & [hybrid_search.py](../src/wof_assistant/hybrid_search.py)):** Moved `"pyrrhia"` to `_NON_ANCHOR_DESCRIPTIVE_TAGS` (restoring Book 1–9 hits without false 8-book warnings), aliased `"Moon"` → `"moonwatcher"` via `_is_ambiguous_name_anchored` (preventing false *Legends: Darkstalker* warnings on `"Who is Moon?"`), added range/list parsing (`"Books 11-15"`, `"Books 10 and 11"`, `"Arcs 3 and 4"`, `"Graphic Novels 6-9"`, `"Winglets 1-4"`), matched punctuation-free spin-off titles (`"Legends Darkstalker"`, `"Winglets Assassin"`), scoped unseeded catalog books (`"Winglets #1: Prisoners"`, `"Winglets #5: Hero"`) to `0` bogus hits, and short-circuited 0-token emoji/punctuation queries in `hybrid_search_lore()`.
+  - **`R5-S5`, `R5-C1` & `R5-A1` (Zero-Hit Override `STRICT` Scrubbing, Dynamic Upgrade Citations, Vector Batch Guard & Clean Titles):** Recorded canonical `overridden_book_ids` even when an overridden book had `0` matching character hits, scrubbed blanket `allow_spoilers=True` turns in `STRICT` mode, cleared stale `is_spoiler` badges on citations after profile upgrades ([app.py](../src/wof_assistant/api/app.py)), normalized blank `conversation_id` strings (`""` → `None` in [schemas.py](../src/wof_assistant/api/schemas.py)) and control/newline characters in `conversations.title` ([repository.py](../src/wof_assistant/repository.py)), and validated batch counts + vector dimensions across [vectors.py](../src/wof_assistant/vectors.py) & [providers.py](../src/wof_assistant/providers.py) (`LLMServiceError`).
+  - **`R5-U1` & `R5-U2` (CLI Multi-Turn History Parity & Web UI Stream/Blur/Modal Hardening):** Added per-profile spoiler-filtered multi-turn session history + `/clear` + dynamic `v0.4.2` banner + `/edit` auto-description refresh to [cli.py](../src/wof_assistant/cli.py), and hardened [app.js](../src/wof_assistant/web/static/app.js) & [styles.css](../src/wof_assistant/web/static/styles.css) with `bumpViewEpoch()` on active-profile edits (blocking pre-downgrade spoiler stream races), `expandEquivalentBookIds()` GN↔Prose curtain deduplication, `.citations-row.is-blurred` shoulder-surfing blur sync, and `<dialog>` `pointerdown` drag-out dismiss protection.
+
 ```mermaid
 flowchart LR
-    subgraph Built["Built, Bench-Tested & Verified (Dec 21 - Jan 1: Phases 0-4)"]
+    subgraph Built["Built, Bench-Tested & Verified (Dec 21 - Jan 2: Phases 0-4, v0.4.2)"]
         Catalog["books.json (34 Books + 8 Presets)"] --> Ingest["ingest.py"]
         Lore["data/lore/*.json (23 Seed Entries)"] --> Ingest
         Ingest --> SQLite[("SQLite WAL: Relational + FTS5 + float32 Vectors + Threads")]
@@ -246,7 +257,7 @@ flowchart LR
 - [.gitkeep](../data/.gitkeep) — Keeps `data/` tracked in Git while generated `.db` files remain ignored
 
 ### Source Package (`src/wof_assistant/`)
-- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.4.1`)
+- [__init__.py](../src/wof_assistant/__init__.py) — Package version (`0.4.2`)
 - [config.py](../src/wof_assistant/config.py) — Immutable `Settings` dataclass & `LLMProvider` enum
 - [logging_setup.py](../src/wof_assistant/logging_setup.py) — Structured stdout logging configuration
 - [models.py](../src/wof_assistant/models.py) — Domain models (`Book`, `UserProfile`, `LoreEntry`, `LoreHit`, `SpoilerWarning`, `SearchResult`, `Citation`, `RAGResponse`, `Conversation`, `ChatMessage`) and domain errors (`SpoilerPolicyError`, `PresetProfileError`, `ConversationOwnershipError`, `ConfigurationError`, `LLMServiceError`)
@@ -255,7 +266,7 @@ flowchart LR
 - [repository.py](../src/wof_assistant/repository.py) — CRUD operations for books, progression-ordered reader profiles (with `PresetProfileError` delete protection), lore entries, conversations, and persisted chat messages
 - [search.py](../src/wof_assistant/search.py) — Natural-language FTS5 query sanitizer, `extract_entity_anchors()`, BM25 spoiler-filtered search, entity-anchored metadata-only locked-book peeking, and one-time override logic
 - [ingest.py](../src/wof_assistant/ingest.py) — Database bootstrap and multi-file `data/lore/*.json` ingestion
-- [cli.py](../src/wof_assistant/cli.py) — Interactive terminal application with aligned profile table, `/switch`, `/new`, `/edit`, `/delete`, `/profile`, `/mode`, and `/quit`
+- [cli.py](../src/wof_assistant/cli.py) — Interactive terminal application with aligned profile table, spoiler-filtered multi-turn session history, `/switch`, `/new`, `/edit`, `/delete`, `/profile`, `/mode`, `/clear`, and `/quit`
 - [providers.py](../src/wof_assistant/providers.py) — `EmbeddingProvider` & `LLMClient` protocols + Gemini, Ollama (`generate` & `generate_stream`), and offline deterministic hash implementations
 - [vectors.py](../src/wof_assistant/vectors.py) — L2 unit normalization, dot-product cosine similarity, `float32` blob packing, incremental SHA-256 `sync_embeddings()`, SQL-prefiltered vector search, and semantic spoiler peeking
 - [hybrid_search.py](../src/wof_assistant/hybrid_search.py) — Entity-anchored Reciprocal Rank Fusion (`reciprocal_rank_fusion()`, `hybrid_search_lore()`)
@@ -271,17 +282,17 @@ flowchart LR
 - [web/static/app.js](../src/wof_assistant/web/static/app.js) — XSS-safe ES module client (`ReadableStream` SSE parser, `AbortController`/`viewEpoch` race guards, profile CRUD/cloning, private threads, and Hold-to-Unseal + Re-Blur Spoiler Curtain)
 - [web/static/favicon.svg](../src/wof_assistant/web/static/favicon.svg) & [web/static/favicon.ico](../src/wof_assistant/web/static/favicon.ico) — NightWing Obsidian & golden dragon-eye browser tab/bookmark icons
 
-### Automated Test Suite (`tests/` — 75 Tests)
-- [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version, Gemini defaults, Ollama override, invalid provider error
+### Automated Test Suite (`tests/` — 80 Tests)
+- [test_smoke.py](../tests/test_smoke.py) — 4 tests *(Dec 21)*: package version (`0.4.2`), Gemini defaults, Ollama override, invalid provider error
 - [test_catalog.py](../tests/test_catalog.py) — 5 tests *(Dec 21–22)*: 34-book scope, `up_to_main_book`, `main_arcs_all` excluding side books, Graphic Novel equivalence, invalid adaptation check
 - [test_spoiler_engine.py](../tests/test_spoiler_engine.py) — 12 tests *(Dec 21–22)*: Book 1 vs. Book 5/16 isolation, Pantala shielding, Graphic Novel unlocks, one-time opt-in reveal preserving saved profile, `allow_spoilers=True`, `STRICT` mode blocking, permanent progress update, Main Arcs shielding *Winglets*, Turtle fight zero false-positive spoiler warnings, Darkstalker's mother zero unrelated hits, FTS5 query sanitizer
 - [test_vectors_and_hybrid.py](../tests/test_vectors_and_hybrid.py) — 6 tests *(Dec 22)*: vector linear algebra & `float32` packing, incremental SHA-256 embedding sync, conceptual retrieval without keyword overlap, semantic spoiler peek + override, `STRICT` mode in hybrid search, RRF multi-ranker boost
 - [test_rag.py](../tests/test_rag.py) — 5 tests *(Dec 22)*: verified zero locked text inside LLM prompt, zero-LLM-call short-circuit on locked topics, one-time `[SPOILER]` override preserving profile, `503` graceful degradation fallback, Gemini/Ollama provider factory validation
-- [test_cli_profiles.py](../tests/test_cli_profiles.py) — 4 tests *(Dec 22)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions
+- [test_cli_profiles.py](../tests/test_cli_profiles.py) — 5 tests *(Dec 22 – Jan 2)*: preset profiles undeletable (`PresetProfileError`), custom profile deletion, legacy DB forward migration, formatted profile table with descriptions, `/edit` auto-description refresh & CLI multi-turn spoiler history isolation
 - [test_sync.py](../tests/test_sync.py) — 4 tests *(Dec 26)*: forbidden staged secret/DB guard, `push` commit & push sequence, `pull` fast-forward + missing `.env` reminder, hard abort & unstage if `.env` is staged
 - [test_api.py](../tests/test_api.py) — 8 tests *(Dec 27–30)*: `/health` & OpenAPI spec, `/books` & `/presets`, custom profile CRUD + `422` `remove_book_ids` & conflict validation + `403` preset protection, multi-turn chat persistence + one-time spoiler override history isolation, zero-LLM short-circuit + `STRICT` `403` + conversation ownership isolation, SSE `/chat/stream` token streaming, missing-key startup fallback, and `503` graceful degradation
-- [test_redteam.py](../tests/test_redteam.py) — 20 tests *(Dec 30 – Jan 1)*: Round 1 (`S-1`–`S-5`, `C-1`–`C-5`) + Round 2 (`R2-S1`–`R2-S4`, `R2-C1`–`R2-C8`) + Phase 4 Round 3/4 & mobile bench (`P4-B3`, `P4-S2`–`P4-S4`, `P4-U3`, `P4-C2`) covering preset immutability & self-healing, downgrade history/citation redaction & upgrade warning cleanup, per-profile private threads, explicit locked-book reference detection, pronoun-followup unseal resolution, `STRICT` metadata scrubbing, Wi-Fi/Ollama fault degradation, auto-description refresh, lock-free SSE streaming & mid-stream delete safety, and SQLite WAL concurrency
-- [test_web_ui.py](../tests/test_web_ui.py) — 7 tests *(Dec 30 – Jan 1)*: `GET/HEAD /` HTML5 shell (`data-theme="dark"` default + `<dialog>` modals), `/favicon.ico` & `/static/favicon.svg`, `/static/styles.css` theme tokens & mobile modal overflow/callout guards, `/static/app.js` Hold-to-Unseal re-enable order, `AbortController`/`viewEpoch` guards & zero-`innerHTML` XSS invariant, and OpenAPI schema cleanliness
+- [test_redteam.py](../tests/test_redteam.py) — 24 tests *(Dec 30 – Jan 2)*: Rounds 1–5 (`S-1`–`S-5`, `C-1`–`C-5`, `R2-S1`–`R2-C8`, `P4-B3`, `P4-S2`–`P4-C2`, `R5-S1`–`R5-C1`) covering preset immutability & self-healing, downgrade history/citation redaction & upgrade warning/citation cleanup, per-profile private threads, book/arc/GN range & punctuation-loose title detection, pronoun follow-ups with capitalized `"I"`/meta-words & clarification replies, `"Moon"` alias & `"Pyrrhia"` non-anchor disambiguation, `STRICT` metadata scrubbing, vector batch integrity, Wi-Fi/Ollama fault degradation, lock-free SSE streaming, and SQLite WAL concurrency
+- [test_web_ui.py](../tests/test_web_ui.py) — 7 tests *(Dec 30 – Jan 2)*: `GET/HEAD /` HTML5 shell (`data-theme="dark"` default + `<dialog>` modals), `/favicon.ico` & `/static/favicon.svg`, `/static/styles.css` theme tokens, mobile modal overflow/callout guards & `.citations-row.is-blurred`, `/static/app.js` Hold-to-Unseal re-enable order, `AbortController`/`viewEpoch` edit-stream guards, GN↔Prose curtain dedup & zero-`innerHTML` XSS invariant, and OpenAPI schema cleanliness
 
 ---
 
@@ -291,7 +302,7 @@ flowchart LR
 cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
-# Run the full offline test suite (75 tests, 0 warnings)
+# Run the full offline test suite (80 tests, 0 warnings)
 pytest -v
 
 # Start the Local Web Chat App + FastAPI server (use --host 0.0.0.0 for LAN/mobile Wi-Fi)

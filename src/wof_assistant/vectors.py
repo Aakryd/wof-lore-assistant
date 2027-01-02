@@ -19,7 +19,7 @@ import sqlite3
 from collections.abc import Sequence
 
 from wof_assistant.catalog import BookCatalog
-from wof_assistant.models import LoreEntry, LoreHit
+from wof_assistant.models import LoreEntry, LoreHit, LLMServiceError
 from wof_assistant.providers import EmbeddingProvider
 
 
@@ -120,6 +120,16 @@ def sync_embeddings(
         batch = to_embed[start : start + batch_size]
         texts = [item[1] for item in batch]
         raw_vectors = embedder.embed_documents(texts)
+        if len(raw_vectors) != len(batch):
+            raise LLMServiceError(
+                f"Embedding batch count mismatch from {embedder.model_name}: "
+                f"expected {len(batch)} vectors, received {len(raw_vectors)}."
+            )
+        expected_dim = len(raw_vectors[0]) if raw_vectors else 0
+        if expected_dim <= 0 or any(len(vec) != expected_dim for vec in raw_vectors):
+            raise LLMServiceError(
+                f"Invalid or inconsistent vector dimensions returned by {embedder.model_name}."
+            )
 
         with conn:
             conn.executemany(

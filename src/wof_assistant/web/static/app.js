@@ -628,9 +628,11 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     const citesSlot = document.createElement("div");
     curtain.append(headerRow, body, citesSlot);
 
+    let citesEl = null;
     let isBlurred = false;
     function syncBlur() {
       body.classList.toggle("is-blurred", isBlurred);
+      if (citesEl) citesEl.classList.toggle("is-blurred", isBlurred);
       reblurBtn.textContent = isBlurred ? "Unblur Curtain" : "Re-Blur Curtain";
     }
     reblurBtn.addEventListener("click", () => {
@@ -667,16 +669,23 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
             if (!body.textContent) {
               body.textContent = finalResp.answer;
             }
-            const revealedSet = new Set([
+            const revealedSet = expandEquivalentBookIds([
               ...overrideBookIds,
               ...(finalResp.overridden_book_ids || []),
             ]);
             const count = overrideBookIds.length;
+            const fallbackSuffix = finalResp.degraded_error ? " · Offline Local Fallback" : "";
             title.textContent =
               `One-Time Spoiler Reveal (${count} locked book${count === 1 ? "" : "s"} ` +
-              `· Saved Profile Unchanged)`;
+              `· Saved Profile Unchanged${fallbackSuffix})`;
             reblurBtn.hidden = false;
-            citesSlot.replaceWith(buildCitationsRow(finalResp.citations));
+            if (finalResp.citations && finalResp.citations.length) {
+              citesEl = buildCitationsRow(finalResp.citations);
+              citesEl.classList.toggle("is-blurred", isBlurred);
+              citesSlot.replaceWith(citesEl);
+            } else {
+              citesSlot.remove();
+            }
 
             // If the reader deliberately unchecked some books, keep a fresh
             // curtain below for the remaining unrevealed book(s).
@@ -770,8 +779,15 @@ function renderPersistedMessage(msg, prevUserQuestion, conversationId, { include
     shell.body.classList.add("is-blurred");
     toggleBtn.textContent = "Unblur Curtain";
 
+    let persistedCites = null;
+    if (msg.citations && msg.citations.length) {
+      persistedCites = buildCitationsRow(msg.citations);
+      persistedCites.classList.add("is-blurred");
+    }
+
     const sync = () => {
       shell.body.classList.toggle("is-blurred", blurred);
+      if (persistedCites) persistedCites.classList.toggle("is-blurred", blurred);
       toggleBtn.textContent = blurred ? "Unblur Curtain" : "Re-Blur Curtain";
     };
     toggleBtn.addEventListener("click", () => {
@@ -786,8 +802,8 @@ function renderPersistedMessage(msg, prevUserQuestion, conversationId, { include
     });
 
     shell.card.querySelector(".msg-header").appendChild(toggleBtn);
-    if (msg.citations && msg.citations.length) {
-      shell.card.appendChild(buildCitationsRow(msg.citations));
+    if (persistedCites) {
+      shell.card.appendChild(persistedCites);
     }
     return;
   }
@@ -1016,8 +1032,9 @@ async function loadConversation(conversationId, { includeSpoilers = false } = {}
           }
         }
         if (revealedIds.size > 0) {
+          const expandedRevealed = expandEquivalentBookIds(revealedIds);
           const remaining = m.spoiler_warning.locked_books.filter(
-            (b) => !revealedIds.has(b.id)
+            (b) => !expandedRevealed.has(b.id)
           );
           msgToRender = {
             ...m,
@@ -1065,14 +1082,18 @@ async function switchProfile(newUserId) {
    Custom Profile Create / Edit / Clone & Delete Modals (<dialog>)
    ============================================================================ */
 
-function computeEffectiveBookCount(selectedSet) {
-  const effective = new Set(selectedSet);
+function expandEquivalentBookIds(rawIds) {
+  const expanded = new Set(rawIds);
   for (const b of state.books) {
     if (!b.adapts_book_id) continue;
-    if (selectedSet.has(b.id)) effective.add(b.adapts_book_id);
-    if (selectedSet.has(b.adapts_book_id)) effective.add(b.id);
+    if (expanded.has(b.id)) expanded.add(b.adapts_book_id);
+    if (expanded.has(b.adapts_book_id)) expanded.add(b.id);
   }
-  return effective.size;
+  return expanded;
+}
+
+function computeEffectiveBookCount(selectedSet) {
+  return expandEquivalentBookIds(selectedSet).size;
 }
 
 function renderDialogBookGroups() {
@@ -1226,6 +1247,9 @@ async function handleSaveProfile(e) {
         }),
       });
       state.users = await apiJson("/users");
+      // Abort any pre-edit in-flight stream so pre-downgrade spoilers can never
+      // finish streaming into a newly downgraded or STRICT-mode profile.
+      bumpViewEpoch();
       state.activeUserId = updated.id;
       renderProfileControls();
       els.profileDialog.close();
@@ -1269,10 +1293,15 @@ function openConfirmDialog(title, message, onAccept) {
 }
 
 function enableDialogBackdropDismiss(dialogEl) {
+  let backdropPointerDown = false;
+  dialogEl.addEventListener("pointerdown", (e) => {
+    backdropPointerDown = e.target === dialogEl;
+  });
   dialogEl.addEventListener("click", (e) => {
-    if (e.target === dialogEl) {
+    if (backdropPointerDown && e.target === dialogEl) {
       dialogEl.close();
     }
+    backdropPointerDown = false;
   });
 }
 

@@ -1089,3 +1089,317 @@ def test_p4_u3_and_c2_auto_description_refresh_lockfree_streaming_and_midstream_
             assert del_resp.status_code == 204
     finally:
         conn.close()
+
+
+# ============================================================================
+# Round 5 Full-Stack Fuzz & Breakage Regression Suite (R5-S1..R5-U2)
+# ============================================================================
+
+
+def test_r5_s1_and_s2_capitalized_mid_sentence_words_and_clarification_replies_resolve_pronouns(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, llm = redteam_env
+
+    # 1. R5-S1: Capitalized 'I', 'Book 5', 'Arc 2', 'Pyrrhia', 'Graphic Novel 5' must NOT block pronoun resolution
+    llm.chunks = ("Sunny is small and golden [The Dragonet Prophecy, Ch. 1-5].",)
+    t1 = client.post(
+        "/chat",
+        json={"user_id": "reader_book1", "question": "Tell me about Sunny"},
+    ).json()
+    cid = t1["conversation_id"]
+
+    for followup in (
+        "Why did I think she had a tail barb?",
+        "What happens to her in Book 5?",
+        "Does she appear in Arc 2?",
+        "Where does she live in Pyrrhia?",
+        "Can I see what happens to her in Graphic Novel 5?",
+    ):
+        resp = client.post(
+            "/chat",
+            json={"user_id": "reader_book1", "conversation_id": cid, "question": followup},
+        ).json()
+        assert resp["retrieval_mode"] != "clarification_needed", followup
+        assert resp["spoiler_warning"] is not None, followup
+        assert "main_05" in [b["id"] for b in resp["spoiler_warning"]["locked_books"]], followup
+
+    # 2. R5-S2: Replying 'Peril' (or 'I meant Peril') to a clarification prompt binds Turn 2's question!
+    llm.chunks = ("Peril helped Clay escape Queen Scarlet [The Dragonet Prophecy, Ch. 11-23].",)
+    c1 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "question": "How did Clay and Peril escape Queen Scarlet?",
+        },
+    ).json()
+    ambig_cid = c1["conversation_id"]
+
+    c2 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": ambig_cid,
+            "question": "Who is her father?",
+        },
+    ).json()
+    assert c2["retrieval_mode"] == "clarification_needed"
+
+    c3 = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_book1",
+            "conversation_id": ambig_cid,
+            "question": "Peril",
+        },
+    ).json()
+    _, resolved_prompt = llm.calls[-1]
+    assert "Who is her father? (Peril)" in resolved_prompt
+    assert c3["spoiler_warning"] is not None
+    assert "main_08" in [b["id"] for b in c3["spoiler_warning"]["locked_books"]]
+
+
+def test_r5_s3_and_s4_pyrrhia_non_anchor_moon_nickname_book_ranges_and_unpopulated_books(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, _ = redteam_env
+    ctx = client.app.state.wof  # type: ignore[union-attr]
+
+    # 1. R5-S3: 'Pyrrhia' does not wipe out Book 1 hits or false-warn 8 locked books
+    pyrrhia_res = search_lore(
+        ctx.conn,
+        ctx.catalog,
+        "Who are the dragonets of destiny in Pyrrhia?",
+        "reader_book1",
+    )
+    assert len(pyrrhia_res.hits) >= 1
+    assert all(h.entry.book_id == "main_01" for h in pyrrhia_res.hits)
+    assert pyrrhia_res.spoiler_warning is None
+
+    # 'Moon' nickname anchors to 'moonwatcher' (never flagging Legends: Darkstalker),
+    # while lowercase 'under a full moon' stays unanchored.
+    assert extract_entity_anchors(ctx.conn, "Who is Moon?") == ("moonwatcher",)
+    assert extract_entity_anchors(ctx.conn, "Hatched under a full moon") == ()
+    moon_res = search_lore(ctx.conn, ctx.catalog, "Who is Moon?", "reader_book1")
+    assert moon_res.spoiler_warning is not None
+    moon_warn_ids = [b.id for b in moon_res.spoiler_warning.locked_books]
+    assert "main_06" in moon_warn_ids
+    assert "legends_darkstalker" not in moon_warn_ids
+
+    # 2. R5-S4: Punctuation-free spin-off titles ('Legends Darkstalker', 'Winglets Assassin')
+    ds_no_colon = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_main_arcs_only",
+            "question": "What happens in Legends Darkstalker?",
+        },
+    ).json()
+    assert ds_no_colon["llm_called"] is False
+    assert ds_no_colon["citations"] == []
+    assert [b["id"] for b in ds_no_colon["spoiler_warning"]["locked_books"]] == [
+        "legends_darkstalker"
+    ]
+
+    winglet_no_hash = client.post(
+        "/chat",
+        json={
+            "user_id": "reader_main_arcs_only",
+            "question": "What happens in Winglets Assassin?",
+        },
+    ).json()
+    assert winglet_no_hash["citations"] == []
+    assert [b["id"] for b in winglet_no_hash["spoiler_warning"]["locked_books"]] == [
+        "winglets_02_assassin"
+    ]
+
+    # 3. Book / Arc / Graphic Novel / Winglet ranges and lists
+    range_b = search_lore(ctx.conn, ctx.catalog, "What happens in Books 11-15?", "reader_book1")
+    assert range_b.spoiler_warning is not None
+    assert [b.id for b in range_b.spoiler_warning.locked_books] == [
+        "main_11",
+        "main_12",
+        "main_13",
+        "main_14",
+        "main_15",
+    ]
+
+    partial_list = search_lore(
+        ctx.conn,
+        ctx.catalog,
+        "What happens in Books 10 and 11?",
+        "reader_arc2_darkstalker",
+    )
+    assert [h.entry.book_id for h in partial_list.hits] == ["main_10"]
+    assert partial_list.spoiler_warning is not None
+    assert [b.id for b in partial_list.spoiler_warning.locked_books] == ["main_11"]
+
+    gn_range = search_lore(
+        ctx.conn,
+        ctx.catalog,
+        "What happens in Graphic Novels 6-9?",
+        "reader_book1",
+    )
+    assert gn_range.spoiler_warning is not None
+    assert [b.id for b in gn_range.spoiler_warning.locked_books] == [
+        "main_06",
+        "main_07",
+        "main_08",
+        "main_09",
+    ]
+
+    # 4. Unpopulated catalog books ('Winglets #1: Prisoners', 'Winglets #5: Hero') return 0 bogus hits
+    for unseeded_q in (
+        "What happens in Winglets #1: Prisoners?",
+        "What happens in Winglets #5: Hero?",
+    ):
+        unseeded_res = hybrid_search_lore(
+            ctx.conn,
+            ctx.catalog,
+            unseeded_q,
+            "reader_all",
+            ctx.embedder,
+        )
+        assert unseeded_res.hits == ()
+        assert unseeded_res.spoiler_warning is None
+
+    # 5. Emoji / punctuation-only queries short-circuit before calling embedder.embed_query
+    class ExplodingQueryEmbedder(LocalHashEmbeddingProvider):
+        def embed_query(self, text: str) -> list[float]:
+            raise AssertionError("embed_query must not be called for 0-token queries")
+
+    empty_hyb = hybrid_search_lore(
+        ctx.conn,
+        ctx.catalog,
+        "🐉🔥 ??? ...",
+        "reader_all",
+        ExplodingQueryEmbedder(dimensions=64),
+    )
+    assert empty_hyb.hits == ()
+
+
+def test_r5_s5_and_a1_zero_hit_override_tracking_strict_scrub_upgrade_citations_and_clean_titles(
+    redteam_env: tuple[TestClient, RecordingMockLLM],
+) -> None:
+    client, _ = redteam_env
+
+    # 1. Zero-spoiler-hit explicit override records overridden_book_ids & scrubs cleanly in STRICT mode
+    u = client.post(
+        "/users",
+        json={"display_name": "Override Scrub Tester", "preset_key": "book_1"},
+    ).json()
+    uid = u["id"]
+
+    t1 = client.post(
+        "/chat",
+        json={"user_id": uid, "question": "Does Clay appear in Book 11?"},
+    ).json()
+    cid = t1["conversation_id"]
+
+    t2 = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": cid,
+            "question": "Does Clay appear in Book 11?",
+            "override_book_ids": ["main_11"],
+        },
+    ).json()
+    assert t2["used_spoiler_override"] is True
+    assert t2["overridden_book_ids"] == ["main_11"]
+
+    # Also test blanket allow_spoilers=True with 0 hits anywhere
+    t3 = client.post(
+        "/chat",
+        json={
+            "user_id": uid,
+            "conversation_id": cid,
+            "question": "Zxqvnonexistentdragon",
+            "allow_spoilers": True,
+        },
+    ).json()
+    assert t3["used_spoiler_override"] is True
+
+    client.put(f"/users/{uid}", json={"spoiler_mode": "strict"})
+    strict_detail = client.get(f"/conversations/{cid}", params={"user_id": uid}).json()
+    for m in strict_detail["messages"]:
+        if m["role"] == "assistant":
+            assert m["used_spoiler_override"] is False
+            assert m["overridden_book_ids"] == []
+            assert m["contains_locked_spoilers"] is False
+
+    # 2. Upgrading profile clears stale [SPOILER] flag on previously overridden citations
+    u2 = client.post(
+        "/users",
+        json={"display_name": "Citation Upgrade Tester", "preset_key": "book_1"},
+    ).json()
+    uid2 = u2["id"]
+    s_ov = client.post(
+        "/chat",
+        json={
+            "user_id": uid2,
+            "question": "Tell me about Sunny",
+            "override_book_ids": ["main_05"],
+        },
+    ).json()
+    assert any(c["book_id"] == "main_05" and c["is_spoiler"] is True for c in s_ov["citations"])
+
+    client.put(f"/users/{uid2}", json={"preset_key": "arc_1"})
+    upgraded_msgs = client.get(
+        f"/conversations/{s_ov['conversation_id']}",
+        params={"user_id": uid2},
+    ).json()["messages"]
+    assert all(c["is_spoiler"] is False for c in upgraded_msgs[1]["citations"])
+
+    # 3. Blank conversation_id starts a fresh thread & control chars are collapsed in title
+    clean_chat = client.post(
+        "/chat",
+        json={
+            "user_id": uid2,
+            "conversation_id": "   ",
+            "question": "First line\r\n\tSecond line\x07   Third",
+        },
+    )
+    assert clean_chat.status_code == 200
+    convs = client.get("/conversations", params={"user_id": uid2}).json()
+    created_conv = next(c for c in convs if c["id"] == clean_chat.json()["conversation_id"])
+    assert created_conv["title"] == "First line Second line Third"
+
+
+def test_r5_c1_truncated_or_empty_embedding_batches_raise_llm_service_error() -> None:
+    import urllib.request
+    from unittest.mock import MagicMock, patch
+
+    class TruncatedEmbedder:
+        @property
+        def model_name(self) -> str:
+            return "broken:short-batch"
+
+        @property
+        def dimensions(self) -> int:
+            return 8
+
+        def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+            return [[1.0] * 8]  # Only 1 vector returned for batch > 1
+
+        def embed_query(self, text: str) -> list[float]:
+            return [1.0] * 8
+
+    conn = get_connection(":memory:")
+    try:
+        bootstrap_database(conn)
+        with pytest.raises(LLMServiceError, match="batch count mismatch"):
+            sync_embeddings(conn, TruncatedEmbedder())
+        count = conn.execute(
+            "SELECT COUNT(*) FROM lore_embeddings WHERE model_name = 'broken:short-batch'"
+        ).fetchone()[0]
+        assert count == 0
+    finally:
+        conn.close()
+
+    # Ollama count mismatch raises LLMServiceError
+    short_ollama = MagicMock()
+    short_ollama.__enter__.return_value = short_ollama
+    short_ollama.read.return_value = b'{"embeddings": [[0.1, 0.2]]}'
+    with patch.object(urllib.request, "urlopen", return_value=short_ollama):
+        with pytest.raises(LLMServiceError, match="returned 1 embeddings for 2 inputs"):
+            OllamaEmbeddingProvider().embed_documents(["doc1", "doc2"])

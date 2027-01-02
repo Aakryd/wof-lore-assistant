@@ -139,11 +139,22 @@ def test_static_js_enforces_hold_button_reenable_abort_guards_and_curtain_dedup(
     curtain_idx = submit_slice.index("buildLockedSpoilerCurtain({")
     assert clear_idx < curtain_idx
 
-    # P4-S1, P4-U1, P4-U2, P4-U4, P4-C1 guards
+    # P4-S1, P4-U1, P4-U2, P4-U4, P4-C1, R5-U2 guards
     assert "AbortController" in js
     assert "bumpViewEpoch" in js
     assert 'addEventListener("contextmenu"' in js
     assert "sawComplete" in js
     assert "computeEffectiveBookCount" in js
+    assert "expandEquivalentBookIds" in js
+    assert "backdropPointerDown" in js
+    assert "Offline Local Fallback" in js
     assert "is_auto_description" in js
     assert "innerHTML" not in js
+
+    # R5-U2: handleSaveProfile must call bumpViewEpoch() when editing an active profile
+    save_idx = js.index("async function handleSaveProfile")
+    save_slice = js[save_idx:]
+    assert "bumpViewEpoch();" in save_slice
+
+    css = web_client.get("/static/styles.css").text
+    assert ".citations-row.is-blurred" in css
