@@ -1738,7 +1738,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 9320 >>
+<< /Length 9310 >>
 stream
 q
 1.00 w
@@ -1814,7 +1814,7 @@ q
 Q
 q
 0.950 0.960 0.990 rg
-BT /F1 7.10 Tf 72.00 631.00 Td (Dakota -- Main Arcs 1-4 + Darkstalker) Tj ET
+BT /F1 7.10 Tf 72.00 631.00 Td (My Main Arcs 1-4 + Darkstalker) Tj ET
 Q
 q
 0.820 0.860 0.940 rg
@@ -2011,7 +2011,7 @@ BT /F2 8.00 Tf 36.00 329.00 Td (Confirm Delete \(<dialog id='confirmDialog'>\)) 
 Q
 q
 0.880 0.910 0.970 rg
-BT /F1 7.20 Tf 36.00 306.00 Td (Permanently delete custom profile 'Dakota -- Main Arcs') Tj ET
+BT /F1 7.20 Tf 36.00 306.00 Td (Permanently delete custom profile 'My Main Arcs 1-4') Tj ET
 Q
 q
 0.880 0.910 0.970 rg
@@ -2777,7 +2777,7 @@ BT /F3 6.60 Tf 38.00 529.00 Td (   6. [preset] All Books Reader        |  34 boo
 Q
 q
 0.520 0.860 0.680 rg
-BT /F3 6.60 Tf 38.00 515.60 Td (   7. [custom] Dakota Custom           |  17 books  |  Main Arcs 1-4 + 1 Legend) Tj ET
+BT /F3 6.60 Tf 38.00 515.60 Td (   7. [custom] Custom Arcs + Legend    |  17 books  |  Main Arcs 1-4 + 1 Legend) Tj ET
 Q
 q
 0.940 0.680 0.280 rg
@@ -3012,14 +3012,14 @@ xref
 0000025510 00000 n 
 0000036196 00000 n 
 0000036343 00000 n 
-0000045716 00000 n 
-0000045864 00000 n 
-0000055478 00000 n 
-0000055626 00000 n 
-0000063693 00000 n 
-0000063841 00000 n 
+0000045706 00000 n 
+0000045854 00000 n 
+0000055468 00000 n 
+0000055616 00000 n 
+0000063683 00000 n 
+0000063831 00000 n 
 trailer
 << /Size 18 /Root 17 0 R >>
 startxref
-63891
+63881
 %%EOF

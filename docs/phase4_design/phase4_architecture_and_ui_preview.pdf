@@ -523,7 +523,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 9315 >>
+<< /Length 9305 >>
 stream
 q
 1.00 w
@@ -599,7 +599,7 @@ q
 Q
 q
 0.950 0.960 0.990 rg
-BT /F1 7.10 Tf 72.00 631.00 Td (Dakota -- Main Arcs 1-4 + Darkstalker) Tj ET
+BT /F1 7.10 Tf 72.00 631.00 Td (My Main Arcs 1-4 + Darkstalker) Tj ET
 Q
 q
 0.820 0.860 0.940 rg
@@ -796,7 +796,7 @@ BT /F2 8.00 Tf 36.00 329.00 Td (Confirm Delete \(<dialog id='confirmDialog'>\)) 
 Q
 q
 0.880 0.910 0.970 rg
-BT /F1 7.20 Tf 36.00 306.00 Td (Permanently delete custom profile 'Dakota -- Main Arcs') Tj ET
+BT /F1 7.20 Tf 36.00 306.00 Td (Permanently delete custom profile 'My Main Arcs 1-4') Tj ET
 Q
 q
 0.880 0.910 0.970 rg
@@ -2041,14 +2041,14 @@ xref
 0000000386 00000 n 
 0000011067 00000 n 
 0000011213 00000 n 
-0000020580 00000 n 
-0000020726 00000 n 
-0000032347 00000 n 
-0000032494 00000 n 
-0000042103 00000 n 
-0000042251 00000 n 
+0000020570 00000 n 
+0000020716 00000 n 
+0000032337 00000 n 
+0000032484 00000 n 
+0000042093 00000 n 
+0000042241 00000 n 
 trailer
 << /Size 14 /Root 13 0 R >>
 startxref
-42301
+42291
 %%EOF

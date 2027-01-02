@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wings of Fire Lore Assistant — Phase 5 (v0.5.0) UI, Info (i) Badges &amp; Help Modal Preview</title>
+  <style>
+    /* 100% Self-Contained Offline Phase 5 Preview (Zero external CDN required) */
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1017;
+      --sidebar: #141822;
+      --surface: #1b2130;
+      --surface-2: #242c40;
+      --border: #2f3852;
+      --border-strong: #465378;
+      --text: #eef1f8;
+      --muted: #9ca7c4;
+      --accent: #e09f3e;
+      --accent-hover: #ebb055;
+      --accent-fg: #151109;
+      --warn: #f4a261;
+      --warn-bg: rgba(224, 159, 62, 0.12);
+      --warn-border: rgba(244, 162, 97, 0.42);
+      --danger: #e76f51;
+      --ok: #52b788;
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.5);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #faf6ed;
+      --sidebar: #f0e8d8;
+      --surface: #ffffff;
+      --surface-2: #f5efe2;
+      --border: #d8ccb6;
+      --border-strong: #b9a789;
+      --text: #211c14;
+      --muted: #695c49;
+      --accent: #b5651d;
+      --accent-hover: #9b5416;
+      --accent-fg: #ffffff;
+      --warn: #9c4a00;
+      --warn-bg: rgba(181, 101, 29, 0.09);
+      --warn-border: rgba(156, 74, 0, 0.35);
+      --danger: #c0392b;
+      --ok: #2d6a4f;
+      --shadow-lg: 0 16px 38px rgba(45, 34, 18, 0.18);
+    }
+    html[data-theme="seawing"] {
+      color-scheme: dark;
+      --bg: #061621;
+      --sidebar: #0a2030;
+      --surface: #0f2c40;
+      --surface-2: #163b54;
+      --border: #1f4f6e;
+      --border-strong: #2f7099;
+      --text: #e6f7ff;
+      --muted: #8ecae6;
+      --accent: #2ec4b6;
+      --accent-hover: #46d6c8;
+      --accent-fg: #041917;
+      --warn: #ffb703;
+      --warn-bg: rgba(46, 196, 182, 0.12);
+      --warn-border: rgba(255, 183, 3, 0.42);
+      --danger: #ef476f;
+      --ok: #57cc99;
+      --shadow-lg: 0 18px 42px rgba(0, 8, 16, 0.58);
+    }
+    html[data-theme="rainwing"] {
+      color-scheme: dark;
+      --bg: #0b1915;
+      --sidebar: #10241e;
+      --surface: #163129;
+      --surface-2: #1e4036;
+      --border: #285548;
+      --border-strong: #3b7a68;
+      --text: #ecfdf5;
+      --muted: #95d5b2;
+      --accent: #52b788;
+      --accent-hover: #69c99c;
+      --accent-fg: #071911;
+      --warn: #ffca3a;
+      --warn-bg: rgba(82, 183, 136, 0.13);
+      --warn-border: rgba(255, 202, 58, 0.4);
+      --danger: #ff595e;
+      --ok: #74c69d;
+      --shadow-lg: 0 18px 42px rgba(0, 12, 8, 0.52);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    button, input, select { font: inherit; color: inherit; }
+
+    /* Top Interactive Preview Switcher Toolbar */
+    .preview-banner {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .viewport-stage {
+      height: calc(100vh - 43px);
+      display: flex;
+      justify-content: center;
+      background: #07090d;
+      overflow: hidden;
+    }
+    .shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+      position: relative;
+      transition: max-width 0.25s ease;
+    }
+    .shell.is-mobile-preview {
+      max-width: 390px;
+      border-left: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    .sidebar {
+      width: 288px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    .shell.is-mobile-preview .sidebar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    .shell.is-mobile-preview .sidebar.drawer-open {
+      transform: translateX(0);
+    }
+    .mobile-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 15;
+    }
+
+    .brand-title { font-weight: 800; color: var(--accent); letter-spacing: 0.06em; font-size: 15px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .label-with-info { display: inline-flex; align-items: center; gap: 5px; }
+    .label-caps { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .badge { font-family: Consolas, monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+
+    /* Phase 5 Contextual Info (i) Badge + Native Top-Layer Popover */
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .info-badge:hover,
+    .info-badge:focus-visible {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .info-popover {
+      margin: 0;
+      position: fixed;
+      inset: auto;
+      max-width: min(290px, 88vw);
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-lg);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .info-popover-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .info-popover p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .select, .input {
+      width: 100%; max-width: 100%; min-width: 0;
+      padding: 6px 9px; border-radius: 7px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-2); font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn-accent { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .thread-btn {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px;
+      background: transparent; border: 1px solid var(--border); cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;
+    }
+    .thread-btn.active { background: var(--surface-2); border-color: var(--accent); }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      padding: 9px 15px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .topbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    .chat-canvas {
+      flex: 1; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Phase 5 Minimalistic Welcome Card (No verbose preset/mechanism paragraph!) */
+    .welcome-minimal {
+      max-width: 580px;
+      margin: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .welcome-minimal h1 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--accent);
+    }
+    .welcome-sub {
+      margin: -6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .starter-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .starter-chip:hover { border-color: var(--accent); }
+
+    .msg-user-row { display: flex; justify-content: flex-end; }
+    .msg-user {
+      max-width: 540px; padding: 9px 14px; border-radius: 14px 14px 4px 14px;
+      background: var(--accent); color: var(--accent-fg); font-weight: 600;
+    }
+    .msg-asst {
+      max-width: 720px; padding: 13px 15px; border-radius: 14px 14px 14px 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .cite {
+      font-family: Consolas, monospace; font-size: 11px;
+      padding: 2px 7px; border-radius: 5px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .cite.is-spoiler { color: var(--warn); border-color: var(--warn-border); }
+
+    /* Phase 5 Duration-Free Hold-to-Unseal Spoiler Curtain */
+    .curtain {
+      margin-top: 4px; padding: 12px; border-radius: 10px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .blurred { filter: blur(5.5px); user-select: none; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .book-pill {
+      padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .book-pill.on { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .hold-btn {
+      position: relative; overflow: hidden; width: 100%;
+      padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--accent);
+      background: var(--surface-2); font-weight: 700; cursor: pointer;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    .hold-fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: var(--accent); opacity: 0.36; pointer-events: none;
+    }
+    .hold-text { position: relative; z-index: 1; }
+
+    .composer-wrap {
+      padding: 10px 16px 8px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .composer-row { display: flex; gap: 8px; max-width: 820px; width: 100%; margin: 0 auto; }
+    .fan-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fan-footer button {
+      background: none; border: none; padding: 0;
+      color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 11px;
+    }
+
+    /* Native <dialog> Modals (Help & Legal + Profile Picker) */
+    dialog {
+      border: 1px solid var(--border-strong); border-radius: 12px;
+      background: var(--surface); color: var(--text);
+      max-width: 680px; width: 93vw; padding: 0;
+      box-shadow: var(--shadow-lg);
+    }
+    dialog::backdrop { background: rgba(4, 7, 14, 0.68); backdrop-filter: blur(3px); }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-title { margin: 0; font-size: 16px; color: var(--accent); }
+    .modal-body { padding: 14px 16px; max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .help-card {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .help-card h3 {
+      margin: 0;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .help-card p {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--muted);
+    }
+    .legal-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .legal-box strong { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <div>
+      <strong>Phase 5 (v0.5.0) Offline UI Preview</strong> — Test Minimalistic Welcome, <code>ⓘ</code> Info Badges, Duration-Free Hold Curtain &amp; <code>? Help</code> Modal
+    </div>
+    <div class="preview-controls">
+      <button type="button" class="btn" id="viewWelcomeBtn">Minimal Welcome View</button>
+      <button type="button" class="btn btn-accent" id="viewChatBtn">Chat + Hold Curtain View</button>
+      <button type="button" class="btn" id="toggleMobileBtn">Mobile 390px View</button>
+      <button type="button" class="btn" id="openHelpPreviewBtn">Open ? Help &amp; Legal Modal</button>
+    </div>
+  </div>
+
+  <div class="viewport-stage">
+    <div id="appShell" class="shell">
+      <div id="mobileBackdrop" class="mobile-backdrop" hidden></div>
+
+      <!-- LEFT SIDEBAR -->
+      <aside id="sidebarDrawer" class="sidebar">
+        <div class="row-between">
+          <div>
+            <div class="brand-title">WINGS OF FIRE</div>
+            <div class="brand-sub">Spoiler-Safe Lore Assistant</div>
+          </div>
+          <button type="button" class="btn" id="closeDrawerBtn" hidden>✕</button>
+        </div>
+
+        <section class="panel">
+          <div class="row-between">
+            <span class="label-with-info">
+              <span class="label-caps">Reader Profile</span>
+              <button type="button" class="info-badge" data-popover="popProfile" aria-label="About Reader Profiles">i</button>
+            </span>
+            <span class="badge">PRESET</span>
+          </div>
+          <select class="select" aria-label="Choose reader profile">
+            <option>[preset] Book 1 Reader (1 book)</option>
+            <option>[preset] Main Arcs 1-4 Only (16 books)</option>
+            <option>[custom] My Arcs 1-2 Profile (10 books)</option>
+          </select>
+          <div style="font-size: 12px; color: var(--muted);">Finished Book 1 only</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn">+ New</button>
+            <button type="button" class="btn">Clone Preset</button>
+          </div>
+        </section>
+
+        <section class="panel" style="flex: 1;">
+          <div class="row-between">
+            <span class="label-with-info">
+              <span class="label-caps">Private Threads</span>
+              <button type="button" class="info-badge" data-popover="popThreads" aria-label="About Private Threads">i</button>
+            </span>
+            <button type="button" class="btn btn-accent" id="sidebarNewChatBtn">+ New Chat</button>
+          </div>
+          <button type="button" class="thread-btn active" id="threadSunnyBtn">Tell me about Sunny</button>
+          <button type="button" class="thread-btn">How do 1, 2, and 3 moons work?</button>
+        </section>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-group">
+            <button type="button" class="btn" id="openDrawerBtn" hidden>☰ Profiles</button>
+            <span class="pill">
+              <span>1 / 34 Books (Effective: 2) · Warn &amp; Confirm</span>
+              <button type="button" class="info-badge" data-popover="popHorizon" aria-label="About Reading Horizon and Effective Count">i</button>
+            </span>
+            <span class="pill">
+              <span class="dot"></span>
+              <span>gemini-3.5-flash-lite · Hybrid RRF</span>
+            </span>
+          </div>
+
+          <div class="topbar-group">
+            <select id="themePicker" class="select" style="width: auto;" aria-label="Color theme">
+              <option value="dark">Dark (Obsidian)</option>
+              <option value="light">Light (Parchment)</option>
+              <option value="seawing">SeaWing (Deep Sea)</option>
+              <option value="rainwing">RainWing (Canopy)</option>
+            </select>
+            <button type="button" class="btn" id="topbarHelpBtn" title="How Spoiler Shield works &amp; Fan Disclosure">? Help</button>
+          </div>
+        </header>
+
+        <!-- VIEW A: MINIMALISTIC WELCOME STATE (Phase 5 Refinement) -->
+        <section id="welcomeCanvas" class="chat-canvas" hidden>
+          <div class="welcome-minimal">
+            <h1>Welcome, Book 1 Reader</h1>
+            <p class="welcome-sub">Ask any <em>Wings of Fire</em> lore question within your reading horizon.</p>
+            <div class="starter-chips">
+              <button type="button" class="starter-chip" data-sample="Tell me about Sunny">Tell me about Sunny</button>
+              <button type="button" class="starter-chip" data-sample="Why is Clay fireproof?">Why is Clay fireproof?</button>
+              <button type="button" class="starter-chip" data-sample="Who is Fatespeaker?">Who is Fatespeaker?</button>
+              <button type="button" class="starter-chip" data-sample="Does Queen Scarlet survive past Book 1?">Does Queen Scarlet survive past Book 1?</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW B: CHAT + DURATION-FREE HOLD CURTAIN (Phase 5 Refinement) -->
+        <section id="chatCanvas" class="chat-canvas">
+          <div class="msg-user-row">
+            <div class="msg-user">Tell me about Sunny</div>
+          </div>
+
+          <div class="msg-asst">
+            <div class="row-between" style="font-size: 12px;">
+              <strong style="color: var(--accent);">Lore Scholar</strong>
+              <span style="font-family: Consolas, monospace; color: var(--muted);">hybrid</span>
+            </div>
+            <div>
+              In Book 1, Sunny is raised under the mountain alongside Clay, Tsunami, Glory, and Starflight. Unlike typical SandWings, she has golden scales, green eyes, and lacks a venomous tail barb—making her guardians call her "wrong" for the prophecy [The Dragonet Prophecy, Ch. 1-5].
+            </div>
+            <div>
+              <span class="cite">[The Dragonet Prophecy, Ch. 1-5]</span>
+            </div>
+
+            <!-- DURATION-FREE HOLD METER CURTAIN -->
+            <div id="demoCurtain" class="curtain">
+              <div id="curtainLockedView">
+                <div class="blurred" style="font-size: 12.5px; margin-bottom: 8px;">
+                  Shielded canon passages (3 matching entries) exist in The Brightest Night &amp; Legends: Darkstalker. Hold the seal below to unlock for this question only.
+                </div>
+                <div class="row-between" style="margin-bottom: 7px;">
+                  <span class="label-with-info">
+                    <strong style="font-size: 12.5px; color: var(--warn);">Spoiler Shield Curtain (3 locked matches) — toggle books to reveal once</strong>
+                    <button type="button" class="info-badge" data-popover="popCurtain" aria-label="About One-Time Spoiler Curtain">i</button>
+                  </span>
+                </div>
+                <div class="pills" style="margin-bottom: 9px;">
+                  <button type="button" class="book-pill on" data-book="b5">✓ The Brightest Night</button>
+                  <button type="button" class="book-pill on" data-book="ds">✓ Legends: Darkstalker</button>
+                </div>
+                <!-- Notice: "1.1s" duration number is hidden; smooth progress bar fills silently! -->
+                <button type="button" class="hold-btn" id="demoHoldBtn">
+                  <div class="hold-fill" id="demoHoldFill"></div>
+                  <span class="hold-text" id="demoHoldLabel">Press &amp; Hold to Unseal Curtain (2 books · This Question Only)</span>
+                </button>
+              </div>
+
+              <div id="curtainRevealedView" hidden>
+                <div class="row-between" style="margin-bottom: 6px;">
+                  <strong style="font-size: 12.5px; color: var(--warn);">One-Time Spoiler Reveal (Saved Profile Unchanged)</strong>
+                  <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn" id="reblurBtn">Re-Blur Curtain</button>
+                    <button type="button" class="btn" id="resetCurtainBtn">Reset Demo</button>
+                  </div>
+                </div>
+                <div id="revealedBody" style="font-size: 13.5px; margin-bottom: 7px;">
+                  In <em>The Brightest Night</em>, Sunny discovers she is a SandWing-NightWing hybrid: her mother is Outclaw leader Thorn (later crowned Queen Thorn) and her father is NightWing animus Stonemover [The Brightest Night, Ch. 10-28].
+                </div>
+                <div id="revealedCites">
+                  <span class="cite is-spoiler">[The Brightest Night, Ch. 10-28] [SPOILER]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="composer-wrap">
+          <div class="composer-row">
+            <input type="text" class="input" placeholder="Ask a Wings of Fire lore question (Enter to send)..." />
+            <button type="button" class="btn btn-accent">Ask Lore</button>
+          </div>
+          <div class="fan-footer">
+            Unofficial non-commercial fan project · <em>Wings of Fire</em>® © Tui T. Sutherland &amp; Scholastic Inc. ·
+            <button type="button" id="footerLegalBtn">Help &amp; Copyright Notice</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- TOP-LAYER CONTEXTUAL (i) POPOVERS -->
+  <div id="popProfile" class="info-popover" popover="auto">
+    <div class="info-popover-title">Reader Profiles</div>
+    <p>Choose a built-in reading milestone or create your own custom book list. Answers only draw from books unlocked in your active profile.</p>
+  </div>
+
+  <div id="popThreads" class="info-popover" popover="auto">
+    <div class="info-popover-title">Isolated Private Threads</div>
+    <p>Each profile keeps its own separate chat history so questions and titles from an All-Books profile never appear inside an earlier-book profile.</p>
+  </div>
+
+  <div id="popHorizon" class="info-popover" popover="auto">
+    <div class="info-popover-title">Saved vs. Effective Books</div>
+    <p>Unlocking a prose novel automatically unlocks its paired Graphic Novel adaptation (and vice versa), expanding your effective spoiler-safe horizon.</p>
+  </div>
+
+  <div id="popCurtain" class="info-popover" popover="auto">
+    <div class="info-popover-title">One-Time Hold-to-Unseal Curtain</div>
+    <p>Uncheck any books you still want shielded, then press and hold until the meter fills. Your saved profile stays unchanged and you can re-blur anytime.</p>
+  </div>
+
+  <!-- NEW PHASE 5 MODAL: HELP, SPOILER GUIDE & COPYRIGHT DISCLOSURE (<dialog id="helpDialog">) -->
+  <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
+    <div class="modal-head">
+      <h2 id="helpDialogTitle" class="modal-title">Help, Spoiler Shield Guide &amp; Fan Disclosure</h2>
+      <button type="button" class="btn" id="closeHelpBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-grid">
+        <div class="help-card">
+          <h3>1. How the Spoiler Shield Works</h3>
+          <p>Before the AI writes a single word, SQLite pre-filters every lore passage to your unlocked books. If 0 unlocked passages match a future-book topic, the AI model is skipped completely (0% pretraining leak risk).</p>
+        </div>
+        <div class="help-card">
+          <h3>2. Warn &amp; Confirm vs. Strict Shield</h3>
+          <p><strong>Warn &amp; Confirm</strong> shows a frosted Spoiler Curtain naming locked books that hold extra lore. <strong>Strict Shield</strong> hides all locked-book hints and disables one-time reveals.</p>
+        </div>
+        <div class="help-card">
+          <h3>3. Hold-to-Unseal &amp; Re-Blur</h3>
+          <p>Toggle which locked books to include, then press and hold the seal until the progress bar fills (preventing accidental mobile taps). Revealed spoilers never alter your saved profile and stay isolated from future turns.</p>
+        </div>
+        <div class="help-card">
+          <h3>4. Graphic Novel Equivalence &amp; Offline Mode</h3>
+          <p>Unlocking Graphic Novels 1–9 or <em>Darkstalker GN</em> automatically unlocks their paired canon prose lore. If Wi-Fi drops, queries degrade gracefully to 100% local SQLite FTS5 search.</p>
+        </div>
+      </div>
+
+      <div class="legal-box">
+        <strong>Unofficial Fan Project &amp; Copyright Disclosure (LICENSE / NOTICE.md)</strong>
+        <div>
+          <em>Wings of Fire Lore Assistant</em> (<code>v0.5.0</code>) is an independent, non-commercial, open-source Computer Science &amp; AI Engineering educational project. It is <strong>not affiliated with, endorsed, sponsored, or approved by Tui T. Sutherland, Scholastic Inc., Mike Holmes, or any official rights holders</strong>.
+        </div>
+        <div>
+          <em>Wings of Fire</em>®, all book titles, character names, dragon tribes, locations, and story concepts are the copyrighted works and trademarks of <strong>Tui T. Sutherland</strong> and <strong>Scholastic Inc.</strong> This project hosts <strong>zero verbatim book prose, ebooks, or Graphic Novel artwork</strong>—only original factual reference summaries with chapter citations. Open-source MIT licensing applies strictly to original software code, excluding all third-party <em>Wings of Fire</em> intellectual property.
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-accent" id="doneHelpBtn">Got It</button>
+    </div>
+  </dialog>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const shell = document.getElementById("appShell");
+    const drawer = document.getElementById("sidebarDrawer");
+    const backdrop = document.getElementById("mobileBackdrop");
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const welcomeCanvas = document.getElementById("welcomeCanvas");
+    const chatCanvas = document.getElementById("chatCanvas");
+    const helpDialog = document.getElementById("helpDialog");
+
+    document.getElementById("themePicker").addEventListener("change", (e) => {
+      htmlEl.setAttribute("data-theme", e.target.value);
+    });
+
+    function showWelcome(on) {
+      welcomeCanvas.hidden = !on;
+      chatCanvas.hidden = on;
+      document.getElementById("viewWelcomeBtn").classList.toggle("btn-accent", on);
+      document.getElementById("viewChatBtn").classList.toggle("btn-accent", !on);
+    }
+    document.getElementById("viewWelcomeBtn").addEventListener("click", () => showWelcome(true));
+    document.getElementById("viewChatBtn").addEventListener("click", () => showWelcome(false));
+    document.getElementById("sidebarNewChatBtn").addEventListener("click", () => showWelcome(true));
+    document.getElementById("threadSunnyBtn").addEventListener("click", () => showWelcome(false));
+    for (const chip of document.querySelectorAll(".starter-chip")) {
+      chip.addEventListener("click", () => showWelcome(false));
+    }
+
+    function setDrawer(open) {
+      drawer.classList.toggle("drawer-open", open);
+      backdrop.hidden = !open;
+    }
+    document.getElementById("toggleMobileBtn").addEventListener("click", () => {
+      const mobile = shell.classList.toggle("is-mobile-preview");
+      openDrawerBtn.hidden = !mobile;
+      closeDrawerBtn.hidden = !mobile;
+      setDrawer(false);
+    });
+    openDrawerBtn.addEventListener("click", () => setDrawer(true));
+    closeDrawerBtn.addEventListener("click", () => setDrawer(false));
+    backdrop.addEventListener("click", () => setDrawer(false));
+
+    // Position and toggle native Top-Layer Popovers beside each (i) badge
+    for (const badge of document.querySelectorAll(".info-badge")) {
+      badge.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById(badge.dataset.popover);
+        if (!pop) return;
+        const isOpen = pop.matches(":popover-open");
+        if (isOpen) {
+          pop.hidePopover();
+          return;
+        }
+        const rect = badge.getBoundingClientRect();
+        pop.showPopover();
+        const popW = pop.offsetWidth || 260;
+        const left = Math.max(10, Math.min(rect.left - 8, window.innerWidth - popW - 10));
+        const top = Math.min(rect.bottom + 7, window.innerHeight - (pop.offsetHeight || 110) - 10);
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      });
+    }
+
+    // Help & Legal Modal
+    const openHelp = () => helpDialog.showModal();
+    document.getElementById("openHelpPreviewBtn").addEventListener("click", openHelp);
+    document.getElementById("topbarHelpBtn").addEventListener("click", openHelp);
+    document.getElementById("footerLegalBtn").addEventListener("click", openHelp);
+    document.getElementById("closeHelpBtn").addEventListener("click", () => helpDialog.close());
+    document.getElementById("doneHelpBtn").addEventListener("click", () => helpDialog.close());
+    let backdropDown = false;
+    helpDialog.addEventListener("pointerdown", (e) => { backdropDown = e.target === helpDialog; });
+    helpDialog.addEventListener("click", (e) => {
+      if (backdropDown && e.target === helpDialog) helpDialog.close();
+      backdropDown = false;
+    });
+
+    // Interactive Duration-Free Hold-to-Unseal Demo
+    const pills = [...document.querySelectorAll(".book-pill")];
+    const holdBtn = document.getElementById("demoHoldBtn");
+    const holdFill = document.getElementById("demoHoldFill");
+    const holdLabel = document.getElementById("demoHoldLabel");
+    const lockedView = document.getElementById("curtainLockedView");
+    const revealedView = document.getElementById("curtainRevealedView");
+    const revealedBody = document.getElementById("revealedBody");
+    const revealedCites = document.getElementById("revealedCites");
+    const reblurBtn = document.getElementById("reblurBtn");
+
+    function syncHoldLabel() {
+      const selected = pills.filter((p) => p.classList.contains("on")).length;
+      holdBtn.disabled = selected === 0;
+      holdLabel.textContent = selected === 0
+        ? "Select at least 1 locked book above"
+        : `Press & Hold to Unseal Curtain (${selected} book${selected === 1 ? "" : "s"} · This Question Only)`;
+    }
+    for (const pill of pills) {
+      pill.addEventListener("click", () => {
+        const on = pill.classList.toggle("on");
+        const title = pill.textContent.replace(/^[✓+]\s*/, "");
+        pill.textContent = `${on ? "✓ " : "+ "}${title}`;
+        syncHoldLabel();
+      });
+    }
+
+    let raf = null;
+    let t0 = 0;
+    const HOLD_MS = 1100;
+    function cancelHold() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      holdFill.style.width = "0%";
+    }
+    function tick(now) {
+      const pct = Math.min(100, ((now - t0) / HOLD_MS) * 100);
+      holdFill.style.width = `${pct}%`;
+      if (pct >= 100) {
+        cancelHold();
+        lockedView.hidden = true;
+        revealedView.hidden = false;
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    holdBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+    holdBtn.addEventListener("pointerdown", (e) => {
+      if (holdBtn.disabled) return;
+      e.preventDefault();
+      t0 = performance.now();
+      raf = requestAnimationFrame(tick);
+    });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel", "blur"]) {
+      holdBtn.addEventListener(ev, cancelHold);
+    }
+
+    let blurred = false;
+    reblurBtn.addEventListener("click", () => {
+      blurred = !blurred;
+      revealedBody.classList.toggle("blurred", blurred);
+      revealedCites.classList.toggle("blurred", blurred);
+      reblurBtn.textContent = blurred ? "Unblur Curtain" : "Re-Blur Curtain";
+    });
+    document.getElementById("resetCurtainBtn").addEventListener("click", () => {
+      blurred = false;
+      revealedBody.classList.remove("blurred");
+      revealedCites.classList.remove("blurred");
+      reblurBtn.textContent = "Re-Blur Curtain";
+      revealedView.hidden = true;
+      lockedView.hidden = false;
+    });
+  </script>
+</body>
+</html>

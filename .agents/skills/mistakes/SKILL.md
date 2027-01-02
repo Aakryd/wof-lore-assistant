@@ -12,8 +12,8 @@ description: >-
 Use this skill whenever the user invokes `/mistakes` (with or without an inline argument such as `once`, `on`, `off`, or `status`).
 
 ## 1. Check Current Lock State
-1. Read `~/.gemini/config/rules/mistakes-log.md` (`C:\Users\Dakota\.gemini\config\rules\mistakes-log.md` on Windows) to inspect `- **Current Mode:**` (`READ_ONLY` vs. `AGENT_WRITABLE`).
-2. Locate the active project's `MISTAKES.md` (workspace root if mounted, otherwise `C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant\MISTAKES.md`).
+1. Read `~/.gemini/config/rules/mistakes-log.md` (`$HOME\.gemini\config\rules\mistakes-log.md` on Windows) to inspect `- **Current Mode:**` (`READ_ONLY` vs. `AGENT_WRITABLE`).
+2. Locate the active project's `MISTAKES.md` in the repository root (`./MISTAKES.md`).
 
 ## 2. Prompt With Options (Unless Specified Inline)
 - If the user already wrote an explicit inline choice (e.g., `/mistakes once`, `/mistakes on`, `/mistakes off`, `/mistakes status`), execute that choice directly without asking again.

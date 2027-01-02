@@ -625,7 +625,7 @@ def build_page_modals_and_mobile(header_title: str, page_num: int, total: int) -
 
     c.text(mx + 12, my + 40, "Profile Display Name", font="F2", size=7.0, color=(0.82, 0.86, 0.94))
     c.rect(mx + 12, my + 45, 228, 19, fill=(0.16, 0.20, 0.28), stroke=(0.28, 0.35, 0.48), line_width=0.7)
-    c.text(mx + 18, my + 57, "Dakota -- Main Arcs 1-4 + Darkstalker", font="F1", size=7.1, color=(0.95, 0.96, 0.99))
+    c.text(mx + 18, my + 57, "My Main Arcs 1-4 + Darkstalker", font="F1", size=7.1, color=(0.95, 0.96, 0.99))
 
     c.text(mx + 252, my + 40, "Spoiler Shield Mode", font="F2", size=7.0, color=(0.82, 0.86, 0.94))
     c.rect(mx + 252, my + 45, 240, 19, fill=(0.16, 0.20, 0.28), stroke=(0.28, 0.35, 0.48), line_width=0.7)
@@ -681,7 +681,7 @@ def build_page_modals_and_mobile(header_title: str, page_num: int, total: int) -
     c.rect(26, 448, 268, 132, fill=(0.12, 0.15, 0.21), stroke=(0.90, 0.43, 0.32), line_width=1.1)
     c.rect(26, 448, 268, 24, fill=(0.10, 0.12, 0.17), stroke=(0.22, 0.27, 0.38), line_width=0.6)
     c.text(36, 463, "Confirm Delete (<dialog id='confirmDialog'>)", font="F2", size=8.0, color=(0.94, 0.68, 0.28))
-    c.text(36, 486, "Permanently delete custom profile 'Dakota -- Main Arcs'", font="F1", size=7.2, color=(0.88, 0.91, 0.97))
+    c.text(36, 486, "Permanently delete custom profile 'My Main Arcs 1-4'", font="F1", size=7.2, color=(0.88, 0.91, 0.97))
     c.text(36, 498, "and its private chat threads? (Preset profiles are", font="F1", size=7.2, color=(0.88, 0.91, 0.97))
     c.text(36, 510, "read-only and hide the Delete button completely.)", font="F1", size=7.2, color=(0.64, 0.70, 0.82))
     c.rect(114, 548, 74, 20, fill=(0.18, 0.22, 0.31), stroke=(0.88, 0.62, 0.24), line_width=0.9)
@@ -950,7 +950,7 @@ def build_page_cli_and_sync(version: str, test_count: int, total: int = 6) -> Pd
         ("   4. [preset] Arcs 1-2 + Darkstalker  |  11 books  |  Books 1-10 plus Legends: Darkstalker", (0.86, 0.90, 0.96)),
         ("   5. [preset] Main Arcs 1-4 Only      |  16 books  |  Books 1-16 unlocked; side books locked", (0.86, 0.90, 0.96)),
         ("   6. [preset] All Books Reader        |  34 books  |  Complete catalog unlocked (all 34 entries)", (0.86, 0.90, 0.96)),
-        ("   7. [custom] Dakota Custom           |  17 books  |  Main Arcs 1-4 + 1 Legend", (0.52, 0.86, 0.68)),
+        ("   7. [custom] Custom Arcs + Legend    |  17 books  |  Main Arcs 1-4 + 1 Legend", (0.52, 0.86, 0.68)),
         ("   N. Create a new custom profile      |   D. Delete a custom profile (Requires uppercase 'Y')", (0.94, 0.68, 0.28)),
         ("", (0.9, 0.9, 0.9)),
         ("Commands: '/switch' | '/new' (+id/-grp) | '/edit' | '/delete' | '/profile' | '/mode' | '/clear' | '/quit'", (0.68, 0.76, 0.88)),

@@ -21,6 +21,9 @@ description: Project-specific agent guardrails for the Wings of Fire Lore Assist
 - **Multi-PC Handoff (`/sync-pc`):** When the user runs `/sync-pc` (or asks to swap PCs), follow `.agents/skills/sync-pc/SKILL.md`.
 - Always inspect `git status` before staging so secrets (`.env`) and generated databases (`data/*.db`) are never pushed to the public repository.
 
+## Author Privacy & Attribution
+- **Never expose the developer's personal real name or local OS username paths:** Do not include the developer's personal name or local home-directory paths (e.g., `C:\Users\<username>\...`) anywhere in source code, comments, UI placeholders, CLI prompts, test fixtures, HTML/PDF/DOCX previews, commit messages, or tracked `.agents/` files. Use neutral examples (`"My Main Arcs Profile"`, `custom_reader`, `path/to/wof-lore-assistant`, `$HOME/.gemini/...`) and the GitHub handle `Aakryd` unless the developer explicitly asks to credit project design and purpose.
+
 ## Copyright, Intellectual Property & Fan-Project Guardrails
 - **Zero Copyrighted Text or Artwork Redistribution:** Never commit, bundle, or redistribute verbatim *Wings of Fire* book prose, chapter transcripts, ebooks, audiobooks, or Graphic Novel artwork. All tracked `data/lore/*.json` entries must consist strictly of **original, transformative factual summaries** written in our own words with book/chapter citation pointers.
 - **Visible Fan-Project Disclosure:** Maintain clear unofficial, non-commercial fan/educational disclosures (attributing *Wings of Fire* trademarks and copyrights to Tui T. Sutherland and Scholastic Inc., and separating the open-source code license from third-party IP) across `README.md`, `NOTICE.md` / `LICENSE`, the CLI, and the Web UI `Help` / footer before final release.

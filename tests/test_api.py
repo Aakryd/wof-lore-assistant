@@ -130,7 +130,7 @@ def test_user_profile_crud_and_preset_deletion_403(
     created = client.post(
         "/users",
         json={
-            "display_name": "Dakota Custom",
+            "display_name": "Skyfire Custom",
             "preset_key": "main_arcs_all",
             "add_book_ids": ["legends_darkstalker"],
         },

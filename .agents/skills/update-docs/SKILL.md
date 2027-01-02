@@ -15,7 +15,7 @@ Use this skill whenever the user invokes `/update-docs` (optionally with `includ
 
 ## 1. Detect All Changes Since Last Document Modification
 
-1. **Locate active project root:** Use the mounted workspace root if open; otherwise default to `C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant`.
+1. **Locate active project root:** Use the repository root containing `pyproject.toml` (mounted workspace root or active project checkout).
 2. **Diff against last doc update:**
    - Find the most recent commit touching `docs/` (`git log -n 1 --format=%H -- docs/`) and `MISTAKES.md` (`git log -n 1 --format=%H -- MISTAKES.md`).
    - Inspect `git status -sb`, `git log --oneline <last_doc_commit>..HEAD`, and `git diff --stat <last_doc_commit>` (plus uncommitted working-tree diffs).
@@ -24,7 +24,7 @@ Use this skill whenever the user invokes `/update-docs` (optionally with `includ
 
 ## 2. Coordinate `MISTAKES.md` With the `/mistakes` Lock Controller
 
-1. Read `~/.gemini/config/rules/mistakes-log.md` (`C:\Users\Dakota\.gemini\config\rules\mistakes-log.md` on Windows) and inspect `- **Current Mode:**`:
+1. Read `~/.gemini/config/rules/mistakes-log.md` (`$HOME\.gemini\config\rules\mistakes-log.md` on Windows) and inspect `- **Current Mode:**`:
    - **If `Current Mode` is `AGENT_WRITABLE` (`/mistakes` toggled ON):**
      - **Do not prompt.** Automatically include `MISTAKES.md` in this run whenever there are unlogged bugs, false assumptions, or surprises since `MISTAKES.md` was last updated.
    - **If `Current Mode` is `READ_ONLY` (locked by default):**

@@ -675,7 +675,7 @@ def _create_custom_profile_wizard(
     display_name = ""
     while not display_name:
         display_name = (
-            input("Profile display name (e.g. 'Dakota - Main Arcs'): ")
+            input("Profile display name (e.g. 'My Main Arcs Profile'): ")
             .replace("\x00", "")
             .strip()[:80]
         )

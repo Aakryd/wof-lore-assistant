@@ -54,16 +54,16 @@ def test_custom_profiles_can_be_deleted_while_presets_remain_protected(
     custom = create_user(
         conn,
         catalog,
-        user_id="custom_dakota",
-        display_name="Dakota Custom",
+        user_id="custom_reader",
+        display_name="Custom Reader",
         unlocked_book_ids=catalog.preset_book_ids("main_arcs_all"),
     )
     assert custom.is_preset is False
 
-    assert delete_user(conn, "custom_dakota") is True
-    assert delete_user(conn, "custom_dakota") is False
+    assert delete_user(conn, "custom_reader") is True
+    assert delete_user(conn, "custom_reader") is False
     with pytest.raises(KeyError):
-        get_user(conn, "custom_dakota")
+        get_user(conn, "custom_reader")
 
 
 def test_existing_legacy_preset_rows_upgrade_to_protected_automatically(
@@ -97,8 +97,8 @@ def test_profile_table_displays_name_book_count_and_description(
     create_user(
         conn,
         catalog,
-        user_id="custom_dakota",
-        display_name="Dakota Main Arcs",
+        user_id="custom_main_arcs",
+        display_name="Custom Main Arcs",
         unlocked_book_ids=catalog.preset_book_ids("main_arcs_all") | {"legends_darkstalker"},
     )
 
@@ -108,7 +108,7 @@ def test_profile_table_displays_name_book_count_and_description(
     assert "[preset] Book 1 Reader" in table
     assert "1 book " in table
     assert "Finished Book 1 only" in table
-    assert "[custom] Dakota Main Arcs" in table
+    assert "[custom] Custom Main Arcs" in table
     assert "17 books" in table
     # Auto-summarized description when no manual description was passed
     assert "Main Arcs 1-4 + 1 Legend" in table

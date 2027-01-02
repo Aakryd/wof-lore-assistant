@@ -299,7 +299,7 @@ flowchart LR
 ## 4. Quick Commands & Environment Notes
 
 ```powershell
-cd C:\Users\Dakota\.gemini\antigravity\scratch\wof-lore-assistant
+cd path\to\wof-lore-assistant
 .\.venv\Scripts\Activate.ps1
 
 # Run the full offline test suite (80 tests, 0 warnings)
