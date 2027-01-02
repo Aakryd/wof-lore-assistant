@@ -82,7 +82,7 @@ def test_health_and_openapi_docs(
     assert body["status"] == "ok"
     assert body["ai_ready"] is True
     assert body["book_count"] == 34
-    assert body["lore_entry_count"] == 23
+    assert body["lore_entry_count"] >= 60
 
     openapi = client.get("/openapi.json")
     assert openapi.status_code == 200

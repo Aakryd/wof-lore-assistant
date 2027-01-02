@@ -11,6 +11,7 @@ Commands inside the CLI:
     /profile  View which books are unlocked vs locked for the active profile
     /mode     Toggle between AI RAG mode and raw retrieval inspection mode
     /clear    Clear in-session multi-turn conversation history for the active profile
+    /help     View Spoiler Shield guide, project credit, and fan-project copyright notice
     /quit     Exit
 """
 
@@ -268,6 +269,32 @@ def format_profile_table(users: list[UserProfile], catalog: BookCatalog) -> str:
     return "\n".join(lines)
 
 
+def format_cli_help() -> str:
+    """Return the CLI Help guide and Unofficial Fan-Project Copyright Disclosure."""
+    return (
+        f"=== Wings of Fire Lore Assistant (v{__version__}) — Help & Fan Disclosure ===\n"
+        "Commands:\n"
+        "  /switch   Switch active reader profile (or create/delete custom profiles)\n"
+        "  /new      Create a custom saved reader profile (preset + book/group toggles)\n"
+        "  /edit     Edit the active custom profile's unlocked books or spoiler mode\n"
+        "  /delete   Delete a custom reader profile (built-in presets are protected)\n"
+        "  /profile  Inspect unlocked vs. locked books (including GN <-> Prose pairing)\n"
+        "  /mode     Toggle between AI RAG mode and offline retrieval inspection mode\n"
+        "  /clear    Clear in-session multi-turn conversation history for active profile\n"
+        "  /help     Show this help guide and fan-project copyright disclosure\n"
+        "  /quit     Exit the assistant\n\n"
+        "Project Attribution & Copyright Notice (LICENSE / NOTICE.md):\n"
+        "  - Designed and developed by Dakota Ryley Cook as an independent, non-commercial\n"
+        "    Computer Science & AI Engineering educational project (MIT License covers\n"
+        "    original software code only).\n"
+        "  - Unofficial fan tool: NOT affiliated with, endorsed, or approved by\n"
+        "    Tui T. Sutherland, Scholastic Inc., or any official rights holders.\n"
+        "  - Wings of Fire (R), book titles, characters, and dragon tribes are trademarks\n"
+        "    and copyrights of Tui T. Sutherland & Scholastic Inc. Zero verbatim book\n"
+        "    prose or Graphic Novel artwork is hosted or redistributed."
+    )
+
+
 def format_profile_summary(profile: UserProfile, catalog: BookCatalog) -> str:
     """Format a readable breakdown of unlocked vs locked books for a profile."""
     effective = catalog.resolve_effective_unlocked_ids(profile.unlocked_book_ids)
@@ -400,7 +427,7 @@ def main() -> None:
                 f"Spoiler Mode: {active_user.spoiler_mode.value} | Mode: {mode}"
             )
             query = input(
-                "Ask a lore question (or '/switch', '/new', '/edit', '/delete', '/profile', '/mode', '/clear', '/quit'): "
+                "Ask a lore question (or '/switch', '/new', '/edit', '/delete', '/profile', '/mode', '/clear', '/help', '/quit'): "
             ).strip()
             if not query:
                 continue
@@ -425,6 +452,9 @@ def main() -> None:
             if lower == "/clear":
                 history_by_user.pop(active_user.id, None)
                 print("Cleared session conversation history for this profile.")
+                continue
+            if lower in {"/help", "help"}:
+                print("\n" + format_cli_help())
                 continue
             if lower == "/mode":
                 if llm_client is None:

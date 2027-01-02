@@ -1,0 +1,162 @@
+[
+  {
+    "id": "b01_clay_bloodred_egg",
+    "book_id": "main_01",
+    "chapter": "Prologue & Ch. 1-24",
+    "title": "Clay, MudWing Bigwings, and Fireproof Scales",
+    "content": "Clay is the MudWing dragonet of destiny raised under the mountain by the Talons of Peace. He hatched from a rare bloodred egg, which makes his scales impervious to fire—a trait he discovers when Peril's burning scales fail to kill him in Queen Scarlet's arena. Clay later learns his mother Cattail sold his egg for a cow, and meets his loyal MudWing siblings: Reed (their bigwings), Sora, Marsh, Pheasant, his sister Crane (who died in battle), and his youngest brother Umber.",
+    "entity_tags": ["Clay", "MudWings", "Bloodred Egg", "Fireproof", "Umber", "Sora", "Reed", "Marsh", "Cattail", "Dragonets of Destiny"]
+  },
+  {
+    "id": "b01_sunny_intro",
+    "book_id": "main_01",
+    "chapter": "Ch. 1-5",
+    "title": "Sunny's Early Mystery Under the Mountain",
+    "content": "Sunny is raised as the SandWing dragonet of destiny alongside Clay, Tsunami, Glory, and Starflight. Unlike ordinary SandWings, Sunny is unusually small, brightly golden-scaled with moss-green eyes, and completely lacks a venomous barbed tail, making her harsh guardians complain that she looks wrong for the prophecy.",
+    "entity_tags": ["Sunny", "SandWings", "Dragonets of Destiny"]
+  },
+  {
+    "id": "b01_guardians_and_prophecy_eggs",
+    "book_id": "main_01",
+    "chapter": "Prologue & Ch. 1-7",
+    "title": "Hvitur, Asha, and the Three Guardians Under the Mountain",
+    "content": "Before the hatching on the brightest night, IceWing Talons of Peace agent Hvitur steals a SkyWing egg from Queen Scarlet's cliff palace, only for Princess Burn to intercept him and shatter the egg. MudWing Asha delivers Clay's bloodred egg despite mortal wounds, while SeaWing deserter Webs steals a royal SeaWing egg and later substitutes a RainWing egg for the lost SkyWing one. Kestrel (a disgraced SkyWing), Dune (a crippled former SandWing soldier), and Webs raise the five dragonets inside a hidden river cave.",
+    "entity_tags": ["Kestrel", "Dune", "Webs", "Hvitur", "Asha", "Burn", "Talons of Peace", "Dragonet Prophecy"]
+  },
+  {
+    "id": "b01_sandwing_war_sisters",
+    "book_id": "main_01",
+    "chapter": "Ch. 2-10",
+    "title": "Queen Oasis's Death and the Three Rival SandWing Sisters",
+    "content": "For nearly twenty years Pyrrhia has been torn apart by the War of SandWing Succession after scavengers killed Queen Oasis and her ceremonial Eye of Onyx vanished. Oasis's three daughters split the seven tribes into warring alliances: eldest sister Burn (brutal and allied with SkyWings and MudWings), middle sister Blister (cunning and allied with SeaWings), and youngest sister Blaze (vain, popular among SandWings, and sheltered by IceWings). When NightWing prophet Morrowseer visits the cave and orders the guardians to execute their replacement RainWing dragonet, the dragonets plot their escape.",
+    "entity_tags": ["Queen Oasis", "Burn", "Blister", "Blaze", "Morrowseer", "War of SandWing Succession", "Talons of Peace"]
+  },
+  {
+    "id": "b01_peril_scarlet_arena",
+    "book_id": "main_01",
+    "chapter": "Ch. 11-23",
+    "title": "Peril, Osprey's Trial, and Queen Scarlet's SkyWing Arena",
+    "content": "Captured outside their cave by Queen Scarlet, the dragonets are imprisoned at the SkyWing palace, where Scarlet stages gladitorial death matches and puts Kestrel on trial while blind elderly SkyWing Osprey defends Peril. Peril was hatched with firescales—having absorbed all the fire from her twin brother in the egg—causing anything she touches to burn instantly. Scarlet manipulates Peril with black rocks to keep her loyal as arena champion until Clay befriends Peril, survives her burning touch thanks to his bloodred-egg scales, and convinces her to help break Scarlet's chains.",
+    "entity_tags": ["Peril", "Queen Scarlet", "SkyWings", "Osprey", "Kestrel", "Firescales", "Arena"]
+  },
+  {
+    "id": "b01_glory_early",
+    "book_id": "main_01",
+    "chapter": "Ch. 1-23",
+    "title": "Glory Replaces the SkyWing Egg and Unleashes RainWing Venom",
+    "content": "Because the original SkyWing prophecy egg was destroyed, Webs brought a RainWing egg into the cave that hatched into Glory. Most Pyrrhian tribes dismiss RainWings as lazy fruit-eaters with no natural weapons, and Scarlet displays Glory on a marble tree like an ornament. During the arena confrontation, when Burn imprisons Kestrel and Scarlet forces Clay and Tsunami toward lethal combat, Glory reveals that RainWings can shoot deadly corrosive black venom from their fangs—striking Queen Scarlet across the right side of her face and enabling the dragonets' escape toward the Mud Kingdom.",
+    "entity_tags": ["Glory", "RainWings", "Venom", "Queen Scarlet", "Webs", "Burn"]
+  },
+  {
+    "id": "b02_tsunami_seawings",
+    "book_id": "main_02",
+    "chapter": "Ch. 1-25",
+    "title": "Tsunami, Queen Coral, and SeaWing Aquatic",
+    "content": "Journeying to the Kingdom of the Sea, Tsunami discovers she is the lost SeaWing princess stolen as an egg by Webs, daughter of Queen Coral, and older sister to Anemone and newly hatched Auklet. SeaWings breathe underwater through gills, swim with powerful tails and webbed talons, see in pitch darkness, and converse silently underwater using Aquatic—a complex language of flashing bioluminescent scales. Tsunami learns Anemone is a rare animus dragon being groomed as a living weapon alongside Coral's pompous advisor Whirlpool and ally Blister.",
+    "entity_tags": ["Tsunami", "SeaWings", "Queen Coral", "Anemone", "Auklet", "Whirlpool", "Blister", "Aquatic", "Animus"]
+  },
+  {
+    "id": "b02_riptide_and_gill",
+    "book_id": "main_02",
+    "chapter": "Ch. 3-17",
+    "title": "Riptide, Webs's Exile, and King Gill's Tragic Fate",
+    "content": "Before reaching the SeaWing palace, Tsunami meets Riptide—Webs's son, who faces suspicion from Queen Coral because of his father's desertion yet secretly leads the SeaWing branch of the Talons of Peace. Tsunami also experiences devastating guilt upon realizing that the dehydrated, maddened SeaWing king she killed in self-defense inside Queen Scarlet's arena was actually her own father, King Gill.",
+    "entity_tags": ["Tsunami", "Riptide", "King Gill", "Webs", "Queen Coral", "SeaWings", "Talons of Peace"]
+  },
+  {
+    "id": "b02_orca_statue_hatchery",
+    "book_id": "main_02",
+    "chapter": "Ch. 14-21",
+    "title": "Princess Orca's Enchanted Statue in the Royal Hatchery",
+    "content": "For years every female heir hatched by Queen Coral—except Anemone, whom Coral kept harnessed directly to her side—was mysteriously murdered inside the locked Deep Palace hatchery, leading Coral to execute innocent guards like Tortoise. Guarding Auklet's egg alone inside the hatchery, Tsunami survives an attack by the room's coral statue of her late older sister Princess Orca: Orca had secretly been an animus who enchanted her statue to slay rival SeaWing princesses even after Orca died challenging Coral.",
+    "entity_tags": ["Tsunami", "Princess Orca", "Queen Coral", "Auklet", "Anemone", "Shark", "SeaWings", "Animus"]
+  },
+  {
+    "id": "b02_whirlpool_summer_palace_fall",
+    "book_id": "main_02",
+    "chapter": "Ch. 22-Epilogue",
+    "title": "Whirlpool's Defeat, the Summer Palace Destruction, and Nautilus",
+    "content": "Locked in a flooded dungeon cave while Blister arrives at the Summer Palace, the dragonets uncover that Whirlpool and Crocodile betrayed the SeaWings' hidden fortress location to MudWing and SkyWing bombers. When Whirlpool tries to kill Tsunami and force Anemone into marriage for the throne, Anemone shoves him into a moat of electric eels. The dragonets escape the collapsing Summer Palace with an injured Webs (poisoned by Blister's SandWing tail barb); in the epilogue, Talons of Peace leader Nautilus meets Morrowseer alongside five backup dragonets.",
+    "entity_tags": ["Tsunami", "Anemone", "Whirlpool", "Blister", "Webs", "Crocodile", "Nautilus", "Morrowseer"]
+  },
+  {
+    "id": "b03_glory_rainwing_queen",
+    "book_id": "main_03",
+    "chapter": "Ch. 1-27",
+    "title": "The Rainforest Kingdom and Glory's Royal Challenge",
+    "content": "Seeking RainWing venom medicine to cure Webs's festering SandWing tail-barb wound, the dragonets enter the Rainforest Kingdom, where six RainWing queens rotate rule each month (`Magnificent, Dazzling, Fruit Bat, Splendor, Exquisite, Grandeur`) while ignoring a dozen missing tribe members. Glory learns Jambu is her brother, masters suntime recharge and full-body camouflage, and challenges Queen Magnificent in a non-lethal royal competition across treetop racing, hide-and-seek, fruit gathering, and venom targeting. When Grandeur reveals Glory shares royal lineage and forfeits the tiebreaker after Kinkajou is hurt saving a sloth, Glory is crowned sole Queen of the RainWings.",
+    "entity_tags": ["Glory", "Queen Glory", "RainWings", "Jambu", "Kinkajou", "Queen Magnificent", "Grandeur", "Tamarin", "Mangrove", "Rainforest Kingdom", "Camouflage", "Venom"]
+  },
+  {
+    "id": "b03_deathbringer_and_blaze_glacier",
+    "book_id": "main_03",
+    "chapter": "Ch. 10-18",
+    "title": "Deathbringer's Assassination Orders and Blaze's IceWing Meeting",
+    "content": "Tracking missing RainWings like Mangrove's partner Orchid leads Glory through a volcanic portal tunnel directly into the Kingdom of Ice, where she encounters NightWing assassin Deathbringer. Although Deathbringer was dispatched by Morrowseer to eliminate Blaze and remove redundant dragonets—wounding Clay with a throwing star—he spares Glory out of growing respect and helps rescue Clay and Blaze from a surprise attack at Princess Blaze's fortress alongside IceWing Queen Glacier. Unlike her dangerous sisters, Blaze proves friendly, shallow, and obsessed with jewels rather than strategy.",
+    "entity_tags": ["Glory", "Deathbringer", "Blaze", "Queen Glacier", "Clay", "IceWings", "NightWings", "Mangrove", "Orchid"]
+  },
+  {
+    "id": "b03_volcano_prison_rescue",
+    "book_id": "main_03",
+    "chapter": "Ch. 19-Epilogue",
+    "title": "NightWing Kidnappings Exposed and Starflight's Abduction",
+    "content": "Captured near the desert tunnel while investigating the NightWings, Glory discovers the NightWings live on a dying volcanic island and have been abducting RainWings—including Kinkajou, Orchid, and Queen Splendor—to test whether RainWing venom can pierce armor before invading the rainforest. Glory and tiny brave Kinkajou escape the lava fortress; in the epilogue, Kestrel is murdered on Talons of Peace Island by Blister and Morrowseer, while Starflight is dragged away into the NightWing Kingdom.",
+    "entity_tags": ["Glory", "Kinkajou", "Starflight", "Morrowseer", "Blister", "Kestrel", "Splendor", "Orchid", "NightWings"]
+  },
+  {
+    "id": "b04_starflight_nightwings",
+    "book_id": "main_04",
+    "chapter": "Ch. 1-29",
+    "title": "The NightWing Island, False Prophecy, and Volcanic Evacuation",
+    "content": "Held on the NightWings' toxic volcanic island, Starflight reunites with his scientist father Mastermind and half-sister Fierceteeth, uncovering that modern NightWings hatched away from moonlight have zero mind-reading or prophetic powers. Morrowseer confesses he invented the Dragonet Prophecy with Blister so NightWings could seize the Rainforest Kingdom. When the island volcano erupts catastrophically, Morrowseer dies in the ash blast while Starflight rallies the panicking NightWings through the portal tunnel to pledge peaceful allegiance to Queen Glory—though a burst of volcanic fire permanently blinds Starflight.",
+    "entity_tags": ["Starflight", "NightWings", "Morrowseer", "Mastermind", "Fierceteeth", "Queen Glory", "Blister", "Volcano", "Dragonet Prophecy"]
+  },
+  {
+    "id": "b04_fatespeaker_false_dragonets",
+    "book_id": "main_04",
+    "chapter": "Ch. 2-24",
+    "title": "Fatespeaker and the Five Alternative Dragonets of Destiny",
+    "content": "On the NightWing island Starflight is housed with the Talons of Peace's five replacement dragonets: Fatespeaker (a talkative, optimistic NightWing with faint silver teardrop scales beside her eyes who mistakes strong empathy and intuition for visions), Flame (a bitter SkyWing scarred across the eye by Glory's venom Guard fight), Squid (a whiny SeaWing exiled afterward), Ochre (a greedy MudWing), and Viper (a vicious SandWing). During a skirmish over the obsidian mirror, Viper accidentally stabs herself with her own tail barb and falls into a lava river, while Fatespeaker loyally stays beside Starflight throughout the eruption.",
+    "entity_tags": ["Fatespeaker", "Starflight", "Flame", "Squid", "Ochre", "Viper", "Morrowseer", "NightWings"]
+  },
+  {
+    "id": "b04_battlewinner_and_dreamvisitors",
+    "book_id": "main_04",
+    "chapter": "Ch. 9-27",
+    "title": "Queen Battlewinner's Lava Cauldron and the Three Dreamvisitors",
+    "content": "Starflight discovers why nobody has seen the NightWing monarch in years: an IceWing swallowed frostbreath down Queen Battlewinner's throat during an old battle, forcing Battlewinner to stay submerged inside a boiling magma cauldron to stop the internal ice from freezing her heart while Princess Greatness acts as her voice. Using one of three ancient sapphire star-shaped animus artifacts called Dreamvisitors—capable of letting its holder walk inside any sleeping dragon's dream—Starflight warns Glory and Tsunami about the NightWing invasion before Battlewinner steps out of the lava and freezes solid.",
+    "entity_tags": ["Starflight", "Queen Battlewinner", "Greatness", "Dreamvisitor", "NightWings", "IceWings", "Animus"]
+  },
+  {
+    "id": "b05_sunny_parentage_thorn",
+    "book_id": "main_05",
+    "chapter": "Ch. 10-28",
+    "title": "Sunny's True Parentage and the End of the SandWing War",
+    "content": "Abducted into the Kingdom of Sand by Fierceteeth, Strongwings, and Preyhunter, Sunny escapes into the Scorpion Den and learns why she lacks a venomous tail barb and has golden-amber scales: she is a SandWing-NightWing hybrid. Her mother is Thorn—fearless leader of the Outclaws who never stopped searching for her stolen egg—and her father is Stonemover, a guilt-stricken NightWing animus hiding inside Jade Mountain who enchanted his own scales to turn slowly into stone rather than lose his soul.",
+    "entity_tags": ["Sunny", "Queen Thorn", "Stonemover", "Fierceteeth", "Strongwings", "Preyhunter", "Outclaws", "Hybrid", "SandWings", "NightWings", "Animus"]
+  },
+  {
+    "id": "b05_qibli_sixclaws_burns_stronghold",
+    "book_id": "main_05",
+    "chapter": "Ch. 5-22",
+    "title": "Thorn's Outclaws, Young Qibli, and Burn's Weirdling Tower",
+    "content": "In the Scorpion Den, Sunny works alongside Thorn's sharpest lieutenants—veteran general Six-Claws (and his daughter Ostrich) and quick-witted young SandWing orphan Qibli—to rescue Ostrich from Burn's royal stronghold. Inside Burn's Weirdling Tower of taxidermied curiosities, Sunny meets Burn's captive brother Prince Smolder and his beloved pet human Flower (Rose), learning that Smolder's old love Palm fled years ago and that Queen Scarlet was actually being held prisoner by Burn rather than dead.",
+    "entity_tags": ["Sunny", "Queen Thorn", "Qibli", "Six-Claws", "Ostrich", "Burn", "Prince Smolder", "Flower", "Rose", "Queen Scarlet", "Outclaws"]
+  },
+  {
+    "id": "b05_eye_of_onyx_coronation",
+    "book_id": "main_05",
+    "chapter": "Ch. 23-28",
+    "title": "Dragonbite Vipers, the Eye of Onyx, and Queen Thorn's Coronation",
+    "content": "Rejecting the NightWings' fabricated war plan, Sunny gathers Burn, Blister, and Blaze at Queen Oasis's stronghold to end the war peacefully—and locates Oasis's unmarked desert grave with Flower's help, recovering the lost Eye of Onyx. During the summit, Blister tricks Burn into opening a gift box holding two lethal dragonbite vipers; one kills Burn while Clay takes the second viper's bite on his leg and survives only because Peril arrives and burns the venom out of his veins, leaving Clay with a permanent limp. When Blister seizes the enchanted Eye of Onyx, the artifact judges her unworthy and incinerates her in lightning, before choosing Thorn as rightful Queen of the SandWings.",
+    "entity_tags": ["Sunny", "Clay", "Peril", "Queen Thorn", "Burn", "Blister", "Blaze", "Eye of Onyx", "Queen Oasis", "Flower", "War of SandWing Succession"]
+  },
+  {
+    "id": "b05_jade_mountain_founding_epilogue",
+    "book_id": "main_05",
+    "chapter": "Epilogue",
+    "title": "Founding Jade Mountain Academy and Scarlet's Dreamvisitor Threat",
+    "content": "Months after peace is declared across Pyrrhia, Clay, Tsunami, Glory, Starflight, and Sunny—joined by Fatespeaker and Webs—open Jade Mountain Academy inside the caverns above Stonemover's tunnel to educate dragonets from all seven tribes together in mixed winglets. Unbeknownst to the founders, a freed Queen Scarlet possesses one of the sapphire Dreamvisitors and vows revenge against the dragonets of destiny.",
+    "entity_tags": ["Sunny", "Clay", "Tsunami", "Queen Glory", "Starflight", "Fatespeaker", "Queen Scarlet", "Jade Mountain Academy", "Dreamvisitor"]
+  }
+]

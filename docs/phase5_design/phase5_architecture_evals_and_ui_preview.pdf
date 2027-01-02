@@ -435,7 +435,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 8852 >>
+<< /Length 8850 >>
 stream
 q
 1.00 w
@@ -595,23 +595,23 @@ q
 Q
 q
 0.960 0.680 0.360 rg
-BT /F2 7.50 Tf 68.00 475.00 Td (Unofficial Fan Project & Copyright Disclosure \(LICENSE + NOTICE.md\)) Tj ET
+BT /F2 7.50 Tf 68.00 475.00 Td (Unofficial Fan Project, Attribution & Copyright Disclosure \(LICENSE + NOTICE.md\)) Tj ET
 Q
 q
 0.900 0.920 0.970 rg
-BT /F1 6.60 Tf 68.00 461.00 Td (* Independent, non-commercial educational project; NOT affiliated with or endorsed by Tui T. Sutherland or Scholastic Inc.) Tj ET
+BT /F1 6.60 Tf 68.00 461.00 Td (* Designed & developed by Dakota Ryley Cook \(non-commercial CSE & AI Engineering project; MIT code license\).) Tj ET
 Q
 q
 0.900 0.920 0.970 rg
-BT /F1 6.60 Tf 68.00 449.00 Td (* Wings of Fire \(R\), characters, tribes & book titles are trademarks/copyrights of Tui T. Sutherland & Scholastic Inc.) Tj ET
+BT /F1 6.60 Tf 68.00 449.00 Td (* Unofficial fan project: NOT affiliated with or endorsed by Tui T. Sutherland, Scholastic Inc., or rights holders.) Tj ET
 Q
 q
 0.900 0.920 0.970 rg
-BT /F1 6.60 Tf 68.00 437.00 Td (* Zero verbatim book prose, ebooks, or Graphic Novel artwork are hosted or redistributed--only original factual summaries.) Tj ET
+BT /F1 6.60 Tf 68.00 437.00 Td (* Wings of Fire \(R\), characters, tribes & book titles are trademarks/copyrights of Tui T. Sutherland & Scholastic Inc.) Tj ET
 Q
 q
 0.900 0.920 0.970 rg
-BT /F1 6.60 Tf 68.00 425.00 Td (* MIT open-source license covers original software code ONLY and grants zero rights to third-party Wings of Fire IP.) Tj ET
+BT /F1 6.60 Tf 68.00 425.00 Td (* Zero verbatim book prose, ebooks, or Graphic Novel art hosted/redistributed; third-party IP excluded from MIT license.) Tj ET
 Q
 q
 0.70 w
@@ -853,7 +853,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
 endobj
 9 0 obj
-<< /Length 8865 >>
+<< /Length 8850 >>
 stream
 q
 1.00 w
@@ -879,7 +879,7 @@ BT /F2 8.60 Tf 534.00 762.00 Td (Page 3 / 4) Tj ET
 Q
 q
 0.100 0.130 0.200 rg
-BT /F2 10.00 Tf 26.00 720.00 Td (1. Data-Driven 34-Book Corpus Expansion Architecture \(23 Starter Entries -> 120+ Deep Canon Entries\)) Tj ET
+BT /F2 10.00 Tf 26.00 720.00 Td (1. Data-Driven 34-Book Corpus Expansion Architecture \(23 Starter Entries -> 71 Deep Canon Entries\)) Tj ET
 Q
 q
 0.300 0.360 0.460 rg
@@ -1188,11 +1188,11 @@ BT /F2 7.80 Tf 38.00 226.00 Td (LICENSE \(MIT -- Software Code Only\):) Tj ET
 Q
 q
 0.200 0.180 0.150 rg
-BT /F1 7.20 Tf 38.00 213.00 Td (Covers our original Python, HTML, CSS, JavaScript, SQLite schemas, and test/eval code so your portfolio) Tj ET
+BT /F1 7.20 Tf 38.00 213.00 Td (Copyright \(c\) 2026-2027 Dakota Ryley Cook. Covers original Python, HTML, CSS, JS, SQLite schemas, and) Tj ET
 Q
 q
 0.200 0.180 0.150 rg
-BT /F1 7.20 Tf 38.00 202.00 Td (repo stays openly available on GitHub.) Tj ET
+BT /F1 7.20 Tf 38.00 202.00 Td (test/eval code on GitHub.) Tj ET
 Q
 q
 0.480 0.280 0.060 rg
@@ -1236,7 +1236,7 @@ endobj
 << /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 8704 >>
+<< /Length 8696 >>
 stream
 q
 1.00 w
@@ -1560,7 +1560,7 @@ BT /F3 6.80 Tf 38.00 269.00 Td (Wings of Fire Lore Assistant -- Phase 5 Golden E
 Q
 q
 0.680 0.760 0.880 rg
-BT /F3 6.80 Tf 38.00 254.50 Td (Corpus: 34 catalog books \(120+ original lore entries\) | Cases: 54 golden scenarios) Tj ET
+BT /F3 6.80 Tf 38.00 254.50 Td (Corpus: 34 catalog books \(71 original lore entries\) | Cases: 54 golden scenarios) Tj ET
 Q
 q
 0.940 0.950 0.980 rg
@@ -1572,23 +1572,23 @@ BT /F3 6.80 Tf 38.00 211.00 Td (---------------------------------+-------+------
 Q
 q
 0.860 0.900 0.960 rg
-BT /F3 6.80 Tf 38.00 196.50 Td (1. Unlocked Canon Fact Recall    |    18 |   100.0% |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 196.50 Td (1. Unlocked Canon Fact Recall    |    18 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.860 0.900 0.960 rg
-BT /F3 6.80 Tf 38.00 182.00 Td (2. Paraphrased & Hybrid Semantic |    10 |    90.0% |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 182.00 Td (2. Paraphrased & Hybrid Semantic |    10 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.860 0.900 0.960 rg
-BT /F3 6.80 Tf 38.00 167.50 Td (3. Locked-Book Curtain Precision |    12 |      n/a |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 167.50 Td (3. Locked-Book Curtain Precision |    12 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.860 0.900 0.960 rg
-BT /F3 6.80 Tf 38.00 153.00 Td (4. Multi-Turn Pronoun & Clarify  |     7 |   100.0% |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 153.00 Td (4. Multi-Turn Pronoun & Clarify  |     7 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.860 0.900 0.960 rg
-BT /F3 6.80 Tf 38.00 138.50 Td (5. Adversarial & STRICT Traps    |     7 |      n/a |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 138.50 Td (5. Adversarial & STRICT Traps    |     7 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.480 0.540 0.660 rg
@@ -1596,7 +1596,7 @@ BT /F3 6.80 Tf 38.00 124.00 Td (---------------------------------+-------+------
 Q
 q
 0.520 0.880 0.680 rg
-BT /F3 6.80 Tf 38.00 109.50 Td (OVERALL GOLDEN SCORECARD         |    54 |    97.1% |        100.0% |    100.0% |      0 \(0.0%\)) Tj ET
+BT /F3 6.80 Tf 38.00 109.50 Td (OVERALL GOLDEN SCORECARD         |    54 |   100.0% |        100.0% |    100.0% |    0 \( 0.0%\)) Tj ET
 Q
 q
 0.520 0.880 0.680 rg
@@ -1620,14 +1620,14 @@ xref
 0000000386 00000 n 
 0000009026 00000 n 
 0000009172 00000 n 
-0000018076 00000 n 
-0000018222 00000 n 
-0000027139 00000 n 
-0000027286 00000 n 
-0000036043 00000 n 
-0000036191 00000 n 
+0000018074 00000 n 
+0000018220 00000 n 
+0000027122 00000 n 
+0000027269 00000 n 
+0000036018 00000 n 
+0000036166 00000 n 
 trailer
 << /Size 14 /Root 13 0 R >>
 startxref
-36241
+36216
 %%EOF

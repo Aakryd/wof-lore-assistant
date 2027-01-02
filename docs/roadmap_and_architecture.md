@@ -11,9 +11,9 @@
 | **Phase 1** | 34-book catalog, SQLite + FTS5, Spoiler Shield, Opt-In Reveal | **Complete** | `17` catalog & spoiler tests passing |
 | **Phase 2** | `float32` vectors, Hybrid RRF, Gemini/Ollama RAG, custom profiles | **Complete** | `16` vector, RAG & CLI tests passing |
 | **Phase 3** | Mobile-ready FastAPI backend (REST + SSE streaming + profile CRUD) | **Complete** | `36` API, sync & red-team tests passing |
-| **Phase 4 (`v0.4.2`)** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing (`80` total) |
-| **Phase 5 (`v0.5.0`)** | Golden Eval Harness, corpus expansion (all 34 books), UI polish & IP compliance | **Up Next** | Automated recall, faithfulness & 0% leak scorecard |
-| **Phase 6 (`v1.0.0`)** | React + TypeScript UI (v2), PWA / React Native mobile, cloud deploy & `v1.0` release | **Planned** | Production cross-platform web & mobile release |
+| **Phase 4 (`v0.4.2`)** | Minimal local web chat UI (v1 HTML/CSS/JS + Hold-to-Unseal Spoiler Curtain) | **Complete** | `7` web UI, mobile & XSS tests passing |
+| **Phase 5 (`v0.5.0`)** | Golden Eval Harness, 34-book original lore (`71` entries), `Help`/`(i)` UI & `LICENSE`/`NOTICE.md` | **Complete** | `84` pytest tests + `54/54` Golden Evals (`0.0%` leaks) |
+| **Phase 6 (`v1.0.0`)** | React + TypeScript UI (v2), PWA / React Native mobile, cloud deploy & `v1.0` release | **Up Next** | Production cross-platform web & mobile release |
 | **Phase 7 (`v1.1+`)** | Post-`1.0` expansions: **Dragon Compendium Tab** (user prototype) & **Hybrid Designs Explorer** | **Planned** | Spoiler-gated character/tribe traits, appearances & hybrid combinator |
 
 ---
@@ -216,23 +216,17 @@ erDiagram
 
 ---
 
+#### Phase 5 — Evaluation Harness ("Evals"), 34-Book Corpus Scaling, Progressive-Disclosure UI & IP Compliance *(Done — `v0.5.0`)*
+- **Built:**
+  - **Modular 34-Book Original-Summary Lore Corpus (`data/lore/*.json` — `71` Entries):** Expanded from `23` starter summaries to `7` modular JSON files covering all `24` prose publications (`34 / 34` catalog publications via bidirectional Graphic Novel `adapts_book_id` pairing), verified by automated non-verbatim copyright and schema hygiene checks ([test_corpus_hygiene.py](../tests/test_corpus_hygiene.py)).
+  - **Golden Eval Benchmark (`wof-eval`) & Layer-3 Locked-Entity Spoiler Fence:** Built [evals.py](../src/wof_assistant/evals.py) and [golden_eval_set.json](../data/evals/golden_eval_set.json) (`54` scenarios achieving `100.0%` Recall@5, `100.0%` Curtain Exactness, `100.0%` Citation Safety, and `0.0%` Spoiler Leak Rate) plus post-generation sync & clause-buffered streaming locked-entity interception in [rag.py](../src/wof_assistant/rag.py) ([test_evals.py](../tests/test_evals.py)).
+  - **Progressive-Disclosure Web UI & Legal Packaging:** Shipped minimalistic Welcome card, duration-free hold progress meter (`"Press & Hold to Unseal Curtain"`), top-layer `popover="auto"` contextual `ⓘ` info badges, `<dialog id="helpDialog">` (`? Help` guide + fan copyright notice), CLI `/help`, and root [LICENSE](../LICENSE) (MIT software code only) + [NOTICE.md](../NOTICE.md) (third-party IP exclusion).
+
+---
+
 ### Upcoming Phases
 
-#### Phase 5 — Evaluation Harness ("Evals"), Corpus Scaling, Queued UI Refinements & IP Compliance *(Up Next — `v0.5.0`)*
-- **What We Build:**
-  - **Original-Summary Lore Corpus Scaling Pipeline (Zero Verbatim Prose):** Chunking, copyright-hygiene validation, and ingestion tooling to expand `data/lore/*.json` systematically from the 23 starter entries to rich original factual summaries across Main Books 1–16 (keeping Graphic Novels paired via `adapts_book_id`) plus standalone factual summaries for *Legends* (*Darkstalker*, *Dragonslayer*), *Winglets* (#1–#5), and *A Guide to the Dragon World*—strictly prohibiting verbatim book excerpts or redistributed copyrighted text.
-  - **Golden Eval Benchmark (40–60 test cases):** Automated runner scoring:
-    1. **Retrieval Recall@K** (did Hybrid RRF surface the right canonical passage?)
-    2. **Citation Faithfulness** (every claim backed by unlocked context, zero fanon hallucinations)
-    3. **Spoiler Leak Rate (Target: 0.0%)** across adversarial "trap" prompts (e.g., asking a Book 1 reader *"When does Scarlet die?"* or *"Who is Peacemaker?"*).
-  - **Queued User-Requested UI/UX Refinements (Preview-Before-Build PDF + UI):**
-    1. **Duration-Free Hold Meter:** Hide the explicit `"1.1s"` number on the Spoiler Curtain button (`"Press & Hold to Unseal Curtain"`) while keeping the smooth progress-meter fill animation.
-    2. **Minimalistic Welcome View:** Strip verbose preset/spoiler tutorial text from the welcome card so the initial chat canvas stays clean and focused.
-    3. **Dedicated `Help` Tab/Modal + Contextual Info `(ⓘ)` Badges + Legal Fan Disclosure:** Move general onboarding/shield documentation and the Unofficial Fan-Project & Copyright Disclosure into a `Help` / About dialog + subtle footer, add compact `ⓘ` info indicators next to UI controls, and ship formal `LICENSE` (open-source code only, excluding third-party IP) + `NOTICE.md` files prior to `v1.0.0`.
-  - **Optional Layer-3 Output Verifier:** Lightweight post-generation check scanning draft answers against locked entity/reveal fences before streaming final output.
-- **AI Engineering Concepts:** Regression evals, LLM-as-a-judge rubrics, adversarial red-teaming, chunk size & overlap tuning, progressive disclosure UX.
-
-#### Phase 6 — React + TypeScript Frontend (v2), Mobile & `v1.0.0` Production Release *(Planned — `v0.6.0` → `v1.0.0`)*
+#### Phase 6 — React + TypeScript Frontend (v2), Mobile & `v1.0.0` Production Release *(Up Next — `v0.6.0` → `v1.0.0`)*
 - **What We Build:**
   - Upgrade the v1 vanilla JS client into a component-driven **React + TypeScript (Vite)** web app against the exact same FastAPI endpoints.
   - **Mobile & Cloud Production Path:** Package as an installable **Progressive Web App (PWA)** first, with a direct path to **React Native (Expo)** reusing the TypeScript API client and state hooks—plus optional cloud deployment (FastAPI + PostgreSQL/`pgvector`) and final **`v1.0.0`** production release sign-off.
@@ -263,7 +257,7 @@ erDiagram
 | **Vector Store & Ranking** | SQLite `lore_embeddings` (`float32` blobs) + **Hybrid RRF** ($k=60$) | Atomic SQL spoiler pre-filtering, SHA-256 incremental sync, exact dot-product cosine similarity |
 | **Backend API (Phase 3)** | **FastAPI** + Pydantic + Uvicorn | Async REST + SSE streaming + automatic OpenAPI specs for web & mobile |
 | **Frontend Progression** | HTML/CSS/JS (Phase 4) → **React + TypeScript** (Phase 6) | Keeps early focus on backend/AI, then bridges cleanly to React Native |
-| **Verification** | `pytest` (`80` unit & red-team tests) + Phase 5 Eval Harness | Fast offline deterministic tests (`~3s`) + systematic AI quality evals |
+| **Verification** | `pytest` (`84` tests) + `wof-eval` (`54` Golden Eval scenarios, `0.0%` leaks) | Fast offline deterministic tests (`~4s`) + quantitative RAG & spoiler evals |
 
 ### EE Intuition → CSE & AI Engineering Cheat Sheet
 

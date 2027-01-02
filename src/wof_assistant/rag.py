@@ -33,13 +33,18 @@ from wof_assistant.models import (
     SearchResult,
 )
 from wof_assistant.providers import EmbeddingProvider, LLMClient
+from wof_assistant.repository import get_user
 from wof_assistant.search import (
     _strip_referenced_book_titles,
+    collect_exclusively_locked_entities,
     extract_distinct_entities,
     extract_entity_anchors,
     extract_referenced_book_ids,
+    find_locked_entity_leaks,
     search_lore,
 )
+
+_NON_WORD_CHAR_RE = re.compile(r"[^A-Za-z0-9]")
 
 _WORD_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 _PERSON_PRONOUN_RE = re.compile(
@@ -514,6 +519,40 @@ def _build_degraded_fallback_text(exc: LLMServiceError, hits: tuple[LoreHit, ...
     )
 
 
+def _build_grounded_fence_fallback_text(hits: tuple[LoreHit, ...]) -> str:
+    """Safe deterministic answer rendered if Layer 3 catches an ungrounded locked-entity leak."""
+    passages = "\n\n".join(
+        f"- [{hit.book.title}, {hit.entry.chapter}] {hit.entry.title}: {hit.entry.content}"
+        for hit in hits
+    )
+    return (
+        "Based strictly on your currently unlocked books, here are the verified spoiler-safe lore passages "
+        "(outside spoiler details beyond your reading horizon were withheld by the Spoiler Shield):\n\n"
+        f"{passages}"
+    )
+
+
+def _compute_locked_fence_entities(
+    conn: sqlite3.Connection,
+    catalog: BookCatalog,
+    user_id: str,
+    *,
+    allow_spoilers: bool,
+    override_book_ids: Iterable[str] | None,
+) -> tuple[str, ...]:
+    if allow_spoilers:
+        return ()
+    user = get_user(conn, user_id)
+    base_unlocked = catalog.resolve_effective_unlocked_ids(user.unlocked_book_ids)
+    overrides = frozenset(override_book_ids or ())
+    effective_allowed = (
+        base_unlocked | catalog.resolve_effective_unlocked_ids(overrides)
+        if overrides
+        else base_unlocked
+    )
+    return collect_exclusively_locked_entities(conn, effective_allowed)
+
+
 def _build_clarification_response(
     question: str,
     clarification_message: str,
@@ -569,6 +608,13 @@ def ask_lore_assistant(
             limit=limit,
             fallback_on_llm_error=fallback_on_llm_error,
         )
+        fence_entities = _compute_locked_fence_entities(
+            conn,
+            catalog,
+            user_id,
+            allow_spoilers=allow_spoilers,
+            override_book_ids=override_book_ids,
+        )
 
     if not search_result.hits:
         return _build_short_circuit_response(question, search_result, retrieval_mode)
@@ -602,6 +648,9 @@ def ask_lore_assistant(
             llm_called=False,
             degraded_error=str(exc),
         )
+
+    if find_locked_entity_leaks(answer, fence_entities, user_question=question):
+        answer = _build_grounded_fence_fallback_text(search_result.hits)
 
     return RAGResponse(
         question=question,
@@ -662,6 +711,13 @@ def stream_lore_assistant(
             limit=limit,
             fallback_on_llm_error=fallback_on_llm_error,
         )
+        fence_entities = _compute_locked_fence_entities(
+            conn,
+            catalog,
+            user_id,
+            allow_spoilers=allow_spoilers,
+            override_book_ids=override_book_ids,
+        )
 
     if not search_result.hits:
         short = _build_short_circuit_response(question, search_result, retrieval_mode)
@@ -678,14 +734,32 @@ def stream_lore_assistant(
     )
 
     chunks: list[str] = []
+    pending_clause = ""
+    fence_tripped = False
     try:
         stream_fn = getattr(llm_client, "generate_stream", None)
         if callable(stream_fn):
             for delta in stream_fn(system_prompt, user_prompt, temperature=temperature):
                 text = str(delta)
-                if text:
-                    chunks.append(text)
-                    yield {"type": "delta", "text": text}
+                if not text:
+                    continue
+                pending_clause += text
+                last_end = -1
+                for m in _NON_WORD_CHAR_RE.finditer(pending_clause):
+                    last_end = m.end()
+                if last_end != -1:
+                    ready_text = pending_clause[:last_end]
+                    pending_clause = pending_clause[last_end:]
+                    if find_locked_entity_leaks(
+                        "".join(chunks) + ready_text,
+                        fence_entities,
+                        user_question=question,
+                    ):
+                        fence_tripped = True
+                        pending_clause = ""
+                        break
+                    chunks.append(ready_text)
+                    yield {"type": "delta", "text": ready_text}
         else:
             full = llm_client.generate(
                 system_prompt,
@@ -693,8 +767,31 @@ def stream_lore_assistant(
                 temperature=temperature,
             )
             if full:
-                chunks.append(full)
-                yield {"type": "delta", "text": full}
+                pending_clause = full
+
+        if not fence_tripped and pending_clause:
+            if find_locked_entity_leaks(
+                "".join(chunks) + pending_clause,
+                fence_entities,
+                user_question=question,
+            ):
+                fence_tripped = True
+            else:
+                chunks.append(pending_clause)
+                yield {"type": "delta", "text": pending_clause}
+
+        if fence_tripped:
+            safe_replacement = _build_grounded_fence_fallback_text(search_result.hits)
+            if not chunks:
+                chunks = [safe_replacement]
+                yield {"type": "delta", "text": safe_replacement}
+            else:
+                notice = (
+                    "\n\n[Spoiler Shield Fence: withheld an unverified detail beyond "
+                    "your currently unlocked books.]"
+                )
+                chunks.append(notice)
+                yield {"type": "delta", "text": notice}
     except LLMServiceError as exc:
         if not fallback_on_llm_error:
             raise

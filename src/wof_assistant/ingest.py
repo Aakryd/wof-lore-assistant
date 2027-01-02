@@ -60,4 +60,12 @@ def bootstrap_database(
     books_count = sync_catalog(conn, active_catalog)
     entries = load_all_lore_files(lore_dir)
     lore_count = upsert_lore_entries(conn, active_catalog, entries)
+    if entries:
+        keep_ids = [e.id for e in entries]
+        placeholders = ", ".join("?" for _ in keep_ids)
+        with conn:
+            conn.execute(
+                f"DELETE FROM lore_entries WHERE id NOT IN ({placeholders})",
+                keep_ids,
+            )
     return active_catalog, books_count, lore_count

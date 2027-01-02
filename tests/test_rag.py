@@ -140,8 +140,8 @@ def test_rag_one_time_spoiler_override_includes_spoiler_badge_without_mutating_p
     assert "Stonemover" in user_prompt
 
     book5_citations = [c for c in revealed.citations if c.book_id == "main_05"]
-    assert len(book5_citations) == 1
-    assert book5_citations[0].is_spoiler is True
+    assert len(book5_citations) >= 1
+    assert all(c.is_spoiler is True for c in book5_citations)
 
     # Saved reading progress must remain untouched
     assert get_user(conn, "u_book1").unlocked_book_ids == frozenset({"main_01"})

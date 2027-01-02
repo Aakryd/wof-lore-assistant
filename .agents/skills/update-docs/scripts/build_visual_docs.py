@@ -28,7 +28,7 @@ def detect_version() -> str:
         m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', init_file.read_text(encoding="utf-8"))
         if m:
             return m.group(1)
-    return "0.4.2"
+    return "0.5.0"
 
 
 def _pdf_esc(text: str) -> str:
@@ -268,9 +268,9 @@ def build_page_roadmap_and_architecture(version: str, test_count: int, total: in
         ("PHASE 3 [DONE]", "FastAPI + Red-Team", "REST + SSE, private threads,", "pronoun & offline guards", (0.91, 0.98, 0.94), (0.18, 0.56, 0.36)),
     ]
     phases_row2 = [
-        (f"PHASE 4 [DONE v{version}]", "Local Web Chat GUI", "Dark/Light/Tribe CSS tokens,", "<dialog> & Hold+Blur Curtain", (0.91, 0.98, 0.94), (0.18, 0.56, 0.36)),
-        ("PHASE 5 [NEXT v0.5.0]", "Evals, Lore & Help/(i)", "34-book summaries, Evals,", "Help/(i) UX & IP compliance", (1.00, 0.97, 0.89), (0.85, 0.55, 0.15)),
-        ("PHASE 6 [v1.0.0]", "React+TS & Release", "React + TypeScript v2,", "Mobile PWA & v1.0 release", (0.95, 0.96, 0.99), (0.38, 0.45, 0.60)),
+        ("PHASE 4 [DONE]", "Local Web Chat GUI", "Dark/Light/Tribe CSS tokens,", "<dialog> & Hold+Blur Curtain", (0.91, 0.98, 0.94), (0.18, 0.56, 0.36)),
+        (f"PHASE 5 [DONE v{version}]", "Evals, Lore & Help/(i)", "71 entries (34/34), 54 Evals,", "Help/(i) UX & LICENSE/NOTICE", (0.91, 0.98, 0.94), (0.18, 0.56, 0.36)),
+        ("PHASE 6 [NEXT v1.0.0]", "React+TS & Release", "React + TypeScript v2,", "Mobile PWA & v1.0 release", (1.00, 0.97, 0.89), (0.85, 0.55, 0.15)),
         ("PHASE 7 [Post-1.0]", "Compendium & Hybrids", "Dragon Traits/Abilities Tab", "(Prototype) & Hybrid Designs", (0.95, 0.96, 0.99), (0.38, 0.45, 0.60)),
     ]
     for i, (tag, title, d1, d2, fill_c, stroke_c) in enumerate(phases_row1):
@@ -555,7 +555,7 @@ def build_page_ui_preview(header_title: str, page_num: int, total: int) -> PdfCa
     hb_x, hb_y, hb_w, hb_h = cx + 8, cy + 82, cw - 16, 26
     c.rect(hb_x, hb_y, hb_w, hb_h, fill=(0.11, 0.13, 0.19), stroke=(0.88, 0.62, 0.24), line_width=1.1)
     c.rect(hb_x + 1, hb_y + 1, hb_w * 0.44, hb_h - 2, fill=(0.42, 0.33, 0.16))
-    c.text(hb_x + 42, hb_y + 16, "Press & Hold 1.1s to Unseal Curtain (2 books | Releasing early cancels!)", font="F2", size=7.3, color=(0.96, 0.97, 0.99))
+    c.text(hb_x + 56, hb_y + 16, "Press & Hold to Unseal Curtain (2 books | Releasing early cancels!)", font="F2", size=7.3, color=(0.96, 0.97, 0.99))
     c.text(cx + 8, cy + 123, "Why #2 + #3 works: Impossible to fat-finger while scrolling on a phone, lets you uncheck", font="F1", size=6.7, color=(0.74, 0.78, 0.86))
     c.text(cx + 8, cy + 134, "later books you don't want spoiled, and adds a 1-click 'Re-Blur Curtain' button after unsealing.", font="F1", size=6.7, color=(0.74, 0.78, 0.86))
 
@@ -941,7 +941,7 @@ def build_page_cli_and_sync(version: str, test_count: int, total: int = 6) -> Pd
     term_lines = [
         (f"Wings of Fire Lore Assistant (v{version} -- Hybrid RAG)", (0.94, 0.68, 0.28)),
         ("LLM: gemini:gemini-3.5-flash-lite | Embedder: gemini:gemini-embedding-001:768", (0.68, 0.76, 0.88)),
-        ("Loaded 34 books, 23 lore entries (embeddings synced: 0 new, 23 cached)", (0.68, 0.76, 0.88)),
+        ("Loaded 34 books, 71 lore entries (embeddings synced: 0 new, 71 cached)", (0.68, 0.76, 0.88)),
         ("", (0.9, 0.9, 0.9)),
         ("Choose a reader profile:", (0.94, 0.95, 0.98)),
         ("   1. [preset] Book 1 Reader           |   1 book   |  Finished Book 1 only; warns before spoiling", (0.86, 0.90, 0.96)),
@@ -953,7 +953,7 @@ def build_page_cli_and_sync(version: str, test_count: int, total: int = 6) -> Pd
         ("   7. [custom] Custom Arcs + Legend    |  17 books  |  Main Arcs 1-4 + 1 Legend", (0.52, 0.86, 0.68)),
         ("   N. Create a new custom profile      |   D. Delete a custom profile (Requires uppercase 'Y')", (0.94, 0.68, 0.28)),
         ("", (0.9, 0.9, 0.9)),
-        ("Commands: '/switch' | '/new' (+id/-grp) | '/edit' | '/delete' | '/profile' | '/mode' | '/clear' | '/quit'", (0.68, 0.76, 0.88)),
+        ("Commands: '/switch' | '/new' | '/edit' | '/delete' | '/profile' | '/mode' | '/clear' | '/help' | '/quit'", (0.68, 0.76, 0.88)),
         ("Ask a lore question: Tell me about Sunny", (0.96, 0.97, 0.99)),
         ("  -> Safe Book 1 answer + Sources: [The Dragonet Prophecy (Ch. 1-5)]", (0.82, 0.88, 0.96)),
         ("[SPOILER SHIELD] Additional lore (1 entry) exists in locked book(s): The Brightest Night", (0.96, 0.65, 0.38)),
@@ -1154,7 +1154,7 @@ def write_phase4_docx(out_path: Path, version: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build visual PDF and DOCX project handbooks.")
     parser.add_argument("--version", default=detect_version(), help="Active SemVer version string")
-    parser.add_argument("--tests", type=int, default=80, help="Passing automated test count")
+    parser.add_argument("--tests", type=int, default=84, help="Passing automated test count")
     args = parser.parse_args()
 
     master_pages = [

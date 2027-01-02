@@ -190,6 +190,68 @@ textarea {
   gap: 0.5rem;
 }
 
+.label-with-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.info-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.08rem;
+  height: 1.08rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  color: var(--accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.info-badge:hover,
+.info-badge:focus-visible {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+.info-popover {
+  margin: 0;
+  position: fixed;
+  inset: auto;
+  max-width: min(295px, 88vw);
+  padding: 0.68rem 0.82rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--accent);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  z-index: 90;
+}
+
+.info-popover-title {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.info-popover p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 .section-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -401,43 +463,47 @@ textarea {
 }
 
 .welcome-card {
-  max-width: 680px;
+  max-width: 600px;
   margin: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  padding: 1.5rem;
+  padding: 1.65rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
 }
 
 .welcome-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--accent);
 }
 
 .welcome-text {
-  margin: 0;
-  font-size: 0.9rem;
+  margin: -0.25rem 0 0;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
 .starter-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
+  padding-top: 0.2rem;
 }
 
 .starter-chip {
   background: var(--bg-surface-2);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.6rem;
-  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  padding: 0.44rem 0.85rem;
   font-size: 0.82rem;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
   transition: border-color 0.15s, transform 0.1s;
 }
 
@@ -692,9 +758,86 @@ textarea {
    ============================================================================ */
 
 .composer-bar {
-  padding: 0.8rem 1.1rem;
+  padding: 0.72rem 1.1rem 0.5rem;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.fan-disclosure-footer {
+  max-width: 840px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.footer-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.help-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.7rem;
+}
+
+.help-card {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  padding: 0.75rem 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.help-card h3 {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.help-card p {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.44;
+}
+
+.legal-disclosure-box {
+  background: var(--warn-surface);
+  border: 1px solid var(--warn-border);
+  border-radius: 0.65rem;
+  padding: 0.8rem 0.92rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.legal-disclosure-box h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--warn);
+}
+
+.legal-disclosure-box p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.44;
 }
 
 .composer-form {

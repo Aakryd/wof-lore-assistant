@@ -1,0 +1,114 @@
+[
+  {
+    "id": "b01_mudwing_biology_and_troops",
+    "book_id": "main_01",
+    "chapter": "Ch. 21-Epilogue",
+    "title": "MudWing Biology, Warm-Scale Fire Breath, and Sibling Troops",
+    "content": "MudWings have thick, armor-like brown and amber scales, flat broad snouts with top-mounted nostrils for submerging in mudflats, and extraordinary physical strength; they can hold their breath for up to an hour, heal rapidly when resting in warm mud, and breathe fire ONLY when their bodies are sufficiently warm. Unlike other Pyrrhian tribes, MudWing parents do not raise their own hatchlings—instead, siblings hatch together once a month, the firstborn breaks open the remaining eggs to become the troop's protective bigwings, and the clutch fights and lives together for life under Queen Moorhen.",
+    "entity_tags": ["MudWings", "Queen Moorhen", "Reed", "Clay", "Sora", "Marsh", "Pheasant", "Bloodred Egg", "Tribe Lore"]
+  },
+  {
+    "id": "b01_skywing_biology_and_twin_eggs",
+    "book_id": "main_01",
+    "chapter": "Ch. 11-22",
+    "title": "SkyWing Flight Speed, Flame Breath, and Twin Firescales Hatchings",
+    "content": "SkyWings live high in the Claws of the Clouds Mountains and possess the largest wingspans and fastest, strongest flight endurance of any Pyrrhian tribe, alongside orange, red, or gold scales and intense fire breath. Rarely, a single SkyWing egg holds twins where one dragonet absorbs all the fire of the other—producing one dragonet with lethal firescales (historically dropped off mountain cliffs by royal decree, except when Queen Scarlet spared Peril) and a second twin hatched with too little fire.",
+    "entity_tags": ["SkyWings", "Peril", "Queen Scarlet", "Kestrel", "Firescales", "Tribe Lore"]
+  },
+  {
+    "id": "b02_seawing_palaces_and_royal_council",
+    "book_id": "main_02",
+    "chapter": "Ch. 6-20",
+    "title": "The Deep Palace, the Summer Palace, and Queen Coral's Scrolls",
+    "content": "The Kingdom of the Sea maintains two primary royal residences hidden beneath and above the Bay of a Thousand Scales: the submerged Deep Palace (accessible only to underwater-breathing SeaWings and lit by glowing jellyfish) and the open-air Summer Palace carved as a spiraling stone pavilion hidden under a camouflaged waterfall canopy for hosting air-breathing diplomats. Queen Coral governs alongside an advisory SeaWing Council (`Communication, Treasure, Defense, Art, Investigations`) and is famous across Pyrrhia as the prolific author of dramatic historical scrolls like The Missing Princess.",
+    "entity_tags": ["SeaWings", "Queen Coral", "Moray", "Shark", "Tsunami", "Aquatic", "Tribe Lore"]
+  },
+  {
+    "id": "b03_rainwing_suntime_and_venom_kinship",
+    "book_id": "main_03",
+    "chapter": "Ch. 4-14",
+    "title": "RainWing Prehensile Tails, Suntime, and the Venom Kinship Test",
+    "content": "Adapted for treetop life in the Rainforest Kingdom, RainWings have prehensile tails for swinging through branches, color-shifting scales that reflect emotions unless consciously camouflaged, and daily midday 'suntime' naps that recharge their energy and brighten their scales. Because RainWings raise eggs communally without tracking biological parents, they can verify close blood relatives using a harmless chemical test: when two drops of RainWing fang venom from biological siblings or parent-and-child touch on a leaf, the corrosive black acid neutralizes and fizzles out instead of dissolving the plant—how Jambu proves he and Glory are brother and sister.",
+    "entity_tags": ["RainWings", "Glory", "Queen Glory", "Jambu", "Tamarin", "Kinkajou", "Camouflage", "Venom", "Rainforest Kingdom"]
+  },
+  {
+    "id": "b04_nightwing_obsidian_mirror_and_starvation",
+    "book_id": "main_04",
+    "chapter": "Ch. 4-19",
+    "title": "The Obsidian Mirror, NightWing Bacteria Bite, and Volcano Life",
+    "content": "Centuries of living under ash clouds on their northern volcanic island stripped NightWings of moonlight hatchings, forcing them to bluff other tribes with theatrical secrecy while subsisting on rotting carrion—which gave island NightWings a toxic bacterial bite capable of killing prey slowly by infection. Inside Queen Battlewinner's fortress, Morrowseer and Princess Greatness rely on an ancient animus artifact called the Obsidian Mirror, which projects smoky real-time images and voices of up to a few named dragons anywhere in Pyrrhia.",
+    "entity_tags": ["NightWings", "Starflight", "Queen Battlewinner", "Greatness", "Morrowseer", "Mastermind", "Volcano", "Animus"]
+  },
+  {
+    "id": "b05_sandwing_biology_and_scorpion_den",
+    "book_id": "main_05",
+    "chapter": "Ch. 3-15",
+    "title": "SandWing Desert Adaptations, Venomous Tail Barbs, and Brightsting Cactus",
+    "content": "SandWings have pale gold, sandy, or white-yellow scales that radiate gentle warmth, black forked tongues, obsidian-black eyes, the ability to survive weeks on minimal food and water, and scorpion-like venomous tail barbs whose poison is fatal unless treated immediately with white brightsting cactus sap. During the twenty-year succession war, thousands of war-weary SandWings sought refuge in the Scorpion Den—an oasis city transformed from a lawless slum into an orderly sanctuary by Thorn and her Outclaws.",
+    "entity_tags": ["SandWings", "Queen Thorn", "Six-Claws", "Qibli", "Outclaws", "Tribe Lore"]
+  },
+  {
+    "id": "b07_icewing_gifts_and_great_ice_cliff",
+    "book_id": "main_07",
+    "chapter": "Ch. 16-24",
+    "title": "IceWing Subzero Biology and the Sacred Animus Gifts of the IceWings",
+    "content": "IceWings possess serrated claws for gripping sheer ice, whip-thin tails spiked with icicle-like spines, blinding silver-white scales that radiate freezing cold, and lethal subzero frostbreath capable of freezing an opponent's limbs or lungs solid. Before Prince Arctic's elopement cost the tribe its royal animus bloodline two thousand years ago, each IceWing animus was permitted to cast only one selfless lifetime spell for the entire tribe—creating enduring monuments such as the Gift of Order (the seven-circle ranking wall), the Gift of Defense (the Great Ice Cliff), the Gift of Light (the Moon Globe tree), and the Gift of Healing (narwhal horn).",
+    "entity_tags": ["IceWings", "Winter", "Hailstorm", "Queen Glacier", "Prince Arctic", "Animus", "Tribe Lore"]
+  },
+  {
+    "id": "b08_chameleon_shapes_and_skywing_healing",
+    "book_id": "main_08",
+    "chapter": "Ch. 7-25",
+    "title": "Chameleon's Five Tribe Masks and Turtle's Animus River Stone",
+    "content": "Exiled from the rainforest for hatching with a genetic defect that kept his scales stuck lime-green and prevented midday sleep, Peril's father Chameleon discovered Darkstalker's hidden scroll beneath a boulder and used torn scraps inside silver necklaces to live secret double lives across Pyrrhia: SkyWing 'Soar' (Kestrel's former partner), MudWing 'Bog', NightWing 'Shapeshifter', IceWing 'Cirrus' (a Talons of Peace member), and SandWing 'Chameleon'. When Peril accidentally scorches Turtle's foot during their flight, Turtle reveals he carries a smooth river rock enchanted to heal surface wounds on contact.",
+    "entity_tags": ["Chameleon", "Peril", "Turtle", "Kestrel", "Darkstalker's Scroll", "RainWings", "SkyWings", "Animus"]
+  },
+  {
+    "id": "b11_silkwing_metamorphosis_and_flamesilk_types",
+    "book_id": "main_11",
+    "chapter": "Ch. 1-23",
+    "title": "SilkWing Antennae, Metamorphosis Cocoons, and Five Types of Flamesilk",
+    "content": "SilkWings hatch with four small wingbuds rather than wings, metallic multi-hued scales in every color except black, and sensitive forehead antennae that detect vibrations and weather shifts. At age six, every SilkWing enters a five-day sleep cocoon called Metamorphosis, emerging with four colorful butterfly-like wings and wrist spinnerets that spin strong silk. Extremely rare SilkWings like Luna, Admiral, and Danaid inherit flamesilk—spinning silk variants ranging from harmless warm glow-silk and gold sunsilk to blazing firesilk and explosive blaze-silk that HiveWing Queen Wasp exploits inside secret cavern factories.",
+    "entity_tags": ["SilkWings", "Blue", "Luna", "Swordtail", "Admiral", "Queen Wasp", "Flamesilk", "Pantala", "Tribe Lore"]
+  },
+  {
+    "id": "b12_hivewing_weapons_and_nine_hives",
+    "book_id": "main_12",
+    "chapter": "Ch. 1-18",
+    "title": "HiveWing Natural Weapons and the Nine Treeless Hives of Pantala",
+    "content": "Descended from NightWing seer Clearsight's children with ancient Pantalan BeetleWings, HiveWings have four translucent insectoid wings, golden/orange/red scales ALWAYS patterned with black (inherited from Clearsight), and variable biological weapons—some HiveWings hatch with paralytic or nerve-toxin tail stingers, venomous wrist claws, boiling acid sprays from their tails, or foul stench glands, while others like Cricket have none. Nine massive treeless cities made of wood-pulp treestuff (`Wasp, Jewel, Cicada, Bloodworm, Yellowjacket, Mantis, Tsetse, Hornet, Vinegaroon`) span Pantala, linked by giant silk-web roadways.",
+    "entity_tags": ["HiveWings", "Cricket", "Lady Scarab", "Lady Jewel", "Queen Wasp", "Clearsight", "Pantala", "Tribe Lore"]
+  },
+  {
+    "id": "b13_leafwing_photosynthesis_and_leafspeak",
+    "book_id": "main_13",
+    "chapter": "Ch. 2-18",
+    "title": "LeafWing Forest Adaptations, Photosynthesis, and Leafspeak",
+    "content": "LeafWings have two leaf-shaped wings veined like foliage, green-gold-brown bark-and-canopy coloration, expert gardening and poisoncraft knowledge, and the ability to absorb energy directly from sunlight much like RainWing suntime. Select LeafWings—such as Sundew, Belladonna, Hawthorn, and Mandrake—hatch with leafspeak, a rare botanical power letting them hear plants whispering and coax seeds, vines, and trees into growing at superhuman speed.",
+    "entity_tags": ["LeafWings", "Sundew", "Willow", "Belladonna", "Mandrake", "Hawthorn", "Queen Sequoia", "Hazel", "Leafspeak", "Poison Jungle", "Pantala"]
+  },
+  {
+    "id": "legends_darkstalker_soul_reader_and_indigo",
+    "book_id": "legends_darkstalker",
+    "chapter": "Ch. 18-32",
+    "title": "Darkstalker's Soul-Reader Hourglass, Dreamvisitor Origin, and Foeslayer's Capture",
+    "content": "In Legends: Darkstalker, Darkstalker crafts several famous animus artifacts that survive two thousand years into modern Pyrrhia—including the three sapphire star Dreamvisitors (originally made for himself, Clearsight, and Fathom) and an obsidian-and-white-sand hourglass called the Soul-Reader, meant to measure how much good remained in an animus's soul (which Darkstalker secretly rigged after realizing too much white sand was falling for himself). After Queen Diamond's enchanted crown conspiracy abducts Foeslayer into the Ice Kingdom, Darkstalker enchants an invisible dagger to murder random IceWings every full moon until Clearsight stops him at Jade/Agate Mountain.",
+    "entity_tags": ["Darkstalker", "Clearsight", "Fathom", "Indigo", "Foeslayer", "Queen Diamond", "Dreamvisitor", "Animus"]
+  },
+  {
+    "id": "legends_dragonslayer_dragonmancers_and_sky_twin",
+    "book_id": "legends_dragonslayer",
+    "chapter": "Ch. 5-44",
+    "title": "Sky as Peril's Twin Brother and the Human Dragonmancers",
+    "content": "Legends: Dragonslayer confirms what happened to Peril's supposedly dead twin brother: born completely fireless with pale orange-gold scales and blue eyes because Peril absorbed his fire in the egg, he survived when Kestrel hid/abandoned him near a river instead of crushing him, where young Wren rescued and named him Sky—a gentle vegetarian pacifist who loves snails and languages. Meanwhile, Ivy and Leaf expose how the Indestructible City's fraudulent 'Dragonmancers' trick citizens with captive, drugged dragonets to keep the Invincible Lord in power.",
+    "entity_tags": ["Sky", "Wren", "Peril", "Kestrel", "Ivy", "Leaf", "Undaunted", "Dragonslayer", "SkyWings", "Firescales", "Humans", "Scavengers"]
+  },
+  {
+    "id": "guide_beetlewings_and_pantala_origins",
+    "book_id": "guide_dragon_world",
+    "chapter": "Historical & Pantalan Archives",
+    "title": "BeetleWings, Clearsight's Arrival on Pantala, and the Ten-Tribe World",
+    "content": "Archival records in A Guide to the Dragon World trace how Pantala originally hosted LeafWings alongside four-winged, colorful, venom-capable BeetleWings before NightWing seer Clearsight arrived across the ocean two millennia ago. Clearsight warned Pantala of disasters, married BeetleWing partners (`Sunstreak` and later others after Sunstreak passed), and left the Book of Clearsight; over generations her black-scaled multi-powered descendants diverged into HiveWings while the remaining non-NightWing BeetleWing lineage became SilkWings.",
+    "entity_tags": ["Clearsight", "SilkWings", "HiveWings", "LeafWings", "Book of Clearsight", "Pantala", "Guide to the Dragon World", "Tribe Lore"]
+  }
+]

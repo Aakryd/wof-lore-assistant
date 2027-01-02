@@ -58,7 +58,12 @@ def test_root_serves_phase4_html_shell_with_dark_default_and_dialogs(
     assert 'src="/static/app.js"' in html
     assert 'id="profileDialog"' in html
     assert 'id="confirmDialog"' in html
+    assert 'id="helpDialog"' in html
     assert 'id="themeSelect"' in html
+    assert 'popover="auto"' in html
+    assert 'data-info-popover="infoPopProfile"' in html
+    assert "Tui T. Sutherland" in html
+    assert "Scholastic Inc." in html
 
 
 def test_static_css_exposes_extensible_theme_tokens_and_curtain_styles(
@@ -85,6 +90,9 @@ def test_static_js_enforces_xss_safe_dom_apis_and_hold_to_unseal_curtain(
 
     js = resp.text
     assert "HOLD_DURATION_MS = 1100" in js
+    assert "Press & Hold to Unseal Curtain" in js
+    assert "Press & Hold 1.1s" not in js
+    assert "toggleInfoPopover" in js
     assert "streamChatTurn" in js
     assert "buildLockedSpoilerCurtain" in js
     assert "Re-Blur Curtain" in js
@@ -158,3 +166,6 @@ def test_static_js_enforces_hold_button_reenable_abort_guards_and_curtain_dedup(
 
     css = web_client.get("/static/styles.css").text
     assert ".citations-row.is-blurred" in css
+    assert ".info-badge" in css
+    assert ".info-popover" in css
+    assert ".help-cards-grid" in css

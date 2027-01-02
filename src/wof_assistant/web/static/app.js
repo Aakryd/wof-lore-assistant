@@ -28,8 +28,8 @@ const SERIES_GROUP_LABELS = {
 const STARTER_PROMPTS = [
   "Tell me about Sunny",
   "Why is Clay fireproof?",
+  "Who is Fatespeaker?",
   "Does Queen Scarlet survive past Book 1?",
-  "What caused Turtle to have a fight with his sister?",
 ];
 
 const state = {
@@ -64,9 +64,12 @@ const els = {
   newChatBtn: document.getElementById("newChatBtn"),
   conversationList: document.getElementById("conversationList"),
   horizonBadge: document.getElementById("horizonBadge"),
+  horizonText: document.getElementById("horizonText"),
   healthDot: document.getElementById("healthDot"),
   healthText: document.getElementById("healthText"),
   themeSelect: document.getElementById("themeSelect"),
+  helpBtn: document.getElementById("helpBtn"),
+  footerHelpBtn: document.getElementById("footerHelpBtn"),
   errorBanner: document.getElementById("errorBanner"),
   chatStream: document.getElementById("chatStream"),
   chatForm: document.getElementById("chatForm"),
@@ -94,6 +97,10 @@ const els = {
   confirmDialogMessage: document.getElementById("confirmDialogMessage"),
   cancelConfirmBtn: document.getElementById("cancelConfirmBtn"),
   acceptConfirmBtn: document.getElementById("acceptConfirmBtn"),
+  // Help & Legal <dialog>
+  helpDialog: document.getElementById("helpDialog"),
+  closeHelpDialogBtn: document.getElementById("closeHelpDialogBtn"),
+  doneHelpDialogBtn: document.getElementById("doneHelpDialogBtn"),
 };
 
 function getActiveUser() {
@@ -309,7 +316,8 @@ function renderProfileControls() {
 
   const totalBooks = state.books.length || 34;
   const modeLabel = active.spoiler_mode === "strict" ? "Strict Shield" : "Warn & Confirm";
-  els.horizonBadge.textContent =
+  const targetHorizonEl = els.horizonText || els.horizonBadge;
+  targetHorizonEl.textContent =
     `${active.unlocked_count} / ${totalBooks} Books ` +
     `(Effective: ${active.effective_unlocked_count}) · ${modeLabel}`;
 }
@@ -388,9 +396,7 @@ function renderWelcomeState() {
 
   const desc = document.createElement("p");
   desc.className = "welcome-text";
-  desc.textContent = active
-    ? `Spoiler Shield active (${active.description}). Answers use only your unlocked books—if locked books hold extra lore, a frosted Spoiler Curtain lets you select books and press-and-hold 1.1s for a one-time reveal.`
-    : "Select a reader profile and ask any Wings of Fire lore question.";
+  desc.textContent = "Ask any Wings of Fire lore question within your reading horizon.";
 
   const chipsWrap = document.createElement("div");
   chipsWrap.className = "starter-chips";
@@ -408,6 +414,31 @@ function renderWelcomeState() {
 
   card.append(title, desc, chipsWrap);
   els.chatStream.appendChild(card);
+}
+
+function toggleInfoPopover(badgeEl, popoverId) {
+  const pop = document.getElementById(popoverId);
+  if (!pop || !badgeEl) return;
+
+  if (typeof pop.showPopover === "function") {
+    const isOpen = pop.matches(":popover-open");
+    if (isOpen) {
+      pop.hidePopover();
+      return;
+    }
+    pop.showPopover();
+  } else {
+    pop.hidden = !pop.hidden;
+    if (pop.hidden) return;
+  }
+
+  const rect = badgeEl.getBoundingClientRect();
+  const popW = pop.offsetWidth || 270;
+  const popH = pop.offsetHeight || 110;
+  const left = Math.max(10, Math.min(rect.left - 6, window.innerWidth - popW - 10));
+  const top = Math.max(10, Math.min(rect.bottom + 7, window.innerHeight - popH - 10));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
 }
 
 /* ============================================================================
@@ -483,11 +514,26 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
     const headerRow = document.createElement("div");
     headerRow.className = "curtain-header-row";
 
+    const titleWrap = document.createElement("span");
+    titleWrap.className = "label-with-info";
+
     const title = document.createElement("span");
     title.className = "curtain-title";
     title.textContent =
       `Spoiler Shield Curtain (${hitCount} locked match` +
-      `${hitCount === 1 ? "" : "es"}) — toggle books to reveal once:`;
+      `${hitCount === 1 ? "" : "es"}) — toggle books to reveal once`;
+
+    const infoBtn = document.createElement("button");
+    infoBtn.type = "button";
+    infoBtn.className = "info-badge";
+    infoBtn.textContent = "i";
+    infoBtn.setAttribute("aria-label", "About One-Time Spoiler Curtain");
+    infoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleInfoPopover(infoBtn, "infoPopCurtain");
+    });
+
+    titleWrap.append(title, infoBtn);
 
     const pillsWrap = document.createElement("div");
     pillsWrap.className = "book-pills";
@@ -510,7 +556,7 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
       holdLabel.textContent =
         count === 0
           ? "Select at least 1 locked book above"
-          : `Press & Hold 1.1s to Unseal Curtain (${count} book${count === 1 ? "" : "s"} · This Question Only)`;
+          : `Press & Hold to Unseal Curtain (${count} book${count === 1 ? "" : "s"} · This Question Only)`;
     }
 
     for (const book of warning.locked_books) {
@@ -589,7 +635,7 @@ function buildLockedSpoilerCurtain({ warning, questionText }) {
       }
     });
 
-    headerRow.appendChild(title);
+    headerRow.appendChild(titleWrap);
     controls.append(headerRow, pillsWrap, holdBtn);
     curtain.append(teaser, controls);
   }
@@ -1381,6 +1427,26 @@ function bindEvents() {
   els.closeProfileDialogBtn.addEventListener("click", () => els.profileDialog.close());
   els.cancelProfileDialogBtn.addEventListener("click", () => els.profileDialog.close());
   enableDialogBackdropDismiss(els.profileDialog);
+
+  if (els.helpDialog) {
+    const openHelp = () => els.helpDialog.showModal();
+    if (els.helpBtn) els.helpBtn.addEventListener("click", openHelp);
+    if (els.footerHelpBtn) els.footerHelpBtn.addEventListener("click", openHelp);
+    if (els.closeHelpDialogBtn) {
+      els.closeHelpDialogBtn.addEventListener("click", () => els.helpDialog.close());
+    }
+    if (els.doneHelpDialogBtn) {
+      els.doneHelpDialogBtn.addEventListener("click", () => els.helpDialog.close());
+    }
+    enableDialogBackdropDismiss(els.helpDialog);
+  }
+
+  for (const badge of document.querySelectorAll("[data-info-popover]")) {
+    badge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleInfoPopover(badge, badge.dataset.infoPopover);
+    });
+  }
 
   els.confirmDialog.addEventListener("close", () => {
     state.pendingConfirmAction = null;

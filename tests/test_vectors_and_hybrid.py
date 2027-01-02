@@ -14,7 +14,7 @@ from wof_assistant.hybrid_search import hybrid_search_lore, reciprocal_rank_fusi
 from wof_assistant.ingest import bootstrap_database
 from wof_assistant.models import SpoilerMode, SpoilerPolicyError
 from wof_assistant.providers import LocalHashEmbeddingProvider
-from wof_assistant.repository import create_user, get_user
+from wof_assistant.repository import count_lore_entries, create_user, get_user
 from wof_assistant.vectors import (
     cosine_similarity,
     l2_normalize,
@@ -88,21 +88,22 @@ def test_incremental_embedding_sync_skips_unchanged_and_reembeds_on_model_change
     seeded_db: tuple[sqlite3.Connection, BookCatalog],
 ) -> None:
     conn, _ = seeded_db
+    total_lore = count_lore_entries(conn)
     embedder_v1 = LocalHashEmbeddingProvider(dimensions=128)
 
     embedded_1, skipped_1 = sync_embeddings(conn, embedder_v1)
-    assert embedded_1 == 23
+    assert embedded_1 == total_lore
     assert skipped_1 == 0
 
     # Running again with unchanged lore & same model skips every single entry
     embedded_2, skipped_2 = sync_embeddings(conn, embedder_v1)
     assert embedded_2 == 0
-    assert skipped_2 == 23
+    assert skipped_2 == total_lore
 
     # Switching models automatically re-embeds all entries
     embedder_v2 = LocalHashEmbeddingProvider(dimensions=64)
     embedded_3, skipped_3 = sync_embeddings(conn, embedder_v2)
-    assert embedded_3 == 23
+    assert embedded_3 == total_lore
     assert skipped_3 == 0
 
 

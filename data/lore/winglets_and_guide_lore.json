@@ -1,0 +1,66 @@
+[
+  {
+    "id": "winglets_prisoners_fierceteeth",
+    "book_id": "winglets_01_prisoners",
+    "chapter": "Short Story",
+    "title": "Fierceteeth's Prison Letters, Strongwings, and Saguaro's Escape Plot",
+    "content": "Imprisoned inside Queen Thorn's SandWing palace dungeon after kidnapping the SandWing dragonet of destiny in Book 5, bitter NightWing Fierceteeth (Starflight's half-sister) writes smug letters to fugitive Queen Scarlet offering insider knowledge on the dragonets in exchange for helping Fierceteeth overthrow Queen Glory. Through flashbacks shared with her devoted guard-partner Strongwings and cunning SandWing cellmate Saguaro, Fierceteeth recounts life on the NightWing volcano, their capture by the Outclaws, and Saguaro's secret plan to drug the guards and break out of the stronghold.",
+    "entity_tags": ["Fierceteeth", "Strongwings", "Saguaro", "Starflight", "Queen Thorn", "Queen Glory", "Queen Scarlet", "NightWings", "SandWings"]
+  },
+  {
+    "id": "winglets_assassin_deathbringer",
+    "book_id": "winglets_02_assassin",
+    "chapter": "Short Story",
+    "title": "Deathbringer's Training Under Quickstrike and General Tempest's Assassination",
+    "content": "Years before meeting Glory, young NightWing assassin Deathbringer accompanies his ruthless mentor-mother Quickstrike onto the mainland under Morrowseer's orders to keep the War of SandWing Succession dragging on until the NightWings are ready to strike. Dispatched to a desert peace summit at the Great Five-Tail River, Deathbringer secretly assassinates charismatic IceWing commander General Tempest—framing Burn's SandWing camp and shattering a truce that could have ended the war years early. When Quickstrike is crippled by SandWing soldier Six-Claws and orders Deathbringer to abandon her, young Six-Claws unexpectedly spares Deathbringer's life, planting the conscience that later makes Deathbringer defy Morrowseer.",
+    "entity_tags": ["Deathbringer", "Quickstrike", "Tempest", "Six-Claws", "Morrowseer", "NightWings", "IceWings", "SandWings", "Assassin"]
+  },
+  {
+    "id": "winglets_deserter_sixclaws_dune",
+    "book_id": "winglets_03_deserter",
+    "chapter": "Short Story",
+    "title": "Six-Claws, Dune's Injury, and Deserting Princess Burn for the Outclaws",
+    "content": "Growing up inside Queen Oasis's peaceful SandWing palace alongside his cheerful childhood friend Dune, loyal soldier Six-Claws witnesses Oasis's sudden death to scavengers and the fracture of the kingdom among Burn, Blister, and Blaze. Serving faithfully as Burn's top general for years, Six-Claws grows horrified by Burn's sadism—culminating when Burn deliberately orders a hopeless winter raid into IceWing territory out of spite, where frostbreath shatters Dune's wing and front leg and Burn leaves Dune behind to die. Six-Claws rescues Dune (who later joins the Talons of Peace) and deserts Burn's army with his partner Kindle to help outlaw leader Thorn build a just haven in the Scorpion Den.",
+    "entity_tags": ["Six-Claws", "Dune", "Burn", "Queen Oasis", "Queen Thorn", "Blister", "Blaze", "Outclaws", "SandWings"]
+  },
+  {
+    "id": "winglets_runaway_arctic_foeslayer_snowflake",
+    "book_id": "winglets_04_runaway",
+    "chapter": "Short Story",
+    "title": "Prince Arctic, Foeslayer, and Snowflake's Ice Kingdom Elopement",
+    "content": "Two thousand years ago in the Kingdom of Ice, miserable animus Prince Arctic dreads Queen Diamond's annual animus ceremony and his arranged political betrothal to sharp-tongued First Circle IceWing noble Snowflake (who secretly loves fellow IceWing Snowfox rather than Arctic). During a tense NightWing diplomatic delegation led by Prudence, impulsive and humorous NightWing Foeslayer crashes into Arctic while chasing a stolen crown jewel; when Arctic accidentally enchants an earring to protect Foeslayer and a chaotic palace accident harms IceWing guards, Snowflake seizes the opportunity to help Arctic and Foeslayer elope out of the Ice Kingdom—sparking the bitter NightWing-IceWing war that precedes Darkstalker's hatching.",
+    "entity_tags": ["Prince Arctic", "Foeslayer", "Snowflake", "Snowfox", "Queen Diamond", "IceWings", "NightWings", "Animus"]
+  },
+  {
+    "id": "winglets_hero_overview",
+    "book_id": "winglets_05_hero",
+    "chapter": "Short Story (Winglet #5)",
+    "title": "Winglets #5: Hero — Standalone Short-Story Installment",
+    "content": "Published alongside the Arc 4 era as the fifth entry in the Wings of Fire Winglets novella line—following Prisoners, Assassin, Deserter, and Runaway—Winglets #5: Hero continues the series' tradition of focused single-POV character side stories exploring pivotal moments of courage and hidden history outside the main numbered novels.",
+    "entity_tags": ["Winglets", "Pyrrhia", "Tribe Lore"]
+  },
+  {
+    "id": "guide_dragon_world_overview",
+    "book_id": "guide_dragon_world",
+    "chapter": "Official Companion",
+    "title": "A Guide to the Dragon World: Starflight's In-Universe Ten-Tribe Compendium",
+    "content": "Compiled after Arc 3 as an in-universe Jade Mountain Academy library archive edited by Starflight, A Guide to the Dragon World gathers letters, royal proclamations, field sketches, myths, recipes, songs, and historical documents across all ten dragon tribes of Pyrrhia and Pantala—offering cultural perspectives written directly by dragons and humans from each kingdom.",
+    "entity_tags": ["Starflight", "Guide to the Dragon World", "Jade Mountain Academy", "Pyrrhia", "Pantala", "Ten Tribes", "Tribe Lore"]
+  },
+  {
+    "id": "guide_pyrrhian_tribes_archives_part1",
+    "book_id": "guide_dragon_world",
+    "chapter": "MudWing, SeaWing, RainWing & NightWing Chapters",
+    "title": "Pyrrhian Tribe Culture Archives: MudWings, SeaWings, RainWings, and NightWings",
+    "content": "The Guide's first four Pyrrhian sections document each kingdom's customs through primary letters and records: MudWing troop sibling bonds under Queen Moorhen (where unsheltered clutch-brothers and sisters form lifelong bigwings units regardless of parents), Queen Coral's SeaWing literary scrolls and Deep Palace Council governance, Queen Glory's unified RainWing-NightWing rainforest society (combining arboreal suntime gardens, venom training, and newly rebuilt NightWing village schools), and historical accounts of pre-volcano NightWing astronomy and post-war truth reconciliation.",
+    "entity_tags": ["Queen Moorhen", "Queen Coral", "Queen Glory", "MudWings", "SeaWings", "RainWings", "NightWings", "Guide to the Dragon World", "Tribe Lore"]
+  },
+  {
+    "id": "guide_pyrrhian_and_pantalan_archives_part2",
+    "book_id": "guide_dragon_world",
+    "chapter": "SandWing, SkyWing, IceWing & Pantalan Chapters",
+    "title": "Tribe Culture Archives: SandWings, SkyWings, IceWings, and Rebuilding Pantala",
+    "content": "Later chapters of A Guide to the Dragon World chronicle Queen Thorn's reformed SandWing court and Scorpion Den music festivals, Queen Ruby's peaceful post-arena SkyWing traditions and Prince Cliff's songs, Queen Snowfall's post-ranking IceWing reforms after dismantling the Great Ice Cliff, and dispatches from Pantala detailing SilkWing art and flamesilk weaving, LeafWing forest-replanting expeditions across the savanna, and Lady Jewel's HiveWing Assembly rebuilding society after the defeat of the Othermind.",
+    "entity_tags": ["Queen Thorn", "Queen Ruby", "Prince Cliff", "Queen Snowfall", "Lady Jewel", "SandWings", "SkyWings", "IceWings", "SilkWings", "HiveWings", "LeafWings", "Pantala", "Guide to the Dragon World", "Tribe Lore"]
+  }
+]

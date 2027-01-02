@@ -39,7 +39,15 @@
 
       <section class="profile-card" aria-label="Active reader profile">
         <div class="section-header">
-          <span class="section-label">Reader Profile</span>
+          <span class="label-with-info">
+            <span class="section-label">Reader Profile</span>
+            <button
+              type="button"
+              class="info-badge"
+              data-info-popover="infoPopProfile"
+              aria-label="About Reader Profiles"
+            >i</button>
+          </span>
           <span id="profileKindBadge" class="badge">PRESET</span>
         </div>
 
@@ -62,7 +70,15 @@
 
       <section class="threads-panel" aria-label="Private conversations">
         <div class="section-header">
-          <span class="section-label">Private Threads</span>
+          <span class="label-with-info">
+            <span class="section-label">Private Threads</span>
+            <button
+              type="button"
+              class="info-badge"
+              data-info-popover="infoPopThreads"
+              aria-label="About Private Threads"
+            >i</button>
+          </span>
           <button id="newChatBtn" type="button" class="btn btn-accent btn-sm">
             + New Chat
           </button>
@@ -78,7 +94,15 @@
           <button id="mobileMenuBtn" type="button" class="btn btn-secondary btn-sm mobile-only" aria-label="Open profiles and threads">
             ☰ Profiles
           </button>
-          <span id="horizonBadge" class="status-pill">Loading books...</span>
+          <span id="horizonBadge" class="status-pill">
+            <span id="horizonText">Loading books...</span>
+            <button
+              type="button"
+              class="info-badge"
+              data-info-popover="infoPopHorizon"
+              aria-label="About Reading Horizon and Effective Book Count"
+            >i</button>
+          </span>
           <span id="healthBadge" class="status-pill">
             <span id="healthDot" class="status-dot"></span>
             <span id="healthText">Connecting...</span>
@@ -95,6 +119,14 @@
               <option value="rainwing">RainWing (Canopy)</option>
             </select>
           </label>
+          <button
+            id="helpBtn"
+            type="button"
+            class="btn btn-secondary btn-sm"
+            aria-label="Open Help and Copyright Disclosure"
+          >
+            ? Help
+          </button>
           <a href="/docs" target="_blank" rel="noopener" class="docs-link" title="Open FastAPI Swagger documentation">
             API ↗
           </a>
@@ -120,6 +152,10 @@
             Ask Lore
           </button>
         </form>
+        <div class="fan-disclosure-footer">
+          <span>Unofficial non-commercial fan project · <em>Wings of Fire</em>® © Tui T. Sutherland &amp; Scholastic Inc.</span>
+          <button id="footerHelpBtn" type="button" class="footer-link-btn">Help &amp; Copyright Notice</button>
+        </div>
       </footer>
     </main>
   </div>
@@ -148,13 +184,21 @@
             />
           </label>
 
-          <label class="field">
-            <span class="field-label">Spoiler Shield Mode</span>
+          <div class="field">
+            <span class="label-with-info">
+              <label for="profileModeSelect" class="field-label">Spoiler Shield Mode</label>
+              <button
+                type="button"
+                class="info-badge"
+                data-info-popover="infoPopMode"
+                aria-label="About Spoiler Shield Modes"
+              >i</button>
+            </span>
             <select id="profileModeSelect" class="control-select">
               <option value="warn_and_confirm">Warn &amp; Confirm (Frosted Spoiler Curtain + Hold-to-Unseal)</option>
               <option value="strict">Strict Shield (Hide all locked-book hints &amp; disable reveals)</option>
             </select>
-          </label>
+          </div>
         </div>
 
         <label class="field">
@@ -183,6 +227,10 @@
       <footer class="modal-footer">
         <button id="cancelProfileDialogBtn" type="button" class="btn btn-secondary">Cancel</button>
         <button id="saveProfileBtn" type="submit" class="btn btn-accent">Save Profile</button>
+        <div class="fan-disclosure-footer">
+          <span>Unofficial non-commercial fan project · <em>Wings of Fire</em>® © Tui T. Sutherland &amp; Scholastic Inc.</span>
+          <button id="footerHelpBtn" type="button" class="footer-link-btn">Help &amp; Copyright Notice</button>
+        </div>
       </footer>
     </form>
   </dialog>
@@ -199,6 +247,82 @@
       <footer class="modal-footer">
         <button id="cancelConfirmBtn" type="button" class="btn btn-secondary">Cancel</button>
         <button id="acceptConfirmBtn" type="button" class="btn btn-danger">Delete Permanently</button>
+        <div class="fan-disclosure-footer">
+          <span>Unofficial non-commercial fan project · <em>Wings of Fire</em>® © Tui T. Sutherland &amp; Scholastic Inc.</span>
+          <button id="footerHelpBtn" type="button" class="footer-link-btn">Help &amp; Copyright Notice</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- CONTEXTUAL TOP-LAYER (i) INFO POPOVERS -->
+  <div id="infoPopProfile" class="info-popover" popover="auto" role="note">
+    <div class="info-popover-title">Reader Profiles</div>
+    <p>Pick a built-in reading milestone or create a custom book list. Answers only draw from books unlocked in your active profile.</p>
+  </div>
+
+  <div id="infoPopThreads" class="info-popover" popover="auto" role="note">
+    <div class="info-popover-title">Isolated Private Threads</div>
+    <p>Each profile keeps its own private chat history so thread titles and spoilers from later-book profiles never appear here.</p>
+  </div>
+
+  <div id="infoPopHorizon" class="info-popover" popover="auto" role="note">
+    <div class="info-popover-title">Saved vs. Effective Books</div>
+    <p>Unlocking a prose novel automatically unlocks its paired Graphic Novel adaptation (and vice versa), expanding your effective spoiler-safe horizon.</p>
+  </div>
+
+  <div id="infoPopMode" class="info-popover" popover="auto" role="note">
+    <div class="info-popover-title">Warn &amp; Confirm vs. Strict Shield</div>
+    <p>Warn &amp; Confirm shows a frosted Curtain naming locked books with extra lore. Strict Shield hides all locked-book notices and disables one-time reveals.</p>
+  </div>
+
+  <div id="infoPopCurtain" class="info-popover" popover="auto" role="note">
+    <div class="info-popover-title">One-Time Hold-to-Unseal Curtain</div>
+    <p>Toggle which locked books to include, then press and hold until the bar fills. Your saved profile stays unchanged and you can re-blur anytime.</p>
+  </div>
+
+  <!-- NATIVE <dialog>: HELP, SPOILER SHIELD GUIDE & COPYRIGHT DISCLOSURE -->
+  <dialog id="helpDialog" class="modal-dialog" aria-labelledby="helpDialogTitle">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="helpDialogTitle" class="modal-title">Help, Spoiler Shield Guide &amp; Fan Disclosure</h2>
+        <button id="closeHelpDialogBtn" type="button" class="icon-btn" aria-label="Close help modal">✕</button>
+      </header>
+      <div class="modal-body">
+        <div class="help-cards-grid">
+          <div class="help-card">
+            <h3>1. How the Spoiler Shield Works</h3>
+            <p>Before the AI writes a single word, SQLite pre-filters every lore passage to your unlocked books. If zero unlocked passages match a future-book topic, the AI model is skipped completely (0% pretraining leak risk).</p>
+          </div>
+          <div class="help-card">
+            <h3>2. Warn &amp; Confirm vs. Strict Shield</h3>
+            <p><strong>Warn &amp; Confirm</strong> displays a frosted Spoiler Curtain naming locked books that hold extra lore. <strong>Strict Shield</strong> hides all locked-book hints and disables one-time reveals.</p>
+          </div>
+          <div class="help-card">
+            <h3>3. Hold-to-Unseal &amp; Re-Blur</h3>
+            <p>Uncheck any books you still want shielded, then press and hold the seal until the progress meter fills (preventing accidental mobile taps). Revealed spoilers never alter your saved profile and stay isolated from future turns.</p>
+          </div>
+          <div class="help-card">
+            <h3>4. Graphic Novels &amp; Offline Mode</h3>
+            <p>Unlocking Graphic Novels 1–9 or <em>Legends: Darkstalker (GN)</em> automatically unlocks their paired canon prose lore. If Wi-Fi drops, queries fall back to 100% local SQLite FTS5 search.</p>
+          </div>
+        </div>
+
+        <div class="legal-disclosure-box">
+          <h3>Unofficial Fan Project, Attribution &amp; Copyright Notice</h3>
+          <p>
+            <strong>Project Design &amp; Software License:</strong> Designed and developed by <strong>Dakota Ryley Cook</strong> as an independent, non-commercial Computer Science &amp; AI Engineering educational project. Original software source code is licensed under the MIT License (<code>LICENSE</code>).
+          </p>
+          <p>
+            <strong>Third-Party Intellectual Property (<code>NOTICE.md</code>):</strong> This project is <strong>not affiliated with, endorsed, sponsored, or approved by Tui T. Sutherland, Scholastic Inc., Mike Holmes, or any official rights holders</strong>. <em>Wings of Fire</em>®, all book titles, character names, dragon tribes, locations, and story concepts are the exclusive copyrighted works and trademarks of <strong>Tui T. Sutherland</strong> and <strong>Scholastic Inc.</strong> and are excluded from the MIT code license.
+          </p>
+          <p>
+            <strong>Zero Redistribution:</strong> This repository hosts <strong>zero verbatim book prose, ebooks, audiobooks, or Graphic Novel artwork</strong>—only original factual reference summaries with book/chapter pointers. Please support the series by purchasing the official books!
+          </p>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button id="doneHelpDialogBtn" type="button" class="btn btn-accent">Got It</button>
       </footer>
     </div>
   </dialog>

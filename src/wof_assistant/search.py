@@ -68,13 +68,19 @@ _ARC_ORDINAL_REF_RE = re.compile(
 _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
     {
         "animus",
+        "aquatic",
         "arc 4",
         "arena",
         "assassin",
         "bloodred egg",
+        "book of clearsight",
+        "breath of evil",
         "camouflage",
+        "court of refuge",
         "dragonet prophecy",
         "dragonets of destiny",
+        "dreamvisitor",
+        "eye of onyx",
         "fireproof",
         "firescales",
         "flamesilk",
@@ -82,12 +88,23 @@ _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
         "guide to the dragon world",
         "humans",
         "hybrid",
+        "hybrid prince",
+        "jade mountain academy",
+        "jade winglet",
         "leafspeak",
         "mind-reading",
+        "othermind",
+        "outclaws",
+        "poison jungle",
         "prophecy",
         "pyrrhia",
+        "rainforest kingdom",
+        "ring of vision",
         "scavengers",
+        "skyfire",
+        "talons of peace",
         "ten tribes",
+        "the scorching",
         "tribe lore",
         "venom",
         "volcano",
@@ -98,7 +115,37 @@ _NON_ANCHOR_DESCRIPTIVE_TAGS = frozenset(
 # Canonical character names that are also high-frequency common English words;
 # only treat them as entity anchors when capitalized mid-sentence, queried alone,
 # or introduced with an explicit character-query phrase ("who is blue").
-_AMBIGUOUS_PROPER_NAME_TAGS = frozenset({"blue", "freedom", "hope", "leaf", "sky"})
+_AMBIGUOUS_PROPER_NAME_TAGS = frozenset(
+    {
+        "blaze",
+        "blue",
+        "burn",
+        "cliff",
+        "flame",
+        "flower",
+        "freedom",
+        "greatness",
+        "hope",
+        "jewel",
+        "leaf",
+        "marsh",
+        "nettle",
+        "opal",
+        "orchid",
+        "pineapple",
+        "reed",
+        "rose",
+        "shark",
+        "sky",
+        "splendor",
+        "squid",
+        "stone",
+        "tempest",
+        "viper",
+        "webs",
+        "willow",
+    }
+)
 
 # Common reader nicknames mapped to their canonical entity tag (gated by
 # `_is_ambiguous_name_anchored` so lowercase "full moon" never false-anchors).
@@ -150,7 +197,10 @@ _STOP_WORDS = frozenset(
         "as",
         "at",
         "be",
+        "became",
         "because",
+        "become",
+        "becomes",
         "been",
         "before",
         "being",
@@ -434,6 +484,97 @@ def extract_entity_anchors(conn: sqlite3.Connection, raw_query: str) -> tuple[st
             matched.append(canonical_tag)
 
     return tuple(matched)
+
+
+def collect_exclusively_locked_entities(
+    conn: sqlite3.Connection,
+    allowed_book_ids: frozenset[str],
+) -> tuple[str, ...]:
+    """Return proper-noun canon entities that exist ONLY in locked books and NEVER
+    appear anywhere inside the user's currently allowed lore entries.
+
+    Used by the Layer-3 post-generation Spoiler Fence in `rag.py` so even if an
+    upstream LLM attempts to leak pretraining knowledge during an unlocked turn,
+    locked-only character/tribe/continent names are deterministically intercepted.
+    """
+    rows = conn.execute(
+        "SELECT book_id, title, content, entity_tags_json FROM lore_entries"
+    ).fetchall()
+    if not rows:
+        return ()
+
+    unlocked_chunks: list[str] = []
+    locked_candidates: set[str] = set()
+
+    for row in rows:
+        bid = str(row["book_id"])
+        if bid in allowed_book_ids:
+            unlocked_chunks.append(
+                f"{row['title']} {row['entity_tags_json']} {row['content']}"
+            )
+            continue
+
+        for raw_tag in json.loads(row["entity_tags_json"]):
+            raw_lower = str(raw_tag).strip().lower()
+            if raw_lower in _NON_ANCHOR_DESCRIPTIVE_TAGS:
+                continue
+            tag = _POSSESSIVE_RE.sub("", raw_lower).strip()
+            if len(tag) < 3 or tag in _NON_ANCHOR_DESCRIPTIVE_TAGS:
+                continue
+            locked_candidates.add(tag)
+            if tag.endswith("wings") and len(tag) >= 6:
+                locked_candidates.add(tag[:-1])
+            short_royal = _ROYAL_PREFIX_RE.sub("", tag).strip()
+            if (
+                short_royal != tag
+                and len(short_royal) >= 3
+                and short_royal not in _NON_ANCHOR_DESCRIPTIVE_TAGS
+            ):
+                locked_candidates.add(short_royal)
+
+    if not locked_candidates:
+        return ()
+
+    unlocked_haystack = _POSSESSIVE_RE.sub("", " ".join(unlocked_chunks)).lower()
+    exclusive: list[str] = []
+    for cand in sorted(locked_candidates):
+        if re.search(_anchor_regex_pattern(cand), unlocked_haystack):
+            continue
+        exclusive.append(cand)
+    return tuple(exclusive)
+
+
+def find_locked_entity_leaks(
+    text: str,
+    exclusively_locked_entities: Sequence[str],
+    *,
+    user_question: str = "",
+) -> tuple[str, ...]:
+    """Return any `exclusively_locked_entities` leaked in `text` that were not
+    typed by the user themselves in `user_question`."""
+    if not text.strip() or not exclusively_locked_entities:
+        return ()
+
+    clean_text = _POSSESSIVE_RE.sub("", text)
+    clean_text_lower = clean_text.lower()
+    clean_q_lower = _POSSESSIVE_RE.sub("", user_question).lower()
+
+    leaked: list[str] = []
+    for entity in exclusively_locked_entities:
+        pat = _anchor_regex_pattern(entity)
+        if not re.search(pat, clean_text_lower):
+            continue
+        # Do not penalize echoing a term the reader already explicitly typed in their question
+        if clean_q_lower and re.search(pat, clean_q_lower):
+            continue
+        # Ambiguous common English words ('hope', 'burn', 'sky', etc.) count as entity leaks
+        # ONLY when capitalized as a proper noun inside the generated response.
+        if entity in _AMBIGUOUS_PROPER_NAME_TAGS:
+            cap_pat = rf"\b{re.escape(entity.capitalize())}\b"
+            if not re.search(cap_pat, clean_text):
+                continue
+        leaked.append(entity)
+    return tuple(leaked)
 
 
 def extract_distinct_entities(conn: sqlite3.Connection, raw_text: str) -> tuple[str, ...]:

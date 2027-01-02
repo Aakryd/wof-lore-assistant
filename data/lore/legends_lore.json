@@ -1,0 +1,42 @@
+[
+  {
+    "id": "legends_darkstalker_history",
+    "book_id": "legends_darkstalker",
+    "chapter": "Full Novel",
+    "title": "Darkstalker, Clearsight, and Fathom (2,000 Years Ago)",
+    "content": "Two thousand years before the Dragonet Prophecy, Darkstalker hatches on a brightest night under three full moons as the NightWing-IceWing hybrid son of IceWing Prince Arctic and NightWing Foeslayer, inheriting both thrice-moonborn mind-reading/foresight and IceWing animus magic (while his younger sister Whiteout hatches as an artistic associative synesthete without animus power). At the old Night Kingdom school, Darkstalker falls in love with prodigy seer Clearsight and befriends traumatized SeaWing animus Fathom, pouring his magic into a talisman scroll so casting spells supposedly won't corrode his soul—until Foeslayer's disappearance in the IceWing war drives Darkstalker to mind-control enemies, disembowel his father Arctic onstage, and plot Pyrrhian conquest. Heartbroken, Clearsight and Fathom slip an enchanted sleeping bracelet onto Darkstalker's wrist, sealing him in immortal slumber beneath Agate Mountain.",
+    "entity_tags": ["Darkstalker", "Clearsight", "Fathom", "Prince Arctic", "Foeslayer", "Whiteout", "NightWings", "IceWings", "SeaWings", "Darkstalker's Scroll", "Animus"]
+  },
+  {
+    "id": "legends_darkstalker_albatross_massacre",
+    "book_id": "legends_darkstalker",
+    "chapter": "Prologue & Ch. 4-14",
+    "title": "Albatross's SeaWing Royal Massacre and Fathom's Oath With Indigo",
+    "content": "Years before meeting Darkstalker, young SeaWing prince Fathom witnesses why ancient tribes terrified of animus magic guard their royal bloodlines: Fathom's grandfather Albatross—exploited relentlessly for decades by imperious Queen Lagoon to build the Island Palace out of living stone—quietly snaps and enchants a knife to slaughter Lagoon, SkyWing guests, and nearly the entire SeaWing royal family before Fathom and young princess Pearl stop him. Swearing never to cast another spell, Fathom clings to his fierce childhood bodyguard and true love Indigo—whom Darkstalker jealously traps inside a carved wooden dragon figurine until Fathom discovers and frees her at the end of Darkstalker's fall, after which Fathom and Indigo raise a peaceful family on a hidden southern island.",
+    "entity_tags": ["Fathom", "Indigo", "Albatross", "Queen Lagoon", "Pearl", "Darkstalker", "SeaWings", "Animus"]
+  },
+  {
+    "id": "legends_darkstalker_clearsight_voyage_epilogue",
+    "book_id": "legends_darkstalker",
+    "chapter": "Ch. 30-Epilogue",
+    "title": "Whiteout and Thoughtful, NightWing Exodus, and Clearsight's Voyage Across the Sea",
+    "content": "After Darkstalker kills Arctic and triggers panic across the old Night Kingdom peninsula, Queen Vigilance and the surviving NightWings evacuate their homeland forever—fleeing to the barren volcanic island where they hide for the next two millennia—while Whiteout marries gentle NightWing glassmaker Thoughtful (preserving the distant animus gene that eventually reaches Stonemover). Guided by one remaining bright timeline beyond the western horizon, Clearsight flies alone across the vast ocean to an unknown continent (Pantala) to start a new life and warn future generations.",
+    "entity_tags": ["Clearsight", "Whiteout", "Thoughtful", "Darkstalker", "Queen Vigilance", "Listener", "NightWings"]
+  },
+  {
+    "id": "legends_dragonslayer_wren_sky",
+    "book_id": "legends_dragonslayer",
+    "chapter": "Full Novel",
+    "title": "Scavengers Revealed: Wren, Sky, and Human Perspective Across Arc 1",
+    "content": "Set parallel to the events of Arc 1, Legends: Dragonslayer chronicles the SandWing Succession War through the eyes of three human ('scavenger') protagonists: Wren (from the sacrifice-practicing village of Vale), Leaf (Wren's twin brother trained as a Dragonslayer knight), and Ivy (daughter of Vale's corrupt chieftain Heath). Left tied on a mountaintop as a dragon sacrifice, Wren instead discovers an abandoned, wing-tangled, fireless SkyWing hatchling hidden in brush after Kestrel tried to drown him to save him from Queen Scarlet; Wren names him Sky, learns to speak fluent Dragon alongside him, and proves humans and dragons can be lifelong friends rather than predator and prey.",
+    "entity_tags": ["Wren", "Sky", "Leaf", "Ivy", "Heath", "Kestrel", "Peril", "Dragonslayer", "Scavengers", "Humans"]
+  },
+  {
+    "id": "legends_dragonslayer_oasis_truth_and_rose",
+    "book_id": "legends_dragonslayer",
+    "chapter": "Prologue & Ch. 18-48",
+    "title": "How Queen Oasis Actually Died, Rose (Flower), and the Invincible Lord",
+    "content": "Investigating why Heath's legendary 'Dragonslayer' story never adds up, Ivy and Leaf uncover the true cause of the twenty-year dragon war: twenty years earlier, teenage thieves Heath, Stone, and Wren/Leaf's older sister Rose raided SandWing Queen Oasis's treasury for gold; when Oasis pursued them outside, Stone hurled a spear through Oasis's eye while a cowardly Heath hid in a ditch, stole the Eye of Onyx, and abandoned Rose—who spent twenty years living inside the SandWing palace as Prince Smolder's pet human 'Flower' until Leaf and Wren reunite with her during Burn's and Blister's final confrontation. Meanwhile, Wren, Sky, Ivy, and Undaunted thwart the tyrannical Invincible Lord of the Indestructible City from using kidnapped dragonets to control humanity.",
+    "entity_tags": ["Wren", "Sky", "Leaf", "Ivy", "Rose", "Flower", "Heath", "Stone", "Undaunted", "Queen Oasis", "Prince Smolder", "Eye of Onyx", "Dragonslayer", "Humans", "Scavengers"]
+  }
+]
